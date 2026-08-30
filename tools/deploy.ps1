@@ -19,7 +19,16 @@ New-Item -ItemType File -Force "$tmp\_site\.nojekyll" | Out-Null
 Push-Location "$tmp\_site"
 if (Test-Path .git) { Remove-Item -Recurse -Force .git }
 git init -q -b gh-pages .
-git -c user.name="Bryson Loflin" -c user.email="bglloflin@gmail.com" add -A
+# antivirus scans freshly written object files and can briefly deny git the
+# write — retry the snapshot a few times before giving up
+$added = $false
+foreach ($try in 1..3) {
+  git -c user.name="Bryson Loflin" -c user.email="bglloflin@gmail.com" add -A
+  if ($LASTEXITCODE -eq 0) { $added = $true; break }
+  Write-Output "git add failed (attempt $try), retrying..."
+  Start-Sleep -Seconds 3
+}
+if (-not $added) { Remove-Item -Recurse -Force .git; Pop-Location; Write-Error "git add failed after 3 attempts"; exit 1 }
 git -c user.name="Bryson Loflin" -c user.email="bglloflin@gmail.com" commit -qm "deploy $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
 git push -f $repo gh-pages
 $ok = $LASTEXITCODE -eq 0
