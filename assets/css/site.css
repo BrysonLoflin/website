@@ -384,6 +384,24 @@ blockquote{ border-left:3px solid var(--clay); padding-left:1.1rem; color:var(--
   .nav-footer p{ margin:0; }
 }
 
+/* ---------- image skeletons (photo gallery + home strip) ----------
+   the boxes already have the right shape before a photo streams in (masonry
+   spans come from data-ar), so give them a faint limestone wash that breathes
+   until the image fades in over it. site-js adds .skel-on to <body>, so
+   no-JS visitors just get plain images. */
+.photo img, .home-strip .hs img{ transition:opacity .5s ease; }
+.skel-on .photo, .skel-on .home-strip .hs{ background:rgba(233,225,210,.05); }
+.skel-on .photo::before, .skel-on .home-strip .hs::before{
+  content:""; position:absolute; inset:0; background:rgba(233,225,210,.05);
+  animation:skel-breathe 1.7s ease-in-out infinite;
+}
+.skel-on .photo:not(.ld) img, .skel-on .home-strip .hs:not(.ld) img{ opacity:0; }
+.skel-on .photo.ld::before, .skel-on .home-strip .hs.ld::before{ content:none; }
+@keyframes skel-breathe{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+@media (prefers-reduced-motion:reduce){
+  .skel-on .photo::before, .skel-on .home-strip .hs::before{ animation:none; }
+}
+
 /* ---------- "more below" cue (injected by site-js on pages that
    continue past the first screen; fades out on the first scroll) ---------- */
 .scroll-cue--page{ position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%);
@@ -391,6 +409,12 @@ blockquote{ border-left:3px solid var(--clay); padding-left:1.1rem; color:var(--
   transition:opacity .5s ease; }
 .scroll-cue--page::after{ background:linear-gradient(currentColor, transparent); }
 .scroll-cue--page.is-gone{ opacity:0; }
+/* phones: the hero caption sits where the cue lands — step it up while the
+   cue is showing, back down once the reader scrolls */
+@media (max-width:759px){
+  .hero__cap{ transition:transform .5s ease; }
+  .hero__cap.cap-lift{ transform:translateY(-3.1rem); }
+}
 
 /* ============================================================
    NETWORK HERO — plain cream field with a social-network motif
@@ -463,9 +487,12 @@ body:has(.hero--lab) #title-block-header{ display:none; }
 /* centered title so the falling dyads mirror on both sides */
 .hero--centered .hero__copy{ margin:0 auto; text-align:center; }
 /* phones can't flank the title, so the research hero clears a band above it
-   and the dyad animation (half scale, single pair) falls there instead */
+   and the dyad animation (half scale, single pair) plays there instead */
 @media (max-width:759px){
   body:has(#research-net) .hero--centered .hero__copy{ margin-top:240px; }
+  /* narrow the centered copy so the colony network can run down both
+     gutters beside the text (site-js plants rails there) */
+  .hero--net .hero__copy{ max-width:76vw; }
 }
 .hero--centered h1{ margin-left:auto; margin-right:auto; }
 .hero--centered .lead, .hero--centered .hero__copy .muted{ margin-left:auto; margin-right:auto; max-width:56ch; }

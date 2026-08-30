@@ -5,7 +5,7 @@ page-layout: full
 ---
 
 ::: {.full-bleed}
-<header class="hero hero--net">
+<header class="hero hero--net hero--centered">
 <div id="hero-net" class="hero-net-bg" aria-hidden="true"></div>
 <div class="hero__solo">
 <div class="hero__copy reveal">

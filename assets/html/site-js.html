@@ -22,8 +22,11 @@
       cue.setAttribute('aria-hidden', 'true');
       cue.textContent = 'more below';
       document.body.appendChild(cue);
+      var cap = document.querySelector('.hero__cap');   // phones: caption steps
+      if (cap) cap.classList.add('cap-lift');           // up while the cue shows
       window.addEventListener('scroll', function () {
         cue.classList.add('is-gone');
+        if (cap) cap.classList.remove('cap-lift');
         setTimeout(function () { cue.remove(); }, 600);
       }, { passive: true, once: true });
     }, 250);
@@ -40,6 +43,21 @@
     reveals.forEach(function (el) { io.observe(el); });
   } else {
     reveals.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // ---- Image skeletons: gallery + home strip photos fade in over a
+  // breathing limestone placeholder (boxes already hold the right shape) ----
+  var sklImgs = document.querySelectorAll('.photo img, .home-strip .hs img');
+  if (sklImgs.length) {
+    document.body.classList.add('skel-on');
+    Array.prototype.forEach.call(sklImgs, function (im) {
+      var box = im.closest('.photo, .hs');
+      if (!box) return;
+      var done = function () { box.classList.add('ld'); };
+      if (im.complete && im.naturalWidth) done();
+      else { im.addEventListener('load', done, { once: true });
+             im.addEventListener('error', done, { once: true }); }
+    });
   }
 
   // ---- Lightbox for the photo gallery ---------------------------------
@@ -146,7 +164,7 @@
     var GROOM = '#96b57c', SHARE = '#c4525c';   // matches the game: green groom, crimson blood
     var CYCLE = 9500, raf = null, TH = 0, last = null, prevT = 0;
     var pulse = null, nextPulseAt = 0;
-    var svg, W, H, sides, S, zoneH;
+    var svg, W, H, sides, S, zoneH, isPhone;
 
     function ss(a, b, x) {           // smoothstep between phases a..b of the cycle
       x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x);
@@ -158,9 +176,11 @@
     function setup() {
       host.innerHTML = ''; sides = [];
       W = host.clientWidth || 1200; H = host.clientHeight || 600;
-      // phones can't flank the title, so a single pair falls — at just over
-      // half scale — through the clear band above it instead
+      // phones can't flank the title, so a single pair — at just over half
+      // scale — crosses the clear band above it instead: in from the left,
+      // closest together over the title, apart again by the right edge
       var phone = W < 760;
+      isPhone = phone;
       S = phone ? 0.55 : 1;
       zoneH = H;
       if (phone) {
@@ -204,6 +224,9 @@
       prevT = t;                                 // start horizontal again
       TH += dt * 1.9 * closeness;                // orbit only while close, planet-style
       var y = 56 * S + t * (zoneH - 116 * S);
+      // phone traverse: position runs along x, the band's middle holds y
+      var tx = 26 + t * (W - 52);
+      var ty = Math.max(44, zoneH * 0.52);
       // the pair separates along whatever angle the orbit froze at — no
       // snapping back to a fixed left/right, so they never cross awkwardly
       var ox = Math.cos(TH) * d / 2;
@@ -228,8 +251,13 @@
       }
 
       sides.forEach(function (s) {
-        var m = s.cx < W / 2 ? 1 : -1;           // mirror the x-offsets on the right
-        var ax = s.cx - ox * m, ay = y - oy, bx = s.cx + ox * m, by = y + oy;
+        var ax, ay, bx, by;
+        if (isPhone) {
+          ax = tx - ox; ay = ty - oy; bx = tx + ox; by = ty + oy;
+        } else {
+          var m = s.cx < W / 2 ? 1 : -1;         // mirror the x-offsets on the right
+          ax = s.cx - ox * m; ay = y - oy; bx = s.cx + ox * m; by = y + oy;
+        }
         s.a.setAttribute('cx', ax.toFixed(1)); s.a.setAttribute('cy', ay.toFixed(1));
         s.b.setAttribute('cx', bx.toFixed(1)); s.b.setAttribute('cy', by.toFixed(1));
         s.line.setAttribute('x1', ax.toFixed(1)); s.line.setAttribute('y1', ay.toFixed(1));
@@ -290,11 +318,13 @@
     // links), so the colony steps down around the ragged shape of the text
     // instead of skirting one big rectangle
     var avoid = [];
+    var hero = null, hostR = null;
+    var phone = (host.clientWidth || 560) < 760;
     if (host.classList.contains('hero-net-bg')) {
-      var hero = host.closest('.hero');
-      var hostR = host.getBoundingClientRect();
+      hero = host.closest('.hero');
+      hostR = host.getBoundingClientRect();
       if (hero) Array.prototype.forEach.call(hero.querySelectorAll('.hero__copy > *, .hero__cap'), function (el) {
-        var r = el.getBoundingClientRect(), m = 26;
+        var r = el.getBoundingClientRect(), m = phone ? 10 : 26;  // phone gutters are tight
         if (!r.width || !r.height) return;
         avoid.push({ x1: r.left - hostR.left - m, y1: r.top - hostR.top - m,
                      x2: r.right - hostR.left + m, y2: r.bottom - hostR.top + m });
@@ -324,7 +354,28 @@
       var jy = (r + 0.5 + (rnd() - 0.5) * 0.74) / rows;
       var px = Math.min(Math.max(jx, .05), .95) * W, py = Math.min(Math.max(jy, .06), .94) * H;
       if (inAvoid(px, py)) continue;                              // keep the title zone clear
-      nodes.push({ x: px, y: py, r: 6 + rnd() * 4 });
+      nodes.push({ x: px, y: py, r: phone ? 3 + rnd() * 2 : 6 + rnd() * 4 });
+    }
+
+    // phones: the copy is narrowed (CSS), so run a rail of small roost-mates
+    // down each gutter beside the text — the colony wraps the words
+    if (phone && hero) {
+      var copyEl = hero.querySelector('.hero__copy');
+      if (copyEl) {
+        var cr = copyEl.getBoundingClientRect();
+        var gutL = cr.left - hostR.left, gutR = W - (cr.right - hostR.left);
+        var railTop = cr.top - hostR.top, railBot = cr.bottom - hostR.top;
+        [[gutL, gutL * 0.5], [gutR, W - gutR * 0.5]].forEach(function (g) {
+          if (g[0] < 26) return;                  // gutter too thin to sit in
+          var count = Math.max(3, Math.round((railBot - railTop) / 62));
+          for (var q = 0; q < count; q++) {
+            var ry = railTop + (q + 0.5 + (rnd() - 0.5) * 0.5) / count * (railBot - railTop);
+            var rx = g[1] + (rnd() - 0.5) * Math.min(12, g[0] * 0.4);
+            if (inAvoid(rx, ry)) continue;
+            nodes.push({ x: rx, y: ry, r: 3 + rnd() * 2 });
+          }
+        });
+      }
     }
     var N = nodes.length;
 
