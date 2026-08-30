@@ -10,6 +10,25 @@
   window.addEventListener('load', setNavH);
   window.addEventListener('resize', setNavH);
 
+  // ---- "more below" cue: any page that keeps going past the first screen
+  // says so, quietly, until the reader scrolls -----------------------------
+  window.addEventListener('load', function () {
+    if (document.querySelector('.gpage')) return;   // game pages own their look
+    setTimeout(function () {
+      if (document.documentElement.scrollHeight <= window.innerHeight * 1.25) return;
+      if (window.scrollY > 40) return;              // arrived mid-page (anchor, back)
+      var cue = document.createElement('div');
+      cue.className = 'scroll-cue scroll-cue--page';
+      cue.setAttribute('aria-hidden', 'true');
+      cue.textContent = 'more below';
+      document.body.appendChild(cue);
+      window.addEventListener('scroll', function () {
+        cue.classList.add('is-gone');
+        setTimeout(function () { cue.remove(); }, 600);
+      }, { passive: true, once: true });
+    }, 250);
+  }, { once: true });
+
   // ---- Scroll reveal ---------------------------------------------------
   var reveals = document.querySelectorAll('.reveal');
   if (reveals.length && 'IntersectionObserver' in window) {
@@ -127,7 +146,7 @@
     var GROOM = '#96b57c', SHARE = '#c4525c';   // matches the game: green groom, crimson blood
     var CYCLE = 9500, raf = null, TH = 0, last = null, prevT = 0;
     var pulse = null, nextPulseAt = 0;
-    var svg, W, H, sides;
+    var svg, W, H, sides, S, zoneH;
 
     function ss(a, b, x) {           // smoothstep between phases a..b of the cycle
       x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x);
@@ -139,13 +158,25 @@
     function setup() {
       host.innerHTML = ''; sides = [];
       W = host.clientWidth || 1200; H = host.clientHeight || 600;
-      if (W < 760) return;                       // no room to flank the title on phones
+      // phones can't flank the title, so a single pair falls — at just over
+      // half scale — through the clear band above it instead
+      var phone = W < 760;
+      S = phone ? 0.55 : 1;
+      zoneH = H;
+      if (phone) {
+        var hero = host.closest('.hero');
+        var copy = hero && hero.querySelector('.hero__copy');
+        if (copy) {
+          zoneH = copy.getBoundingClientRect().top - host.getBoundingClientRect().top - 10;
+        } else zoneH = H * 0.35;
+        if (zoneH < 140) return;                 // landscape phones: genuinely no room
+      }
       svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       host.appendChild(svg);
       var cx0 = Math.max(170, W * 0.145);
       // narrower views keep only the right-side pair, for a more compact hero
-      var centers = W < 1180 ? [W - cx0] : [cx0, W - cx0];
+      var centers = phone ? [W * 0.5] : (W < 1180 ? [W - cx0] : [cx0, W - cx0]);
       centers.forEach(function (cx) {
         var g = document.createElementNS(NS, 'g');
         var ln = document.createElementNS(NS, 'line');
@@ -153,11 +184,11 @@
         ln.style.transition = 'none';        // rAF drives every property; the class's
         ln.style.strokeOpacity = 0;          // CSS transition only causes wake glitches
         g.appendChild(ln);
-        var pu = mkCircle(g, 6.5, '');       // the traveling groom/share pulse
+        var pu = mkCircle(g, 6.5 * S, '');   // the traveling groom/share pulse
         pu.style.opacity = 0;
         sides.push({ g: g, cx: cx, line: ln, pulse: pu,
-                     a: mkCircle(g, 15, 'hero-net-node'),
-                     b: mkCircle(g, 13, 'hero-net-node clay') });
+                     a: mkCircle(g, 15 * S, 'hero-net-node'),
+                     b: mkCircle(g, 13 * S, 'hero-net-node clay') });
         svg.appendChild(g);
       });
     }
@@ -165,13 +196,14 @@
     function drawAt(t, dt, now) {
       // separation: far -> close -> far. Closest approach is 120px between
       // centers — a clear ~3-node-width stretch of bond between the two.
-      var d = 250 - 130 * ss(0.04, 0.30, t) + 136 * ss(0.60, 0.90, t);
+      var dRaw = 250 - 130 * ss(0.04, 0.30, t) + 136 * ss(0.60, 0.90, t);
+      var d = dRaw * S;                          // phones run the same arc at ~half scale
       var str = ss(0.20, 0.34, t) * (1 - ss(0.56, 0.78, t));
-      var closeness = Math.pow(Math.max(0, Math.min(1, (250 - d) / 130)), 1.5);
+      var closeness = Math.pow(Math.max(0, Math.min(1, (250 - dRaw) / 130)), 1.5);
       if (t < prevT - 0.5) TH = 0;               // respawn at the top (behind the fade):
       prevT = t;                                 // start horizontal again
       TH += dt * 1.9 * closeness;                // orbit only while close, planet-style
-      var y = 56 + t * (H - 116);
+      var y = 56 * S + t * (zoneH - 116 * S);
       // the pair separates along whatever angle the orbit froze at — no
       // snapping back to a fixed left/right, so they never cross awkwardly
       var ox = Math.cos(TH) * d / 2;
@@ -202,7 +234,7 @@
         s.b.setAttribute('cx', bx.toFixed(1)); s.b.setAttribute('cy', by.toFixed(1));
         s.line.setAttribute('x1', ax.toFixed(1)); s.line.setAttribute('y1', ay.toFixed(1));
         s.line.setAttribute('x2', bx.toFixed(1)); s.line.setAttribute('y2', by.toFixed(1));
-        s.line.setAttribute('stroke-width', (0.8 + 3.0 * str).toFixed(2));
+        s.line.setAttribute('stroke-width', ((0.8 + 3.0 * str) * S).toFixed(2));
         s.line.style.strokeOpacity = str <= 0.02 ? 0 : (0.15 + 0.6 * str).toFixed(2);
         s.line.setAttribute('stroke-dasharray', dashed ? (str < 0.2 ? '2 9' : '4 7') : 'none');
         if (pk !== null) {

@@ -111,6 +111,11 @@ strong{ font-weight:700; color:var(--heading); }
 a{ text-decoration:none; }
 img{ display:block; max-width:100%; }
 .full-bleed{ width:100vw; position:relative; left:50%; right:50%; margin-left:-50vw; margin-right:-50vw; }
+/* 100vw includes the scrollbar, so full-bleed sections overhang the viewport
+   by the scrollbar's width and every page grows a useless horizontal
+   scrollbar; clip it at the root (nothing legitimate scrolls sideways —
+   wide tables scroll inside their own overflow-x:auto wrappers) */
+html, body{ overflow-x:clip; }
 
 /* kill Quarto's default article padding so sections can go full-bleed */
 #quarto-content > *{ padding-top:0; }
@@ -310,6 +315,15 @@ main.content{ margin-top:0; padding:0 !important; }
 .lb__x{ top:1.2rem; right:1.2rem; }
 .lb__nav{ top:50%; transform:translateY(-50%); }
 .lb__prev{ left:1.2rem; } .lb__next{ right:1.2rem; }
+/* phones: the photo needs the whole width, so the arrows move off the image
+   into a control row along the bottom edge */
+@media (max-width:640px){
+  .lb img{ max-width:100vw; max-height:64vh; }
+  .lb__cap{ padding:0 1.1rem; }
+  .lb__nav{ top:auto; bottom:1.1rem; transform:none; }
+  .lb__prev{ left:calc(50% - 58px); }
+  .lb__next{ right:calc(50% - 58px); }
+}
 
 /* ============================================================ */
 /*  CV */
@@ -360,6 +374,23 @@ blockquote{ border-left:3px solid var(--clay); padding-left:1.1rem; color:var(--
 .nav-footer{ border-top:1px solid rgba(255,255,255,.10); color:rgba(247,243,232,.72); font-size:.85rem; }
 .nav-footer a{ color:rgba(247,243,232,.9); }
 .nav-footer a:hover{ color:#fff; }
+/* phones: Quarto's three footer regions stack with big stray gaps —
+   collapse them into one tight centered column */
+@media (max-width:640px){
+  .nav-footer{ display:flex; flex-direction:column; align-items:center; gap:.15rem;
+    padding:1.2rem 1rem 1.4rem; }
+  .nav-footer .nav-footer-left, .nav-footer .nav-footer-center,
+  .nav-footer .nav-footer-right{ flex:none; width:auto; margin:0; text-align:center; order:0; }
+  .nav-footer p{ margin:0; }
+}
+
+/* ---------- "more below" cue (injected by site-js on pages that
+   continue past the first screen; fades out on the first scroll) ---------- */
+.scroll-cue--page{ position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%);
+  z-index:900; pointer-events:none; color:var(--muted-dim);
+  transition:opacity .5s ease; }
+.scroll-cue--page::after{ background:linear-gradient(currentColor, transparent); }
+.scroll-cue--page.is-gone{ opacity:0; }
 
 /* ============================================================
    NETWORK HERO — plain cream field with a social-network motif
@@ -431,6 +462,11 @@ body:has(.hero--lab) #title-block-header{ display:none; }
 .hero--short{ min-height:calc(86svh - var(--navh, 57px)); }
 /* centered title so the falling dyads mirror on both sides */
 .hero--centered .hero__copy{ margin:0 auto; text-align:center; }
+/* phones can't flank the title, so the research hero clears a band above it
+   and the dyad animation (half scale, single pair) falls there instead */
+@media (max-width:759px){
+  body:has(#research-net) .hero--centered .hero__copy{ margin-top:240px; }
+}
 .hero--centered h1{ margin-left:auto; margin-right:auto; }
 .hero--centered .lead, .hero--centered .hero__copy .muted{ margin-left:auto; margin-right:auto; max-width:56ch; }
 .hero--centered .hero-links{ justify-content:center; }

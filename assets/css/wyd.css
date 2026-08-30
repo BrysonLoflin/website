@@ -81,6 +81,10 @@ body:has(.theme-bee-light){ background:#faf3e0; }
 .gpage.theme-bat, .gpage.theme-fish, .gpage.theme-bee, .gpage.theme-arcade{ min-height:100vh; }
 .g-inner{ max-width:1260px; margin:0 auto; padding:0 clamp(1.2rem,4vw,2.4rem); }
 .g-main{ padding:clamp(1.6rem,4vh,3rem) 0 clamp(4rem,8vh,6rem); }
+/* the hub's g-main carries .halftone, whose speckle layer reaches 10% past
+   each edge; without the containment every .section has, it escapes into the
+   page and widens the mobile layout viewport (clipped navbar on phones) */
+.g-main.halftone{ position:relative; overflow:hidden; }
 
 /* bootstrap paints .table backgrounds — neutralize inside game pages */
 .gpage table.wyd-board,
