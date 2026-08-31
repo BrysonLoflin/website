@@ -53,7 +53,11 @@
       var done = function () { box.classList.add('ld'); };
       if (im.complete && im.naturalWidth) done();
       else { im.addEventListener('load', done, { once: true });
-             im.addEventListener('error', done, { once: true }); }
+             im.addEventListener('error', done, { once: true });
+             // iOS Safari can refuse to lazy-load an image it considers
+             // invisible, which would deadlock the fade — never hold a
+             // photo hostage to its own placeholder
+             setTimeout(done, 2500); }
     });
   }
 
@@ -293,12 +297,15 @@
 
     setup();
     if (!sides.length) return;
-    if (reduce) { drawAt(0.45, 0); return; }     // still frame: bonded pair, mid-fall
+    // reduced motion: a still frame of the bonded pair. On phones pick an
+    // angle/moment where the two bats read as two bats, not one blob.
+    function stillFrame() { if (isPhone) TH = 1.1; drawAt(isPhone ? 0.42 : 0.45, 0); }
+    if (reduce) { stillFrame(); return; }
     raf = requestAnimationFrame(frame);
     var rt2;
     window.addEventListener('resize', function () {
       clearTimeout(rt2);
-      rt2 = setTimeout(function () { setup(); if (reduce && sides.length) drawAt(0.45, 0); }, 300);
+      rt2 = setTimeout(function () { setup(); if (reduce && sides.length) stillFrame(); }, 300);
     });
   }
   if (mode === 'dyads') { runDyads(); return; }
