@@ -409,11 +409,11 @@ blockquote{ border-left:3px solid var(--clay); padding-left:1.1rem; color:var(--
   transition:opacity .5s ease; }
 .scroll-cue--page::after{ background:linear-gradient(currentColor, transparent); }
 .scroll-cue--page.is-gone{ opacity:0; }
-/* phones: the hero caption sits where the cue lands — step it up while the
-   cue is showing, back down once the reader scrolls */
+/* phones: hug the bottom edge, skip the descender line — the first screen is
+   full and the cue must not sit on the copy */
 @media (max-width:759px){
-  .hero__cap{ transition:transform .5s ease; }
-  .hero__cap.cap-lift{ transform:translateY(-3.1rem); }
+  .scroll-cue--page{ bottom:.5rem; }
+  .scroll-cue--page::after{ display:none; }
 }
 
 /* ============================================================
@@ -486,13 +486,19 @@ body:has(.hero--lab) #title-block-header{ display:none; }
 .hero--short{ min-height:calc(86svh - var(--navh, 57px)); }
 /* centered title so the falling dyads mirror on both sides */
 .hero--centered .hero__copy{ margin:0 auto; text-align:center; }
-/* phones can't flank the title, so the research hero clears a band above it
-   and the dyad animation (half scale, single pair) plays there instead */
+/* phones can't flank the title, so the research hero keeps a slim band above
+   it (everything still fits the first screen) where one bat sits parked and a
+   second passes by, bonding at the closest point */
 @media (max-width:759px){
-  body:has(#research-net) .hero--centered .hero__copy{ margin-top:240px; }
-  /* narrow the centered copy so the colony network can run down both
-     gutters beside the text (site-js plants rails there) */
-  .hero--net .hero__copy{ max-width:76vw; }
+  body:has(#research-net) .hero--centered .hero__copy{ margin-top:30px; }
+  /* home only: narrow the centered copy so the colony network can run down
+     both gutters beside the text (site-js plants rails there); the research
+     copy keeps its full width so everything fits the first screen */
+  body:has(#hero-net) .hero__copy{ max-width:76vw; }
+  /* the caption fights the copy for the little space there is — drop it */
+  .hero__cap{ display:none; }
+  /* hero links: one tight block instead of a sprawling row */
+  .hero-links{ margin-top:1.5rem; gap:.8rem 1.2rem; font-size:.84rem; }
 }
 .hero--centered h1{ margin-left:auto; margin-right:auto; }
 .hero--centered .lead, .hero--centered .hero__copy .muted{ margin-left:auto; margin-right:auto; max-width:56ch; }

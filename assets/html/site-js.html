@@ -22,11 +22,8 @@
       cue.setAttribute('aria-hidden', 'true');
       cue.textContent = 'more below';
       document.body.appendChild(cue);
-      var cap = document.querySelector('.hero__cap');   // phones: caption steps
-      if (cap) cap.classList.add('cap-lift');           // up while the cue shows
       window.addEventListener('scroll', function () {
         cue.classList.add('is-gone');
-        if (cap) cap.classList.remove('cap-lift');
         setTimeout(function () { cue.remove(); }, 600);
       }, { passive: true, once: true });
     }, 250);
@@ -176,9 +173,8 @@
     function setup() {
       host.innerHTML = ''; sides = [];
       W = host.clientWidth || 1200; H = host.clientHeight || 600;
-      // phones can't flank the title, so a single pair — at just over half
-      // scale — crosses the clear band above it instead: in from the left,
-      // closest together over the title, apart again by the right edge
+      // phones can't flank the title: one bat parks in the slim band above it
+      // and a second passes left -> right, bonding at the closest point
       var phone = W < 760;
       isPhone = phone;
       S = phone ? 0.55 : 1;
@@ -189,7 +185,7 @@
         if (copy) {
           zoneH = copy.getBoundingClientRect().top - host.getBoundingClientRect().top - 10;
         } else zoneH = H * 0.35;
-        if (zoneH < 140) return;                 // landscape phones: genuinely no room
+        if (zoneH < 80) return;                  // landscape phones: genuinely no room
       }
       svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -217,21 +213,32 @@
       // separation: far -> close -> far. Closest approach is 120px between
       // centers — a clear ~3-node-width stretch of bond between the two.
       var dRaw = 250 - 130 * ss(0.04, 0.30, t) + 136 * ss(0.60, 0.90, t);
-      var d = dRaw * S;                          // phones run the same arc at ~half scale
+      var d = dRaw * S;
       var str = ss(0.20, 0.34, t) * (1 - ss(0.56, 0.78, t));
       var closeness = Math.pow(Math.max(0, Math.min(1, (250 - dRaw) / 130)), 1.5);
       if (t < prevT - 0.5) TH = 0;               // respawn at the top (behind the fade):
       prevT = t;                                 // start horizontal again
-      TH += dt * 1.9 * closeness;                // orbit only while close, planet-style
+      // phone: one bat parked above the title while the other walks the band
+      // left -> right past it — the bond follows proximity, and they swirl
+      // around each other at the closest point
+      var axc, bxc, ty2, orb;
+      if (isPhone) {
+        axc = W * 0.5;
+        bxc = -24 + t * (W + 48);
+        ty2 = Math.max(46, zoneH * 0.5);
+        var close = Math.max(0, 1 - Math.abs(bxc - axc) / (W * 0.35));
+        str = close * close * (3 - 2 * close);   // bond strength = smoothed proximity
+        orb = Math.pow(close, 1.2) * 24;
+        TH += dt * 2.4 * Math.pow(close, 1.5);
+      } else {
+        TH += dt * 1.9 * closeness;              // orbit only while close, planet-style
+      }
       var y = 56 * S + t * (zoneH - 116 * S);
-      // phone traverse: position runs along x, the band's middle holds y
-      var tx = 26 + t * (W - 52);
-      var ty = Math.max(44, zoneH * 0.52);
       // the pair separates along whatever angle the orbit froze at — no
       // snapping back to a fixed left/right, so they never cross awkwardly
       var ox = Math.cos(TH) * d / 2;
       var oy = Math.sin(TH) * d / 2 * 0.55;
-      var fade = ss(0, 0.035, t) * (1 - ss(0.96, 1, t));
+      var fade = isPhone ? 1 : ss(0, 0.035, t) * (1 - ss(0.96, 1, t));
       var dashed = t > 0.5 && str < 0.55;
 
       // groom/food-sharing pulses while the bond is strong
@@ -253,7 +260,8 @@
       sides.forEach(function (s) {
         var ax, ay, bx, by;
         if (isPhone) {
-          ax = tx - ox; ay = ty - oy; bx = tx + ox; by = ty + oy;
+          ax = axc - Math.cos(TH) * orb; ay = ty2 - Math.sin(TH) * orb * 0.7;
+          bx = bxc + Math.cos(TH) * orb; by = ty2 + Math.sin(TH) * orb * 0.7;
         } else {
           var m = s.cx < W / 2 ? 1 : -1;         // mirror the x-offsets on the right
           ax = s.cx - ox * m; ay = y - oy; bx = s.cx + ox * m; by = y + oy;
@@ -344,6 +352,8 @@
     // even, well-connected spread via a jittered grid (no tight clusters);
     // density scales with the canvas so the full-bleed hero doesn't go sparse
     var target = avoid.length ? Math.min(84, Math.max(30, Math.round(W * H / 14000))) : 34;
+    // phones: many more, much smaller bats, linked only to close roost-mates
+    if (phone) target = Math.min(72, Math.round(W * H / 5500));
     var aspect = W / H;
     var cols = Math.max(3, Math.round(Math.sqrt(target * aspect)));
     var rows = Math.max(3, Math.ceil(target / cols));
@@ -354,7 +364,7 @@
       var jy = (r + 0.5 + (rnd() - 0.5) * 0.74) / rows;
       var px = Math.min(Math.max(jx, .05), .95) * W, py = Math.min(Math.max(jy, .06), .94) * H;
       if (inAvoid(px, py)) continue;                              // keep the title zone clear
-      nodes.push({ x: px, y: py, r: phone ? 3 + rnd() * 2 : 6 + rnd() * 4 });
+      nodes.push({ x: px, y: py, r: phone ? 2.2 + rnd() * 1.6 : 6 + rnd() * 4 });
     }
 
     // phones: the copy is narrowed (CSS), so run a rail of small roost-mates
@@ -367,12 +377,12 @@
         var railTop = cr.top - hostR.top, railBot = cr.bottom - hostR.top;
         [[gutL, gutL * 0.5], [gutR, W - gutR * 0.5]].forEach(function (g) {
           if (g[0] < 26) return;                  // gutter too thin to sit in
-          var count = Math.max(3, Math.round((railBot - railTop) / 62));
+          var count = Math.max(4, Math.round((railBot - railTop) / 42));
           for (var q = 0; q < count; q++) {
             var ry = railTop + (q + 0.5 + (rnd() - 0.5) * 0.5) / count * (railBot - railTop);
-            var rx = g[1] + (rnd() - 0.5) * Math.min(12, g[0] * 0.4);
+            var rx = g[1] + (rnd() - 0.5) * Math.min(14, g[0] * 0.5);
             if (inAvoid(rx, ry)) continue;
-            nodes.push({ x: rx, y: ry, r: 3 + rnd() * 2 });
+            nodes.push({ x: rx, y: ry, r: 2.2 + rnd() * 1.6 });
           }
         });
       }
@@ -386,6 +396,8 @@
     var edges = [], seen = {};
     function addEdge(i, j) {
       if (i === j) return; var key = i < j ? i+'-'+j : j+'-'+i; if (seen[key]) return;
+      // phones: local ties only — no long bridges spanning the little screen
+      if (phone && Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) > 110) return;
       if (crossesAvoid(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y)) return;
       var cls = '';
       if (decay) {
@@ -401,7 +413,7 @@
       var nb = [];
       for (var j = 0; j < N; j++) if (j !== i) nb.push([Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y), j]);
       nb.sort(function (a, b) { return a[0] - b[0]; });
-      var k = 3 + Math.floor(rnd() * 2);
+      var k = phone ? 2 + Math.floor(rnd() * 2) : 3 + Math.floor(rnd() * 2);
       if (decay && nodes[i].y / H < 0.40) k += 1;                 // the top is tight-knit
       for (var m = 0; m < k && m < nb.length; m++) addEdge(i, nb[m][1]);
     }
