@@ -13,7 +13,7 @@ page-layout: full
 <p class="h-xl" style="margin:0">Bryson Loflin</p>
 <a class="btnx btnx--solid" href="assets/cv/BrysonLoflin_CV.pdf" download>Download PDF ↓</a>
 </div>
-<p class="muted" style="margin-top:1rem; font-size:.86rem">The downloadable PDF predates my PhD. The web CV below is the current one.</p>
+<p class="muted" style="margin-top:1rem; font-size:.86rem">PDF updated September 2026.</p>
 </div>
 </section>
 ```
