@@ -1024,6 +1024,7 @@ function wydResumeRun(g){
 let LOG_OPEN = false;
 function applyLogOpen(){ const l = document.getElementById("wyd-log"); if(l) l.classList.toggle("wyd-logopen", LOG_OPEN); }
 const HUNT_SCENES = ["flightOut", "pasture", "encounter", "bite", "flightHome"];   // P13: the HUD shows dark hours only here
+let HUD_TIGHT = {w: 0, flags: 99, on: false};
 function wydHud(){
   const h = $("#wyd-hud"); if(!h || !G) return;
   /* P27 (Bryson: "make the blood and stamina in the hud just a full bar, no longer 3 segments
@@ -1055,11 +1056,15 @@ function wydHud(){
   if(G.sick) flagList.push(["hot", "🤒", COPY.hudSick]);
   if(G.hurt) flagList.push(["hot", "🩹", COPY.hudHurt]);
   if(evNow) flagList.push(["ev", "✨", COPY.flagEvent]);
+  /* on a narrow phone, or with flags on the night cell, the two bars drop their words when the words would
+     be clipped (the drop and the bolt stay, and a tap still explains each): a clipped number is worse than a
+     short label. Decided by measuring, below; HUD_TIGHT remembers it for this width so it does not flicker. */
+  const tightHud = onPhone() && HUD_TIGHT.w === window.innerWidth && HUD_TIGHT.flags <= flagList.length && HUD_TIGHT.on;
   const flags = flagList.length ? `<span class="wyd-hflags" role="img" aria-label="${esc(flagList.map(f=> stripTags(f[2])).join(", "))}">${flagList.map(f=> `<i class="wyd-hflag ${f[0]}" aria-hidden="true">${f[1]}</i>`).join("")}</span>` : "";
   h.innerHTML = `<div class="wyd-ghud${flagList.length ? " wyd-ghud--flags" : ""}">
     <div class="gstat wyd-c-night" ${tip("night")}><span class="gl">${fill(onPhone() ? COPY.hudNightShort : COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})}</span><span class="gv">${G.night}<span class="wyd-of">/${BAT.nights}</span>${flags}</span></div>
-    <div class="gstat wyd-c-blood" data-pts="${bp(G.energy)}" ${tip("blood")}><span class="gl">${fill(COPY.hudBlood, {n: bp(G.energy)})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-bloodbar wyd-bar1">${cells}</div></div>
-    <div class="gstat wyd-c-stam${G.scene === "dawn" ? "" : " wyd-stam-idle"}" data-pct="${pctI(staminaFrac(G))}" ${tip("stamina", G.scene === "dawn" ? "" : " " + COPY.tipStaminaNight)}><span class="gl">${fill(COPY.hudStamina, {n: pctI(staminaFrac(G))})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-pips wyd-stam wyd-bar1">${pips}</div></div>
+    <div class="gstat wyd-c-blood" data-pts="${bp(G.energy)}" ${tip("blood")}><span class="gl">${fill(tightHud ? COPY.hudBloodTight : COPY.hudBlood, {n: bp(G.energy)})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-bloodbar wyd-bar1">${cells}</div></div>
+    <div class="gstat wyd-c-stam${G.scene === "dawn" ? "" : " wyd-stam-idle"}" data-pct="${pctI(staminaFrac(G))}" ${tip("stamina", G.scene === "dawn" ? "" : " " + COPY.tipStaminaNight)}><span class="gl">${fill(tightHud ? COPY.hudStaminaTight : COPY.hudStamina, {n: pctI(staminaFrac(G))})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-pips wyd-stam wyd-bar1">${pips}</div></div>
     <div class="gstat wyd-c-mite" ${tip(G.parasites ? "mites" : "groomed")}><span class="gl">${G.parasites ? COPY.hudMites : fill(COPY.hudMiteRisk, {n: 100 - hygPct})}</span><div class="wyd-bloodbar wyd-hyg${G.parasites ? " bad" : (G.hygiene < BAT.infestBelow ? " warn" : "")}"><i><b style="transform:scaleX(${G.parasites ? 1 : (1 - (G.hygiene||0)).toFixed(2)})"></b></i></div></div>
     ${skillHud(G)}
     ${state ? `<div class="gstat wyd-hudstate" ${tip("state")}>${state}</div>` : ""}
@@ -1072,6 +1077,10 @@ function wydHud(){
       <button type="button" class="wyd-soundbtn wyd-exitbtn" id="wyd-hudexit" aria-label="${esc(COPY.tipExit)}" data-tip="${esc(COPY.tipExit)}" title="${esc(COPY.tipExit)}">✕</button>
     </div></div>
   </div><div class="wyd-hudtip${restOn(G) ? " on wyd-hudtip--rest" : ""}" id="wyd-hudtip" aria-live="polite">${restOn(G) ? COPY.hudTipPrompt : ""}</div>`;
+  if(onPhone() && !tightHud){
+    const clipped = Array.from(h.querySelectorAll(".wyd-c-blood > .gl, .wyd-c-stam > .gl")).some(el=> el.scrollWidth > el.clientWidth + 1);
+    if(clipped){ HUD_TIGHT = {w: window.innerWidth, flags: flagList.length, on: true}; return wydHud(); }
+  }
   wireHudTips(h);
   h.querySelectorAll("[title]").forEach(el=> el.removeAttribute("title"));   // P15 (Bryson): the strip under the HUD is the one explanation; no second native tooltip
   const lg = h.querySelector("#wyd-logtoggle");

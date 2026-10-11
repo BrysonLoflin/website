@@ -302,6 +302,7 @@ const COPY = {
   sheetKicker:   "Tonight and this year",
   sheetYou:      "You",
   sheetEvents:   "This year and its events. Tap one to read it.",
+  hudBloodTight: "🩸 {n}", hudStaminaTight:"⚡ {n}",   // phones with two or more flags on the night cell; {n}
   flagMites:     "mite risk is high", flagEvent:"something happened tonight",
   realLifeTap:   "tap to read",
 
@@ -375,7 +376,7 @@ const COPY = {
   nfKeyFriend: "Friend: a thicker green ring means a closer bond.",
   nfKeyHungry: "Light red ring: hungry, she came home empty.",   // P37 A2: hungry is crimson again, lighter than starving
   nfKeyStarving: "Deep red, filled and pulsing: starving.",
-  nfKeyCough: "Amber ears and a dotted amber ring: coughing, even when she is hungry too.",
+  nfKeyCough: "Amber ears and an amber outer ring: coughing, even when she is hungry too.",
   nfKeyVisitor: "V badge: visiting from another roost.",
   nfKeyUnknown: "Grey: a bat you barely know.",
   nfKeyLinks: "Faint lines: bonds between other bats.",
