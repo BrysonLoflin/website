@@ -2790,6 +2790,10 @@ const SCENE_ROOSTPICK = {
       const guardLine = gNames.length ? `<p class="rc-guard wyd-detguard"><strong>${gNames.join(", ")}:</strong> ${COPY.roostGuard}</p>` : "";
       det.innerHTML = selCard ? `<div class="wyd-detcard">${selCard.innerHTML}</div>` : `<p class="wyd-story wyd-dethint">${COPY.roostTapHint}</p>${guardLine}`;
       det.querySelectorAll("[id]").forEach(el=> el.removeAttribute("id"));
+      /* the detail box is where the phone reads: the long trade line, not the card's short one, and on a
+         roost you have not seen yet the trade line stands in for the scenery sentence (as on the cards) */
+      det.querySelectorAll(".rc-trade-s, .rc-short").forEach(el=> el.remove());
+      if(selCard && selCard.classList.contains("unknown") && det.querySelector(".rc-trade")) det.querySelectorAll(".rc-sub").forEach(el=> el.remove());
     }
     $$("#wyd-scene .wyd-roostcard.pickable[data-roost]").forEach(c=>{
       c.onclick = ()=> pickRoost(c.dataset.roost);

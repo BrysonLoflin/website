@@ -2345,7 +2345,8 @@ body:has(.theme-bat){ background:#0b1221; }
   .wyd-roostcards--all .wyd-roostcard > :not(.rc-name){ position:absolute !important; width:1px; height:1px; overflow:hidden;
     clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; margin:0; padding:0; border:0; }
   .wyd-roostcards--all .wyd-roostcard{ position:relative; }
-  .wyd-roostdetail{ display:block; min-height:5.6rem; margin-top:.45rem; }
+  .wyd-roostdetail{ display:block; min-height:4.6rem; margin-top:.4rem; }
+  .wyd-roostdetail .rc-trade{ display:block; flex-basis:100%; font-size:.78rem; line-height:1.35; color:var(--g-ink); margin:0; }
   .wyd-roostdetail .wyd-detcard{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .45rem; padding:.45rem .6rem;
     border:1px solid var(--g-warm); border-radius:3px; background:var(--g-card2); }
   .wyd-roostdetail .rc-name{ font-family:var(--f-disp, inherit); font-size:1rem; font-weight:500; color:var(--g-ink); }
@@ -2452,4 +2453,9 @@ body:has(.theme-bat){ background:#0b1221; }
 }
 @media (max-width:600px){
   html.wyd-live .nf-partner > .wyd-coach{ order:2; }
+}
+@media (max-width:600px) and (max-height:700px){
+  /* the roost pick on a short phone: the picture's floor gives, so the picked roost's full card fits
+     (fitStage still grows the picture into any room the card leaves) */
+  html[data-wyd-scene="roostPick"] .wyd-stage{ height:150px; }
 }
