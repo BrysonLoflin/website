@@ -262,6 +262,14 @@ const COPY = {
   caughtFrom:    "You caught it from {name}: for {n} dawns you groom less and get groomed less.",   // (test) keep "caught it from"; {name} {n}
   hudSick:       "Sick", hudHurt:"Wounded",   // (test) HUD chips
 
+  /* ── P37 phones: a one-row status bar. The year and event icons, the mite risk and the sick or
+     wounded chips sit behind a tap on the night cell, in this sheet ── */
+  sheetKicker:   "Tonight and this year",
+  sheetYou:      "You",
+  sheetEvents:   "This year and its events. Tap one to read it.",
+  flagMites:     "mite risk is high", flagEvent:"something happened tonight",
+  realLifeTap:   "tap to read",
+
   /* ── Dawn: the partner panel ── */
   panelPickHead: "Pick a roost-mate",
   panelPickText: "Tap a bat. Green lines are <strong>your</strong> bonds, the bats most likely to feed you when a night goes wrong. Faint lines are their bonds with each other. Every bond fades -{decay} a night if you leave it alone, grooming builds it back up, and a bat you groom often grooms you back.",   // {decay}

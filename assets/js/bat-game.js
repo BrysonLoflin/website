@@ -416,7 +416,7 @@ function cancelTimers(){
    P4: ONE instance lives across flightOut → pasture → encounter → bite → flightHome (scenes
    flagged stage:true); STAGE_KEY names the night + pasture it was dealt for, STAGE_AT where
    the player bat is (null after a mount, "hover" over the herd, or a cow id beside it). ── */
-let STAGE = null, STAGE_KEY = "", STAGE_AT = null;
+let STAGE = null, STAGE_KEY = "", STAGE_AT = null, STAGE_DECOR = false;
 function stageHost(){
   let h = $("#wyd-stagehost");
   if(!h){
@@ -428,6 +428,7 @@ function stageHost(){
 }
 function stageOn(opts){
   stageOff();
+  STAGE_DECOR = false;
   const h = stageHost();
   if(!h || !window.WydStage) return null;
   h.hidden = false;
@@ -437,11 +438,25 @@ function stageOn(opts){
 }
 function stageOff(){
   if(STAGE){ STAGE.destroy(); STAGE = null; }
-  STAGE_KEY = ""; STAGE_AT = null;
+  STAGE_KEY = ""; STAGE_AT = null; STAGE_DECOR = false;
   const h = $("#wyd-stagehost");
   if(h){ h.hidden = true; delete h.dataset.beat; delete h.dataset.outcome; }
 }
 stageHost();
+/* P37 (cross-browser): the play state mirrored onto <html> as classes, so layout rules that matter
+   (the phone hides the site bar while a run is live) do not depend on :has(), which Safari only
+   has from 15.4 and Firefox from 121. wyd-core.js toggles .wyd-playing / .wyd-ended on .gpage. */
+(function(){
+  const gp = document.querySelector(".gpage"); if(!gp) return;
+  const sync = ()=>{
+    const de = document.documentElement, live = gp.classList.contains("wyd-playing");
+    de.classList.toggle("wyd-live", live);
+    de.classList.toggle("wyd-live-end", live && gp.classList.contains("wyd-ended"));
+    if(!live) delete de.dataset.wydScene;
+  };
+  sync();
+  try{ new MutationObserver(sync).observe(gp, {attributes:true, attributeFilter:["class"]}); }catch(e){}
+})();
 /* the night's stage: reuse the live instance when it was dealt for this night and pasture,
    else mount a fresh one from G.run.board (a resume, or the first stage scene of the night).
    opts.look / opts.phase apply to a fresh mount only. */
@@ -456,6 +471,32 @@ function ensureStage(G, opts){
     cows: R.board.map(c=>({id:c.id, tier:c.tier, occupied:c.occupied, occupant: c.occupant ? c.occupant.kind : null})),
     slots: R.slots && R.slots.length === R.board.length ? R.slots : dealSlots(R.board.length)});
   STAGE_KEY = st ? key : ""; STAGE_AT = null;
+  return st;
+}
+/* P37 D2 (desktop): the dusk, the night summary, the rescue and the death were a short card at the
+   top of an empty page. The diorama stays on screen above them instead: the bat at home under the
+   tree at dusk, home again after the night, at the roost for the beg's outcome. Decorative only (no
+   choice mode, no beats), never on a phone (where those cards already fill the screen), and it hides
+   itself rather than make a short laptop screen scroll (fitStage). The night summary reuses the
+   flight home's live stage, so the bat that just landed is the one you see. */
+const DECOR_SCENES = ["dusk", "night", "rescue", "death"];
+const decorOn = id=> DECOR_SCENES.includes(id) && !onPhone();
+function decorStage(G, id){
+  if(!decorOn(id) || !G.cond || !G.roosts || !G.roosts[G.myRoost]) return null;
+  let st = null;
+  if(id === "night") st = ensureStage(G, {look:"roost", phase:"dawn"});
+  if(!st){
+    const key = "decor:" + id + ":" + G.night;
+    if(STAGE && !STAGE.dead && STAGE_KEY === key) st = STAGE;
+    else {
+      st = stageOn({moon:G.cond.moon, storm:G.cond.stormy, far:false, roost: ROOST_TYPES[G.roosts[G.myRoost].type].sil,
+        phase: id === "dusk" ? "dusk" : id === "death" ? "night" : "dawn", look:"roost", cows:[], slots:[]});
+      STAGE_KEY = st ? key : ""; STAGE_AT = null;
+    }
+  }
+  if(!st) return null;
+  STAGE_DECOR = true;
+  try{ st.choice(false); st.select(null); st.look("roost", 0); }catch(e){}
   return st;
 }
 /* P35 (Bryson, 2026-09-09: "the cattle in the feeding period look way too small, well everything in
@@ -503,11 +544,20 @@ function fitStage(){
        the bite; the stage gives room once and keeps that height, rather than bouncing between scenes */
     if(FIT_H && target > FIT_H){ target = FIT_H; el.style.height = target > base + 1 ? target + "px" : ""; }
     FIT_H = target;
+    /* P37 D2: a decorative stage (dusk, the night summary, rescue, death on a desktop) is never worth a
+       scroll: if the page overflows even at the stage's floor, it steps aside for this scene */
+    if(STAGE_DECOR && document.documentElement.scrollHeight > window.innerHeight + 1){ el.style.height = ""; h.hidden = true; FIT_H = 0; return; }
     if(el.style.height !== was) window.dispatchEvent(new Event("resize"));      // bat-stage re-lays out on resize
   } finally { if(hv) hv.hidden = true; FIT_BUSY = false; }
 }
 let FIT_RAF = 0;
-window.addEventListener("resize", ()=>{ if(FIT_RAF) return; FIT_RAF = requestAnimationFrame(()=>{ FIT_RAF = 0; fitStage(); }); });
+window.addEventListener("resize", ()=>{ if(FIT_RAF) return; FIT_RAF = requestAnimationFrame(()=>{ FIT_RAF = 0; fitStage();
+  /* P37: a phone turned sideways (or a window dragged across 600px) changes the web's box; redraw so the
+     same angles are drawn into the new box (every bat keeps her place relative to the others) */
+  if(G && G.scene === "dawn" && document.querySelector("#wyd-scene .nf-colony .wyd-net")){
+    const flat = !!document.querySelector("#wyd-scene .wyd-net-flat");
+    if(flat !== netPhone()) redrawDawn(); else fitNet();
+  } }); });
 /* P29: a promise-shaped wait that goes through the timer registry, so a scene change cancels it
    and the beat token sees the change. bat-game had no sleep of its own; the stage's is private. */
 const waitMs = ms=> new Promise(r=> at(ms, r));
@@ -521,7 +571,7 @@ const E = ()=> WydStage.EASE;
 
 function go(id){
   cancelTimers();
-  if(!SCENES[id].stage) stageOff();
+  if(!SCENES[id].stage && !(id === "night" && decorOn(id))) stageOff();   // P37 D2: the night summary keeps the flight home's stage
   G.scene = id;
   if(window.WydLog) WydLog.scene(id, G);          // night summary at dawn / death, then flush
   // P8 sound cues for the scenes that resolve a night
@@ -549,6 +599,7 @@ function pick(choice){
 let LAST_MOMENT = "";
 function renderScene(id, opts){
   const sc = SCENES[id];
+  document.documentElement.dataset.wydScene = id;   // P37: scene-keyed CSS that does not need :has()
   /* P36: the sound beds follow the scene (reads G, writes nothing; the mood map lives in bat-sound.js) */
   try{ if(window.WydSound && WydSound.scene) WydSound.scene(id, {stormy: !!(G.cond && G.cond.stormy), hungry: G.energy <= BAT.desperateAt}); }catch(e){}
   const html = sc.render(G);
@@ -561,6 +612,8 @@ function renderScene(id, opts){
     const b = el.querySelector(c.sel || ("#"+c.id));
     if(b) b.onclick = ()=>pick(c);
   });
+  if(!sc.stage && decorOn(id)) decorStage(G, id);   // P37 D2
+  else if(!sc.stage && STAGE_DECOR) stageOff();
   if(sc.wire) sc.wire(G);
   fitStage();                             // P35: the stage takes whatever room the page has spare
   wireSkillSrc(G);                        // P29: the animal's bite bar opens the breakdown
@@ -818,8 +871,16 @@ function wydHud(){
       hurtCost: Math.round(BAT.roosts.injuryStamina * 100 / BAT.staminaPerNight)}),
     groomed: fill(COPY.tipGroomed, {thr: Math.round(BAT.infestBelow*100), drain: bp(BAT.parasiteDrain)}), mites:COPY.tipMites, roost:COPY.tipRoost, score:COPY.tipScore, state:COPY.tipState, sound:COPY.tipSound};
   const tip = (k, extra)=> `data-tip="${esc(T[k] + (extra || ""))}" title="${esc(T[k] + (extra || ""))}" tabindex="0"`;
-  h.innerHTML = `<div class="wyd-ghud">
-    <div class="gstat wyd-c-night" ${tip("night")}><span class="gl">${fill(onPhone() ? COPY.hudNightShort : COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})}</span><span class="gv">${G.night}<span class="wyd-of">/${BAT.nights}</span></span></div>
+  /* P37 phones: what the one-row bar hides, flagged on the night cell (the sheet behind it says more) */
+  const evNow = (G.events || []).some(ev=> ev.night === G.night && ev.fired && !ev.hidden) || !!(G.event && G.scene === "dawn");
+  const flagList = [];
+  if(G.parasites || (G.hygiene || 0) < BAT.infestBelow) flagList.push([`mite${G.parasites ? " bad" : ""}`, "🕷", G.parasites ? COPY.hudMites : COPY.flagMites]);
+  if(G.sick) flagList.push(["hot", "🤒", COPY.hudSick]);
+  if(G.hurt) flagList.push(["hot", "🩹", COPY.hudHurt]);
+  if(evNow) flagList.push(["ev", "✨", COPY.flagEvent]);
+  const flags = flagList.length ? `<span class="wyd-hflags" role="img" aria-label="${esc(flagList.map(f=> stripTags(f[2])).join(", "))}">${flagList.map(f=> `<i class="wyd-hflag ${f[0]}" aria-hidden="true">${f[1]}</i>`).join("")}</span>` : "";
+  h.innerHTML = `<div class="wyd-ghud${flagList.length ? " wyd-ghud--flags" : ""}">
+    <div class="gstat wyd-c-night" ${tip("night")}><span class="gl">${fill(onPhone() ? COPY.hudNightShort : COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})}</span><span class="gv">${G.night}<span class="wyd-of">/${BAT.nights}</span>${flags}</span></div>
     <div class="gstat wyd-c-blood" data-pts="${bp(G.energy)}" ${tip("blood")}><span class="gl">${fill(COPY.hudBlood, {n: bp(G.energy)})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-bloodbar wyd-bar1">${cells}</div></div>
     <div class="gstat wyd-c-stam" data-pct="${pctI(staminaFrac(G))}" ${tip("stamina")}><span class="gl">${fill(COPY.hudStamina, {n: pctI(staminaFrac(G))})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-pips wyd-stam wyd-bar1">${pips}</div></div>
     <div class="gstat wyd-c-mite" ${tip(G.parasites ? "mites" : "groomed")}><span class="gl">${G.parasites ? COPY.hudMites : fill(COPY.hudMiteRisk, {n: 100 - hygPct})}</span><div class="wyd-bloodbar wyd-hyg${G.parasites ? " bad" : (G.hygiene < BAT.infestBelow ? " warn" : "")}"><i><b style="transform:scaleX(${G.parasites ? 1 : (1 - (G.hygiene||0)).toFixed(2)})"></b></i></div></div>
@@ -854,8 +915,14 @@ function wydHud(){
     el.addEventListener("keydown", e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
   });
   // P9: every icon in the year / events cell reopens its popup on tap or Enter
-  h.querySelectorAll(".wyd-ev[role=button]").forEach(el=>{
+  wireEvIcons(h);
+}
+/* the year / event icons open their popups; P37: the same icons inside the phone's night sheet
+   close the sheet first (pre), so the popup they open is not queued behind it */
+function wireEvIcons(root, pre){
+  root.querySelectorAll(".wyd-ev[role=button]").forEach(el=>{
     const open = ()=>{
+      if(pre) pre();
       sfx("click");
       if(el.dataset.year) yearPopup(el.dataset.year);
       else if(el.dataset.season) seasonPopup(G);
@@ -866,6 +933,28 @@ function wydHud(){
     el.addEventListener("click", e=>{ e.stopPropagation(); open(); });
     el.addEventListener("keydown", e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
   });
+}
+/* P37 phones: the status bar is one row (night, blood, stamina, score, the menu). What it no longer
+   shows (the mite risk, the sick and wounded chips, the year and event icons) is one tap away: the
+   night cell opens this sheet, built from the same cells the desktop bar draws, so the two cannot
+   disagree. A small flag on the night cell says when something in it needs a look. */
+function nightSheetPopup(G){
+  const h = $("#wyd-hud"); if(!h) return;
+  const grab = sel=>{ const el = h.querySelector(sel); return el ? el.outerHTML : ""; };
+  const tipOf = sel=>{ const el = h.querySelector(sel); return el && el.dataset.tip ? `<p class="wyd-story wyd-sheettip">${esc(el.dataset.tip)}</p>` : ""; };
+  const night = h.querySelector(".wyd-c-night");
+  const ev = grab(".wyd-evcell");
+  popup({kind:"sheet", kicker: COPY.sheetKicker, title: "",
+    body: `${night && night.dataset.tip ? `<p class="wyd-story">${esc(night.dataset.tip)}</p>` : ""}
+      <div class="wyd-sheet">
+        <p class="gl wyd-sheethead">${COPY.sheetYou}</p>
+        <div class="wyd-sheetrow">${grab(".wyd-c-mite")}${tipOf(".wyd-c-mite")}</div>
+        ${h.querySelector(".wyd-hudstate") ? `<div class="wyd-sheetrow">${Array.from(h.querySelectorAll(".wyd-hudstate .wyd-hudchip")).map(c=> `<div class="wyd-sheetchip">${c.outerHTML}<p class="wyd-story wyd-sheettip">${esc(c.dataset.tip || "")}</p></div>`).join("")}</div>` : ""}
+        ${ev ? `<p class="gl wyd-sheethead">${COPY.sheetEvents}</p><div class="wyd-sheetrow wyd-sheetev">${ev}</div>` : ""}
+      </div>`});
+  const m = document.getElementById("wyd-modal"); if(!m) return;
+  m.querySelectorAll("[tabindex]:not(.wyd-ev)").forEach(el=> el.removeAttribute("tabindex"));
+  wireEvIcons(m, closePopup);
 }
 /* the explanation strip under the HUD: hovering or focusing a stat writes its data-tip there (one
    strip, never clipped at the edge of a phone); wired once per HUD element */
@@ -892,6 +981,7 @@ function wireHudTips(h){
     const g = e.target.closest && e.target.closest("[data-tip]");
     if(!g || ownPopup(g) || !g.dataset.tip) return false;
     e.preventDefault(); e.stopPropagation();
+    if(g.classList.contains("wyd-c-night")){ sfx("click"); nightSheetPopup(G); return true; }   // P37: the night opens the sheet
     const lab = g.querySelector(".gl");
     const title = ((lab ? lab.textContent : g.textContent) || "").replace(/\s+/g, " ").trim();
     sfx("click");
@@ -2170,7 +2260,7 @@ const SCENE_ROOSTPICK = {
       <h3>${COPY.roostPickHead}</h3>
       ${locked ? `<div class="wyd-cols"><div>${roostIntro(G)}</div><div>${roostCards(G)}
           <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-sleepat">${COPY.roostPickBtn}</button></div></div></div>`
-        : `${roostCards(G)}
+        : `${roostCards(G)}<div class="wyd-roostdetail" id="wyd-roostdetail" aria-hidden="true"></div>
           <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-sleepat"${picked ? "" : " disabled"}>${picked ? COPY.roostPickBtn : (onPhone() ? COPY.roostPickWaitShort : COPY.roostPickWait)}</button></div>`}`;
   },
   pops(G){
@@ -2255,6 +2345,18 @@ const SCENE_ROOSTPICK = {
       (async ()=>{ if(!live(b)) return; st.caption("flying home · " + roostName(id), "Your bat flies to " + roostName(id)); await st.goRoost(id, 900); })();
     };
     st.onRoost(pickRoost);
+    /* P37 phones: the picture is the picker. The cards shrink to a row of names (still buttons, for
+       the keyboard and screen readers) and the picked roost's card is shown once, in full, under
+       them; before a pick that space says how to pick, and a guarded roost says why it is greyed.
+       Cloned from the card itself, so its wording lives in one place (roostCards). */
+    const det = $("#wyd-roostdetail");
+    if(det){
+      const selCard = G.run.roostPicked ? document.getElementById("wyd-roost-" + G.roostSel) : null;
+      const gNames = G.roosts.filter(r=> r && !r.gone && guarded.has(r.id)).map(r=> esc(cap(ROOST_TYPES[r.type].name)));
+      const guardLine = gNames.length ? `<p class="rc-guard wyd-detguard"><strong>${gNames.join(", ")}:</strong> ${COPY.roostGuard}</p>` : "";
+      det.innerHTML = selCard ? `<div class="wyd-detcard">${selCard.innerHTML}</div>` : `<p class="wyd-story wyd-dethint">${COPY.roostTapHint}</p>${guardLine}`;
+      det.querySelectorAll("[id]").forEach(el=> el.removeAttribute("id"));
+    }
     $$("#wyd-scene .wyd-roostcard.pickable[data-roost]").forEach(c=>{
       c.onclick = ()=> pickRoost(c.dataset.roost);
       c.onkeydown = e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pickRoost(c.dataset.roost); } };
@@ -2326,6 +2428,11 @@ const SCENE_BEGWAIT = {
   },
 };
 
+/* P37: the "in real life" note on the rescue and death cards. Open on a desktop; on a phone it is
+   folded to its one-line heading (a tap opens it), so the outcome, its chips and the button share
+   one screen. A <details>, so it needs no script and keeps its keyboard and screen-reader behaviour. */
+const realLifeHtml = (body, cite)=> `<details class="wyd-reallife wyd-rlfold"${onPhone() ? "" : " open"}><summary class="rl-k">${COPY.realLife}<span class="rl-tap" aria-hidden="true">${COPY.realLifeTap}</span></summary><div>${body}</div>
+      <span class="cite">${cite}</span></details>`;
 const SCENE_RESCUE = {
   label: G=> roundLabel(G, COPY.roundNoBlood),
   mode: "night",
@@ -2338,8 +2445,7 @@ const SCENE_RESCUE = {
                  chipEl(fill(COPY.chipSavedBy, {name: esc(R.savior)}), "good"),
                  chipEl(fill(COPY.chipReserve, {n: bp(Math.max(0, G.energy)), cap: BLOOD_MAX}))])}
       <p class="wyd-story">${R.young ? fill(COPY.rescueYoung, {name: esc(R.savior), n: BAT.youngNights + 1}) : fill(COPY.rescueStory, {name: esc(R.savior)})}</p>
-      <div class="wyd-reallife"><span class="rl-k">${COPY.realLife}</span><div>${COPY.rescueReal}</div>
-      <span class="cite">${CITES.wilkinson1984} · ${CITES.carter2013}</span></div>
+      ${realLifeHtml(COPY.rescueReal, `${CITES.wilkinson1984} · ${CITES.carter2013}`)}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.nextDawn}</button></div>`;
   },
   choices: ()=> [{id:"wyd-next", apply: flyHome, goto:"dawn"}],
@@ -2357,8 +2463,7 @@ const SCENE_DEATH = {
       <h3>${COPY.deathHead}</h3>
       ${chipRow([`<span class="wyd-ptag wyd-roll hot">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`])}
       <p class="wyd-story">${fill(COPY.starveLine, {tried: esc(tried)})}</p>
-      <div class="wyd-reallife"><span class="rl-k">${COPY.realLife}</span><div>${COPY.deathReal}</div>
-      <span class="cite">${CITES.wilkinson1984}</span></div>
+      ${realLifeHtml(COPY.deathReal, CITES.wilkinson1984)}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.deathBtn}</button></div>`;
   },
   choices: ()=> [{id:"wyd-next", goto:"end"}],
@@ -2469,33 +2574,88 @@ function netRingSplit(G, L){
   return {inner, outer};
 }
 const netRingKey = (G, L)=> `${G.night}:${G.myRoost}:` + L.map(p=> p.id + (p.alive ? "" : "x")).join(",");
+/* P37 (Bryson: "In the past the networks themselves would change once you clicked groom and stuff.
+   Make sure the nodes are fixed where they should be, not moving around randomly"). P34 froze WHO
+   sits on which ring per dawn; P37 also freezes WHERE. Every bat keeps a seat, an angle on the web,
+   per roost, in G.netSeat (saved with the run), so from one dawn to the next the bats who stay keep
+   their places and only arrivals and departures change the picture: a newcomer takes the middle of
+   the widest gap on her ring, and a ring is re-spaced evenly (order kept) only when departures have
+   left it lopsided. The angles are decided once per dawn, with the ring split, in G.netRing.ang,
+   so nothing a player does during that dawn can move a node. A resize only re-scales the ellipse;
+   the angles, and so every bat's place relative to the others, stay. Deterministic: no dice, no
+   Math.random, so a reload of the same dawn draws the same web. */
+const TAU = 2 * Math.PI;
+const normA = a=> ((a % TAU) + TAU) % TAU;
+function netSeats(G, members, off, ring){
+  const n = members.length; if(!n) return {};
+  G.netSeat = G.netSeat || {};
+  const book = G.netSeat[G.myRoost] = G.netSeat[G.myRoost] || {};
+  /* MIN: how close a bat changing rings (or a newcomer) may sit to a seated bat. Two bats who were
+     already on this ring sat clear of each other last time, and a departure never crowds a ring, so they
+     keep their seats unless they would sit on top of each other (KEEP) */
+  const even = TAU / n, MIN = 0.45 * even, KEEP = 0.05;
+  const out = {};
+  const seat = p=> book[p.id] && typeof book[p.id].a === "number" ? book[p.id] : null;
+  const gapOK = (a, lim)=> Object.values(out).every(b=>{ const d = Math.abs(normA(a - b)); return Math.min(d, TAU - d) >= lim; });
+  /* the bats who sat on this ring last time keep their seats first, then a bat changing rings keeps
+     hers if it is clear; anyone else (or a clash) is seated like a newcomer */
+  const known = members.filter(seat).sort((x, y)=> ((seat(y).r === ring) - (seat(x).r === ring)) || (seat(x).a - seat(y).a));
+  if(!known.length){
+    members.forEach((p, i)=> out[p.id] = normA(-Math.PI/2 + off + i * even));
+  } else {
+    known.forEach(p=>{ if(gapOK(seat(p).a, seat(p).r === ring ? KEEP : MIN)) out[p.id] = normA(seat(p).a); });
+    members.filter(p=> !(p.id in out)).forEach(p=>{
+      const as = Object.values(out).sort((a, b)=> a - b);
+      if(!as.length){ out[p.id] = normA(-Math.PI/2 + off); return; }
+      let best = -1, at = as[0] + Math.PI;
+      as.forEach((a, i)=>{ const b = i + 1 < as.length ? as[i + 1] : as[0] + TAU, g = b - a; if(g > best + 1e-9){ best = g; at = a + g / 2; } });
+      out[p.id] = normA(at);
+    });
+    /* cramped, or lopsided (a gap over three even steps on the named ring, three and a half on the
+       outer ring of small unnamed dots): re-space this ring evenly, keeping its order and its first
+       bat's place */
+    const as = members.map(p=> ({id: p.id, a: out[p.id]})).sort((x, y)=> x.a - y.a);
+    let minG = TAU, maxG = 0;
+    as.forEach((x, i)=>{ const b = i + 1 < as.length ? as[i + 1].a : as[0].a + TAU, g = b - x.a; minG = Math.min(minG, g); maxG = Math.max(maxG, g); });
+    const why = n > 1 && (minG < KEEP - 1e-6 ? "cramped" : maxG > (ring === "in" ? 3 : 3.5) * even ? "lopsided" : "");
+    if(why) as.forEach((x, i)=> out[x.id] = normA(as[0].a + i * even));
+    if(DEBUG_SCENES && why) console.log("[net] re-spaced the " + ring + " ring (" + why + ")");
+  }
+  Object.keys(out).forEach(id=>{ out[id] = Math.round(out[id] * 1e4) / 1e4; book[id] = {a: out[id], r: ring}; });
+  return out;
+}
 function netLayout(G){
   const L = netList(G), key = netRingKey(G, L);
   const alive = L.filter(p=> p.alive).length, crowded = alive > NET.crowdAt;
-  let inner, outer;
+  let inner, outer, fresh = false;
   const byId = {}; L.forEach(p=> byId[p.id] = p);
-  if(G.netRing && G.netRing.key === key && G.netRing.inner.every(id=> byId[id]) && G.netRing.outer.every(id=> byId[id])){
+  if(G.netRing && G.netRing.key === key && G.netRing.ang && G.netRing.inner.every(id=> byId[id]) && G.netRing.outer.every(id=> byId[id])){
     inner = G.netRing.inner.map(id=> byId[id]); outer = G.netRing.outer.map(id=> byId[id]);
   } else {
     ({inner, outer} = netRingSplit(G, L));
-    G.netRing = {key, inner: inner.map(p=> p.id), outer: outer.map(p=> p.id)};
+    const prior = Object.assign({}, (G.netSeat && G.netSeat[G.myRoost]) || {});
+    const ang = Object.assign({}, netSeats(G, inner, 0, "in"), netSeats(G, outer, Math.PI/Math.max(1, outer.length), "out"));
+    /* the outer clash walk below runs in this order: bats who kept their outer seat first, so a
+       newcomer or a bat dropping from the inner ring walks around them, never the other way round */
+    const kept = p=> prior[p.id] && prior[p.id].r === "out" && Math.abs(prior[p.id].a - ang[p.id]) < 1e-3;
+    const walk = outer.filter(kept).concat(outer.filter(p=> !kept(p))).map(p=> p.id);
+    G.netRing = {key, inner: inner.map(p=> p.id), outer: outer.map(p=> p.id), ang, walk, lab:{}};
+    fresh = true;
   }
+  const ANG = G.netRing.ang;
   const B = netBox();
-  const ring = (i, n, rx, ry, off)=>{ const a = -Math.PI/2 + off + i*(2*Math.PI/Math.max(1, n)); return {x: B.cx + rx*Math.cos(a), y: B.cy + ry*Math.sin(a), a}; };
+  const at = (a, rx, ry)=> ({x: B.cx + rx*Math.cos(a), y: B.cy + ry*Math.sin(a), a});
   const pos = {};
   const sx = crowded ? 1 : B.wide, sy = crowded ? 1 : B.tall;   // fill the box when there is room
-  inner.forEach((p, i)=> pos[p.id] = Object.assign(ring(i, inner.length, B.rx*sx, B.ry*sy, 0), {r: crowded ? 15 : 17, ring:"in"}));
-  outer.forEach((p, i)=> pos[p.id] = Object.assign(ring(i, outer.length, B.ox, B.oy, Math.PI/Math.max(1, outer.length)), {r:12, ring:"out"}));   // P12 (Bryson): not tiny, or they read as pups
+  inner.forEach(p=> pos[p.id] = Object.assign(at(ANG[p.id], B.rx*sx, B.ry*sy), {r: crowded ? 15 : 17, ring:"in"}));
+  outer.forEach(p=> pos[p.id] = Object.assign(at(ANG[p.id], B.ox, B.oy), {r:12, ring:"out"}));   // P12 (Bryson): not tiny, or they read as pups
   /* P23 (Bryson: "something seems wrong with the bat in red, it has a second circle at it"). The two
-     rings are spaced evenly but INDEPENDENTLY, so a node on one can land on top of a node on the
-     other. It bit on an uncrowded dawn, where every living bat is on the inner ring and the outer
-     ring holds only the roost's dead: 8 present put a bat at the bottom of the inner ring (200,249)
-     and the single dead bat's half-turn offset put its ghost at (200,268), 18.7 apart with radii
-     summing to 29, so the ghost drew as a second circle around a living bat. Walk any outer node
-     around its ellipse until it clears everything already placed. */
+     rings are spaced INDEPENDENTLY, so a node on one can land on top of a node on the other. Walk
+     any outer node around its ellipse until it clears everything already placed. This reads only
+     the frozen angles, so it lands in the same place on every redraw of the dawn. */
   const clashes = (q, o)=> Math.hypot(q.x - o.x, q.y - o.y) < q.r + o.r + 6;
   const placed = inner.map(p=> pos[p.id]);
-  outer.forEach(p=>{
+  (G.netRing.walk ? G.netRing.walk.map(id=> byId[id]).filter(Boolean) : outer).forEach(p=>{
     const q = pos[p.id];
     for(let t = 0; t < 36 && placed.some(o=> clashes(q, o)); t++){
       q.a += Math.PI / 18;
@@ -2503,6 +2663,12 @@ function netLayout(G){
       q.y = B.cy + B.oy * Math.sin(q.a);
     }
     placed.push(q);
+    /* P37: on the dawn's first layout a walked node keeps the walked angle as her seat, so the next
+       dawn starts her there (and this dawn's redraws need no walk at all) */
+    if(fresh && q.a !== ANG[p.id]){
+      ANG[p.id] = Math.round(normA(q.a) * 1e4) / 1e4;
+      const book = G.netSeat && G.netSeat[G.myRoost]; if(book) book[p.id] = {a: ANG[p.id], r: "out"};
+    }
   });
   return {list:L, inner, outer, pos, crowded};
 }
@@ -2512,23 +2678,37 @@ const nodePos = pid=>{ const q = netLayout(G).pos[pid], B = netBox(); return q ?
    dropped (its bat keeps her aria-label, her <title> and her chip in the who-needs-you strip).
    Highest priority first: starving, then begging, then the deepest bonds, and always the bat you
    have selected. */
+/* P37: the names are placed ONCE per dawn (per box: phone or desktop) and kept in G.netRing.lab, so a
+   pick, a groom or a gift never flips a name above or below its node or drops another one. The bat you
+   pick, when she has no name on the web, gets hers for as long as she is picked, placed around the
+   frozen ones. Only the text can change (a heart once she has fed you). */
+const netLabelTxt = p=> p.name + (p.fedYou ? " ♥" : "") + (p.youSaved ? " ✚" : "");
 function netLabels(G, lay){
-  const K = BAT.roosts, cands = [], B = netBox();
-  lay.inner.forEach(p=> cands.push({p, prio:(p.starving ? 40 : p.hungry ? 30 : 0) + (p.trust >= K.knownTrust ? 10 : 0) + p.trust}));
-  // P13 (Bryson): in a crowded roost the outer ring is unnamed by default (hover / tap shows the name); a small roost has no outer ring
-  if(G.selected !== null){
-    const sp = lay.list.find(x=> x.id === G.selected && x.alive);
-    if(sp && !cands.some(c=> c.p.id === sp.id)) cands.push({p:sp, prio:100});
-    cands.forEach(c=>{ if(c.p.id === G.selected) c.prio = 100; });
+  const kind = netPhone() ? "ph" : "dt";
+  const R = G.netRing || {}; R.lab = R.lab || {};
+  if(!R.lab[kind]) R.lab[kind] = netLabelPass(G, lay, null, null);
+  const fixed = R.lab[kind], out = {};
+  lay.list.forEach(p=>{ const f = fixed[p.id]; if(f) out[p.id] = Object.assign({}, f, {txt: netLabelTxt(p)}); });
+  if(G.selected !== null && !out[G.selected]){
+    const extra = netLabelPass(G, lay, G.selected, fixed);
+    if(extra[G.selected]) out[G.selected] = extra[G.selected];
   }
+  return out;
+}
+function netLabelPass(G, lay, only, fixed){
+  const K = BAT.roosts, cands = [], B = netBox();
+  // P13 (Bryson): in a crowded roost the outer ring is unnamed by default (picking a bat shows her name)
+  if(only === null) lay.inner.forEach(p=> cands.push({p, prio:(p.starving ? 40 : p.hungry ? 30 : 0) + (p.trust >= K.knownTrust ? 10 : 0) + p.trust}));
+  else { const sp = lay.list.find(x=> x.id === only && x.alive); if(sp) cands.push({p:sp, prio:100}); }
   cands.sort((a, b)=> b.prio - a.prio);
   const boxes = [{x0:B.cx-26, x1:B.cx+26, y0:B.cy-22, y1:B.cy+12}];   // YOU, at the middle
   lay.list.forEach(p=>{ const q = lay.pos[p.id]; boxes.push({x0:q.x-q.r, x1:q.x+q.r, y0:q.y-q.r-8, y1:q.y+q.r}); });
+  if(fixed) Object.keys(fixed).forEach(id=>{ if(fixed[id].box) boxes.push(fixed[id].box); });
   const hit = b=> boxes.some(o=> !(b.x1 < o.x0 || b.x0 > o.x1 || b.y1 < o.y0 || b.y0 > o.y1));
   const out = {};
   cands.forEach(({p, small})=>{
     const q = lay.pos[p.id];
-    const txt = p.name + (p.fedYou ? " ♥" : "") + (p.youSaved ? " ✚" : "");
+    const txt = netLabelTxt(p);
     const w = (small ? 4.9 : 6.1)*B.font*txt.length + 6, h = (small ? 11 : 13)*B.font;
     const lo = q.y + q.r + (small ? 13 : 16)*B.font, hi = q.y - q.r - (small ? 10 : 12)*B.font;
     const x0 = clamp(q.x, B.pad + w/2, B.w - B.pad - w/2);
@@ -2541,7 +2721,7 @@ function netLabels(G, lay){
       if(y - h < 2 || y + 4 > B.h - 2) continue;
       const box = {x0:x - w/2, x1:x + w/2, y0:y - h, y1:y + 4};
       if(hit(box)) continue;
-      boxes.push(box); out[p.id] = {x, y, txt, small: !!small};
+      boxes.push(box); out[p.id] = {x, y, txt, small: !!small, box};
       return;
     }
   });
@@ -2874,6 +3054,58 @@ function keepDawnInView(){
     if(top < -8 || top > 120) el.scrollIntoView({block: "start", behavior: reduceMotion() ? "auto" : "smooth"});
   }catch(e){}
 }
+/* P37 phones: the dawn web takes the room the screen has, decided ONCE per dawn. The panel under it
+   changes height as you pick a bat, open the give bar or read what came of a groom, so the web's
+   height is set against the TALLEST that panel can get (measured from partnerPanel() itself, for a
+   begging bat with the give bar open and a two-line result) and the panel keeps that height as a
+   floor: the web never resizes during a dawn, its nodes never move, and the page never scrolls.
+   It was 106px on every phone; at 393x660 it is now about 180px (the box's own width limit). */
+let NETFIT = {key:"", h:0, minH:0};
+function worstPanelH(act){
+  const present = presentBats(G);
+  let h = act.offsetHeight;
+  if(!present.length) return h;
+  const keep = {sel: G.selected, last: G.lastAct, pid: DAWN_VIEW.pid, kind: DAWN_VIEW.kind, slpos: Object.assign({}, SLPOS)};
+  const cand = present.find(p=> p.hungry && !p.shared) || present[0];
+  try{
+    G.selected = cand.id; DAWN_VIEW.pid = cand.id;
+    G.lastAct = fill(COPY.actSave, {name: esc(cand.name), label: fill(COPY.slAmount, {pct: 100}), blood: BLOOD_MAX});
+    ["give", "groom"].forEach(kind=>{
+      DAWN_VIEW.kind = kind;
+      const probe = document.createElement("div");
+      probe.className = act.className;
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = `position:absolute; visibility:hidden; pointer-events:none; left:0; top:0; width:${act.clientWidth}px; min-height:0;`;
+      probe.innerHTML = partnerPanel();
+      probe.querySelectorAll("[id]").forEach(el=>{ if(el.id === "nf-panel-" + (kind === "give" ? "groom" : "give")) el.hidden = true; el.removeAttribute("id"); });
+      act.parentNode.appendChild(probe);
+      h = Math.max(h, probe.offsetHeight + 4);
+      probe.remove();
+    });
+  } catch(e){}
+  finally{ G.selected = keep.sel; G.lastAct = keep.last; DAWN_VIEW.pid = keep.pid; DAWN_VIEW.kind = keep.kind; SLPOS = keep.slpos; }
+  return h;
+}
+function fitNet(){
+  const svg = document.querySelector("#wyd-scene .nf-colony .wyd-net");
+  const act = document.querySelector("#wyd-scene .nf-action");
+  if(!svg || !act) return;
+  if(!netPhone()){ svg.style.height = ""; act.style.minHeight = ""; NETFIT.key = ""; return; }
+  const key = (G.netRing ? G.netRing.key : G.night) + "|" + window.innerWidth + "x" + window.innerHeight;
+  if(NETFIT.key === key){ svg.style.height = NETFIT.h + "px"; act.style.minHeight = NETFIT.minH + "px"; return; }
+  svg.style.height = ""; act.style.minHeight = "";
+  const base = svg.getBoundingClientRect().height;
+  const minH = Math.ceil(worstPanelH(act));
+  act.style.minHeight = minH + "px";
+  const B = netBox(), useful = Math.floor(svg.clientWidth * B.h / B.w);   // taller than this only adds empty space
+  const card = svg.closest(".gpage") || svg;
+  const spare = window.innerHeight - card.getBoundingClientRect().bottom - 6;
+  let h = Math.round(Math.min(useful, Math.max(80, base + spare)));
+  svg.style.height = h + "px";
+  const over = document.documentElement.scrollHeight - window.innerHeight;
+  if(over > 0){ h = Math.max(72, h - over); svg.style.height = h + "px"; }
+  NETFIT = {key, h, minH};
+}
 const SCENE_DAWN = {
   label: G=> `🌅 Dawn after night ${G.night} of ${BAT.nights} · the roost`,
   mode: "day",
@@ -3068,6 +3300,7 @@ const SCENE_DAWN = {
       tab.onkeydown=e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();choose(e.key==="Home"?"groom":e.key==="End"?"give":DAWN_VIEW.kind==="groom"?"give":"groom",true);}};
     });
     choose(DAWN_VIEW.kind,!!G.lastAct,!!G.lastAct);
+    fitNet();   // P37: before the streams start, so they fly over the web at its final size
     if(G.fx){ runFx(G.fx); G.fx = null; }
   },
 };
@@ -3340,6 +3573,10 @@ function batEnd(){
       row.insertAdjacentElement("afterend", led);
     }
   }
+  /* P37: wydEnd centres the card, which on a short screen puts its top (the score and the verdict)
+     above the fold. Its first screen is the score, the verdict and Play again, so it starts at the top. */
+  const endEl = document.getElementById("wyd-end");
+  if(endEl){ const top = ()=>{ try{ endEl.scrollIntoView({block:"start", behavior:"auto"}); }catch(e){} }; top(); requestAnimationFrame(top); }
 }
 
 /* ── the registry ── */
