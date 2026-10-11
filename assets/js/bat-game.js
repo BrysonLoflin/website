@@ -2776,8 +2776,10 @@ const canDonate = G=> (G.run.dons || 0) < BAT.sharesPerDawn || G.energy >= BAT.e
 /* P37 A1: could you still have fed a begging bat at this moment? A night of blood in hand (and no
    fever), AND your one donation unspent or a crop full enough for a second. Only then does leaving
    her hungry count as a refusal: sleepApply charges it and the dawn footer warns about it, from
-   this one function, so the warning and the cost can never disagree (simmed as REFUSE=fix). */
-const canStillGive = G=> canGiveTonight(G) && canDonate(G);
+   this one function, so the warning and the cost can never disagree (simmed as REFUSE=fix).
+   P37 follow-up (coordinator, for Bryson's question 2): also stamina enough for the smallest gift, the
+   same test that opens the give bar, so the bar, the footer and the sleep penalty all agree. */
+const canStillGive = G=> canGiveTonight(G) && canDonate(G) && G.stamina > 0 && giveCapPct(G) >= SL().giveFloor;
 function nfNetworkKey(){return `<div class="nf-key">${[
  ["friend",COPY.nfKeyFriend],["hungry",COPY.nfKeyHungry],["starving",COPY.nfKeyStarving],["cough",COPY.nfKeyCough],
  ["visitor",COPY.nfKeyVisitor],["unknown",COPY.nfKeyUnknown],["links",COPY.nfKeyLinks]
@@ -2797,17 +2799,17 @@ function partnerPanel(){
   const longCost = longGroomCost(G);
   const canQ = G.stamina>=BAT.groomQuick.cost && !p.groomed;
   const canL = G.stamina>=longCost && !p.groomed;
-  const canShareBase = G.stamina > 0 && p.hungry && !p.shared && canGiveTonight(G) && canDonate(G);   // P32: no fed-night gate, a night of blood in hand instead
+  const canShareBase = p.hungry && !p.shared && canStillGive(G);   // P37: the same test sleepApply's refusal uses   // P32: no fed-night gate, a night of blood in hand instead
   const shareWhy = (G.sick && BAT.roosts.sickNoShare) ? COPY.shareWhyFever
     : !p.hungry || p.shared ? COPY.shareWhyNotHungry
-    : G.stamina <= 0 ? COPY.shareWhyNoStamina
+    : staminaFrac(G) < SL().giveFloor ? COPY.shareWhyNoStamina   // P37: too little for the smallest gift
     : !canDonate(G) ? COPY.shareWhyOne : COPY.shareWhyLow;
   const wm = warmMult(G);   // P5: the roost's warm-up rate scales every gain shown and applied
   const em = eventMult(p, true) * wm, gm = eventMult(p, false) * wm * mods(G).groomMult;   // P9: a stingy year grooms faster
   const pos = slPos(G, p);
   const gCap = groomCapPct(G), vCap = giveCapPct(G);
   const canGroom = !p.groomed && gCap >= SL().step;
-  const canShare = canShareBase && vCap >= SL().giveFloor;
+  const canShare = canShareBase;   // canStillGive already holds vCap >= giveFloor
   // P6a: what this bond is worth tonight under the season's rescue curve, and the contact risk
   /* P37 A6: the line is a FORECAST for the next time you come home empty (the beg after the next hunt),
      so it is conditional on her eating that night, it uses the floor for a roost you have now slept in

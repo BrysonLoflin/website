@@ -328,7 +328,7 @@ const COPY = {
   traitHint:     "{tag}: {hint}.",
   panelOneShare: "You can bring up one meal a dawn. Who gets it? ({n} left tonight, or a second one if you are still nearly full of blood.)",   // (test) P10 lever 3; {n}
   shareWhyOne:   "you have already given a meal this dawn",   // (test) P10 lever 3
-  shareWhyNotHungry:"not hungry", shareWhyNoStamina:"no stamina left", shareWhyLow:"you need enough blood to get through the night too",   // P32: the give bar no longer needs a fed night, only a night of blood in hand
+  shareWhyNotHungry:"not hungry", shareWhyNoStamina:"not enough stamina left", shareWhyLow:"you need enough blood to get through the night too",   // P32: the give bar no longer needs a fed night, only a night of blood in hand
   shareWhyFever: "feverish: you can't bring food back up",   // (test) keep "feverish"
   sleepBtn:      "Sleep until dusk →",
   /* P26 the two dawn bars. Both read as a percentage of what tonight left you, both stop every 5%,
