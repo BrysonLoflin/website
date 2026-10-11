@@ -192,7 +192,7 @@ const BAT = {
 
   /* framing (row 40) and badges (bible section 5) */
   desperateAt:1,              // blood <= this: the "desperate hours" tint AND (P10 lever 2b) the hungry bite term
-  hungryMod:0.12,             // P10: flying out on blood <= desperateAt costs you: bite +0.05, itemized as "hungry" (reverses the P4 "desperate hours carry no modifier" ruling; giving blood away is no longer free)
+  hungryMod:0.12,             // P10: flying out on blood <= desperateAt costs you: bite +0.12, itemized as "hungry" (reverses the P4 "desperate hours carry no modifier" ruling; giving blood away is no longer free)
   badges:{bonded:0.8, connector:2.5, rank:3},   // Bonded: any trust >= 0.8; The Connector: sum of real bonds (living bats at trust >= roosts.knownTrust) >= 2.5 (P4: 4.0 over eight flat 0.5 bonds; P5 draws the hollow at 0.12-0.75, batsim4 puts 2.5 at the survivors' p80); Made of Rank: displacement wins >= 3
 
   /* P5 roosts (rows 28-31, rewritten to Bryson's 2026-09-02 spec and his 2026-09-03 additions:

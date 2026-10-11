@@ -64,6 +64,24 @@
    what has been shown so a re-render never repeats one. Surprises and dawn events play the
    "event" sound (bat-sound.js). ── */
 let G = null;
+/* P37 A13: a seedable dice for TESTS ONLY. With ?seed=<int> in the page URL the global roll()
+   (wyd-core.js, untouched) is replaced by mulberry32 seeded with that integer, and wydStart
+   re-seeds it so every new season on that page starts from the same stream. Without the parameter
+   nothing changes. Visual randomness never goes through roll() (it uses Math.random), so a seeded
+   page plays the same game while the pictures still vary. window.wydSeed(n) re-seeds by hand. */
+const SEED_PARAM = (()=>{ const m = /[?&]seed=(-?\d+)(?:&|$)/.exec(location.search); return m ? (+m[1] | 0) : null; })();
+function wydSeed(n){
+  let a = (n | 0) >>> 0;
+  roll = function(){
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  window.WYD_SEED = n | 0;
+}
+window.wydSeed = wydSeed;
+if(SEED_PARAM !== null) wydSeed(SEED_PARAM);
 /* P8 sound: a thin wrapper so a missing bat-sound.js is harmless */
 const sfx = (k, a)=>{ try{ if(window.WydSound) WydSound.play(k, a); }catch(e){} };
 /* P26: one place that asks whether we are on a phone. Read at render time, never cached, so a
@@ -87,6 +105,9 @@ const wordN = n=> NUM_WORDS[n] || String(n);
 const roostName = r=> ROOST_TYPES[G.roosts[r].type].name;
 const presentBats = G=> G.partners.filter(p=> p.alive && p.present);
 const roostResidents = (G, r)=> G.partners.filter(p=> p.alive && p.homeRoost === r);
+/* P37 A4: who sleeps at roost r TONIGHT (home, plus the bats the switch roll sent there, minus the ones
+   it sent away). The roost cards read this, as the P32 guard does, so the words match the guard. */
+const roostTonight = (G, r)=> G.partners.filter(p=> p.alive && p.tonightRoost === r);
 /* how fast this roost warms to you: groom and share gains x (warmBase + warmSlope x bondQ) */
 /* P37 roost trades (build_nightflight/p37/sim/roost_trades.md): each away roost type carries one
    trade in ROOST_TYPES[type].trade; an absent key is the old rule. tradeVal reads one key for one
@@ -206,7 +227,8 @@ function yearVars(k){
   return {occ: fmtN(Y.occMult || 1), mult: fmtN(Y.yieldMult || 1), groom: fmtN(Y.groomMult || 1),
           size: fmtN(Y.sizeMult || 1), free: Y.freeBondsAdd || 0, cough: fmtN(Y.coughMult || 1),
           max: Y.maxCows || 0, switch: Math.round((Y.switchP != null ? Y.switchP : S.switchLo) * 100),
-          rescue: fmtN(Y.rescueK != null ? Y.rescueK : 1)};
+          rescue: fmtN(Y.rescueK != null ? Y.rescueK : 1),
+          bite: Math.round((BAT.roosts.aggroBase + BAT.roosts.aggroRisk * (Y.aggroFloor || 0)) * 100)};   // P37 A8: the rough year's dawn bite, at least
 }
 function yearCard(k){
   const Y = YEARS[k], K = cap(k), v = yearVars(k);
@@ -253,10 +275,19 @@ function activeMods(G){
   return m;
 }
 const mods = G=> G.mods || (G.mods = activeMods(G));
+/* P37 A8: numbers some event texts quote, computed from bat-data so the card says what the engine does:
+   {bite} the dawn bite chance a dominant bat brings (aggroBase + aggroRisk x her aggression), {save} how
+   much less stamina a cold-snap groom costs (it scales every groom by longCost / groomLong.cost) */
+function eventExtraVars(k){
+  const E = EVENTS[k], K = BAT.roosts;
+  if(k === "dominant") return {bite: Math.round((K.aggroBase + K.aggroRisk * E.aggro) * 100)};
+  if(k === "coldsnap") return {save: Math.round((1 - E.longCost / BAT.groomLong.cost) * 100)};
+  return {};
+}
 /* the HUD's line under each badge: the drawn amount in words */
 function eventHud(ev){
   const E = EVENTS[ev.key], P = ev.p, k = ev.key, K = k.charAt(0).toUpperCase() + k.slice(1);
-  const v = {n: P.nights, nights: P.nights, pct: P.frac ? Math.round(P.frac*100) : "", mult: E.yieldMult, max: E.maxCows, cost: E.longCost};
+  const v = Object.assign({n: P.nights, nights: P.nights, pct: P.frac ? Math.round(P.frac*100) : "", mult: E.yieldMult, max: E.maxCows, cost: E.longCost}, eventExtraVars(k));
   if(k === "drive") v.n = E.extra;
   if(k === "newcomers") v.n = P.per;
   if(k === "mites") v.mult = E.decayMult;
@@ -313,7 +344,7 @@ function fireEvents(G){
     } else {
       ev.left = P.nights;
       if(k === "plague"){ G.partners.forEach(p=>{ if(p.alive) p.cough = P.nights; }); G.sick = Math.max(G.sick, P.nights); }
-      const v = {n: P.nights, nights: P.nights, mult: E.yieldMult, max: E.maxCows, cost: E.longCost};
+      const v = Object.assign({n: P.nights, nights: P.nights, mult: E.yieldMult, max: E.maxCows, cost: E.longCost}, eventExtraVars(k));
       if(k === "drive") v.n = E.extra;
       text = fill(COPY["ev" + K + "Text"], v);
       log(`Night ${G.night}: ${COPY["ev" + K + "Title"]}`);
@@ -536,19 +567,27 @@ function go(id){
   else if(id === "death") sfx("hurt");
   else if(id === "dawn" && G.run && G.run.hazard && (G.run.hazard.hurt || G.run.hazard.sick)) sfx(G.run.hazard.hurt ? "hurt" : "bad");
   const auto = SCENES[id].auto && SCENES[id].auto(G);
-  if(auto){ pick(auto); return; }      // pass-through scene (never rendered, never saved)
+  if(auto){ pick(auto, true); return; }      // pass-through scene (never rendered, never saved); P37 A9: a nested pick is allowed
   if(SCENES[id].next.length) wydSaveRun(G);   // terminal scenes (end) are never worth resuming
   renderScene(id);
 }
-function pick(choice){
-  sfx("click");
-  const from = G.scene;
-  if(window.WydLog) WydLog.pick(from, choice, G);   // play-style log (bat-log.js), never throws
-  if(choice.apply) choice.apply(G);
-  const to = typeof choice.goto === "function" ? choice.goto(G) : choice.goto;
-  if(DEBUG_SCENES && SCENES[from] && !SCENES[from].next.includes(to))
-    console.warn(`[scenes] ${from} → ${to} is not a declared edge (choice ${choice.id || "?"})`);
-  go(to);
+/* P37 A9: a re-entrancy guard. A transition runs to completion before another may start: a second
+   pick that arrives while one is still applying (a handler firing twice in one turn) is dropped. Only
+   go()'s pass-through of an auto scene may nest, and it says so. */
+let PICK_DEPTH = 0;
+function pick(choice, nested){
+  if(PICK_DEPTH > 0 && !nested) return;
+  PICK_DEPTH++;
+  try{
+    sfx("click");
+    const from = G.scene;
+    if(window.WydLog) WydLog.pick(from, choice, G);   // play-style log (bat-log.js), never throws
+    if(choice.apply) choice.apply(G);
+    const to = typeof choice.goto === "function" ? choice.goto(G) : choice.goto;
+    if(DEBUG_SCENES && SCENES[from] && !SCENES[from].next.includes(to))
+      console.warn(`[scenes] ${from} → ${to} is not a declared edge (choice ${choice.id || "?"})`);
+    go(to);
+  } finally { PICK_DEPTH--; }
 }
 /* render one scene: pure render(G) → core scene(html, mode) → wire choices + hooks → wipe.
    Same-scene re-renders (the dawn panel, the intel panel) pass {wipe:false}. */
@@ -565,7 +604,10 @@ function renderScene(id, opts){
   const el = $("#wyd-scene");
   (sc.choices ? sc.choices(G) : []).forEach(c=>{
     const b = el.querySelector(c.sel || ("#"+c.id));
-    if(b) b.onclick = ()=>pick(c);
+    /* P37 A9: the second click of a double-click (event.detail 2) lands on whatever the first click
+       drew in the same spot: WAIT re-renders the standoff with a fresh WAIT button under the pointer,
+       and a double-click spent two hours. A double-click now counts once. Keyboard clicks are detail 0. */
+    if(b) b.onclick = e=>{ if(e && e.detail > 1) return; pick(c); };
   });
   if(sc.wire) sc.wire(G);
   fitStage();                             // P35: the stage takes whatever room the page has spare
@@ -635,10 +677,18 @@ function eventPopup(G, ev, again){
 }
 function hiddenEventPopup(){ popup({kind:"event", kicker: COPY.evHiddenHead, title: COPY.evHiddenTitle, body: `<p class="wyd-story">${COPY.evHiddenSub}</p>`}); }
 /* the dawn hazards (the sound already played on entering the dawn) */
+/* P37 A8: what a fever does, in the numbers the engine uses (sickStamina of staminaPerNight, the
+   groom-back factor, the bite term, no sharing), for the fever popup */
+function feverVars(){
+  const K = BAT.roosts;
+  return {n: wordN(K.sickNights), stam: Math.round(K.sickStamina * 100 / BAT.staminaPerNight),
+          back: Math.round(K.sickGroomBack * 100), bite: Math.round(K.sickMod * 100)};
+}
 function hazardLines(G, hz){
   const K = BAT.roosts, s = n=> n === 1 ? "" : "s", lines = [];
-  if(hz.sick && hz.from) lines.push(fill(COPY.caughtFrom, {name: hz.from, n: wordN(K.sickNights)}));
-  else if(hz.sick) lines.push(fill(COPY.sickDawn, {n: wordN(K.sickNights)}));
+  const fv = feverVars();   // P37 A8: the popup names every effect of a fever, from bat-data
+  if(hz.sick && hz.from) lines.push(fill(COPY.caughtFrom, Object.assign({name: hz.from}, fv)));
+  else if(hz.sick) lines.push(fill(COPY.sickDawn, fv));
   if(hz.hurt) lines.push(fill(COPY.hurtDawn, {blood: "-" + bp(K.injuryBlood), n: wordN(K.injuryNights)}));
   if(hz.healed) lines.push(COPY.hzHealed);   // P37: the culvert
   return lines;
@@ -834,6 +884,7 @@ function genColony(roosts, pool){
 }
 function wydStart(){
   try{ if(window.WydSound) WydSound.warm(); }catch(e){}
+  if(SEED_PARAM !== null) wydSeed(SEED_PARAM);   // P37 A13: a seeded page replays the same season every time
   cancelTimers(); stageOff();
   $("#wyd-play").style.display = "block";
   $("#wyd-log").innerHTML = "";
@@ -928,12 +979,12 @@ function wydHud(){
       lowCost: Math.round(100 / BAT.staminaPerNight),
       sickCost: Math.round(BAT.roosts.sickStamina * 100 / BAT.staminaPerNight),
       hurtCost: Math.round(BAT.roosts.injuryStamina * 100 / BAT.staminaPerNight)}),
-    groomed: fill(COPY.tipGroomed, {thr: Math.round(BAT.infestBelow*100), drain: bp(BAT.parasiteDrain)}), mites:COPY.tipMites, roost:COPY.tipRoost, score:COPY.tipScore, state:COPY.tipState, sound:COPY.tipSound};
+    groomed: fill(COPY.tipGroomed, {thr: Math.round(BAT.infestBelow*100), drain: bp(BAT.parasiteDrain)}), mites:fill(COPY.tipMites, {drain: bp(BAT.parasiteDrain)}), roost:COPY.tipRoost, score:COPY.tipScore, state:COPY.tipState, sound:COPY.tipSound};
   const tip = (k, extra)=> `data-tip="${esc(T[k] + (extra || ""))}" title="${esc(T[k] + (extra || ""))}" tabindex="0"`;
   h.innerHTML = `<div class="wyd-ghud">
     <div class="gstat wyd-c-night" ${tip("night")}><span class="gl">${fill(onPhone() ? COPY.hudNightShort : COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})}</span><span class="gv">${G.night}<span class="wyd-of">/${BAT.nights}</span></span></div>
     <div class="gstat wyd-c-blood" data-pts="${bp(G.energy)}" ${tip("blood")}><span class="gl">${fill(COPY.hudBlood, {n: bp(G.energy)})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-bloodbar wyd-bar1">${cells}</div></div>
-    <div class="gstat wyd-c-stam" data-pct="${pctI(staminaFrac(G))}" ${tip("stamina")}><span class="gl">${fill(COPY.hudStamina, {n: pctI(staminaFrac(G))})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-pips wyd-stam wyd-bar1">${pips}</div></div>
+    <div class="gstat wyd-c-stam${G.scene === "dawn" ? "" : " wyd-stam-idle"}" data-pct="${pctI(staminaFrac(G))}" ${tip("stamina", G.scene === "dawn" ? "" : " " + COPY.tipStaminaNight)}><span class="gl">${fill(COPY.hudStamina, {n: pctI(staminaFrac(G))})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-pips wyd-stam wyd-bar1">${pips}</div></div>
     <div class="gstat wyd-c-mite" ${tip(G.parasites ? "mites" : "groomed")}><span class="gl">${G.parasites ? COPY.hudMites : fill(COPY.hudMiteRisk, {n: 100 - hygPct})}</span><div class="wyd-bloodbar wyd-hyg${G.parasites ? " bad" : (G.hygiene < BAT.infestBelow ? " warn" : "")}"><i><b style="transform:scaleX(${G.parasites ? 1 : (1 - (G.hygiene||0)).toFixed(2)})"></b></i></div></div>
     ${skillHud(G)}
     ${state ? `<div class="gstat wyd-hudstate" ${tip("state")}>${state}</div>` : ""}
@@ -1118,6 +1169,7 @@ const condTag = G=> (G.cond && COPY["condTag" + cap(G.cond.key)]) || "";
 /* the resting "tap any bar" nudge: night 1 only, and never on the dawn, whose phone layout is
    built to a few pixels of spare height (P23/P24). */
 const restOn = G=> !!G && G.night <= 1 && G.scene !== "dawn" && !coachOn(G);   // P37: with tips on the coach lines do the teaching, and the strip's line is room they need
+const droughtOn = G=> (G.events || []).some(ev=> ev.key === "drought" && ev.fired && ev.left > 0);
 function rollConditions(night){
   const m = moonMod(night);
   const vars = {burnHard: bp(BAT.unfedBurnHard), burn: bp(BAT.unfedBurn), stormTicks: BAT.stormTicks, ticks: BAT.ticks};
@@ -1128,7 +1180,9 @@ function rollConditions(night){
     return mk("storm", m.mod + BAT.stormMod, true, false, night === BAT.nights ? COPY.condStormLast : COPY.condStormMore);
   if(night > BAT.rampNights && night < BAT.stormStart && roll() < BAT.squallP)
     return mk("squall", m.mod + BAT.squallMod, true, false);
-  if(m.mod === 0 && roll() < BAT.richP)
+  /* P37 A8: no "the herd moved into the near valley" while a drought thins the herds. The roll is still
+     made and its result ignored, so a drought changes nothing else in the night's dice. */
+  if(m.mod === 0 && roll() < BAT.richP && !droughtOn(G))
     return mk("rich", BAT.richMod, false, true);
   return mk(m.moon, m.mod, false, false);
 }
@@ -1251,10 +1305,14 @@ function commitDusk(G, key){
 }
 /* P10 addendum B: the flight home. You pick tonight's roost, then you arrive: a close friend may
    bring up part of her meal if you came home hungry, or, if the crop is empty, you beg. */
+/* P37 A7: where a locked night (night 1, a storm) sends you: the hollow, or, if a big storm took the
+   hollow, the roost you already sleep at (bigstorm moves G.myRoost off a wiped roost). The locked card,
+   its copy and commitRoost all read this, so the card shows the roost you actually wake at. */
+const lockedRoost = G=> (G.roosts[0] && !G.roosts[0].gone) ? 0 : G.myRoost;
 function commitRoost(G, sel){
   const R = G.run;
   const storm = G.cond.key === "storm";
-  if(storm || G.night === 1) sel = 0;
+  if(storm || G.night === 1) sel = lockedRoost(G);
   if(typeof sel !== "number" || !G.roosts[sel] || G.roosts[sel].gone) sel = G.myRoost;
   if(sel !== G.myRoost) G.ledger.nightsAway++;
   G.myRoost = sel; G.roostSel = sel;
@@ -1286,7 +1344,9 @@ function friendFeed(G){
 /* the arrival at the roost you picked: the beg (no blood left) or a friend's meal, then the dawn */
 function resolveArrival(G){
   const R = G.run;
-  if(R.fedTonight || G.energy > 0){
+  /* P37 A11: arriving with no blood means the beg, fed or not. A meal smaller than the mite drain used
+     to end a fed night at 0 with no beg (a free night at zero). Every other path rolls exactly as before. */
+  if(G.energy > 0){
     if(!R.fedTonight) friendFeed(G);
     R.arrival = "dawn";
     flyHome(G);
@@ -1371,6 +1431,10 @@ const SCENE_DUSK = {
   render(G){
     const grief = G.deaths.length && G.deathsFresh
       ? `<p class="wyd-story wyd-grief">${fill(COPY.grief, {names: esc(G.deathsFresh)})}</p>` : "";
+    /* P37 A10: a starving roost-mate you did not feed, saved while you slept by another bat. The first
+       screen after the sleep, where a death beside you is reported too. */
+    const saves = (G.savesFresh || []).length
+      ? `<p class="wyd-story wyd-saved">${G.savesFresh.map(x=> fill(COPY.savedInNight, {by: esc(x.by), name: esc(x.name)})).join(" ")}</p>` : "";
     const stormNear = G.night === BAT.stormStart-2 ? `<p class="wyd-story"><strong>${COPY.stormWarn}</strong></p>` : "";
     const damper = damperOn(G) ? `<p class="wyd-story wyd-damper"><strong>${COPY.damper}</strong> ${fill(COPY.damperNote, {n: G.missStreak, mod: fmtTerm(BAT.damperMod)})}</p>` : "";
     const canFar = G.night >= BAT.farFrom && G.night <= BAT.farTo && !G.cond.stormy && !mods(G).farClosed;
@@ -1399,7 +1463,7 @@ const SCENE_DUSK = {
     return `<div class="wyd-round">${roundLabel(G, "dusk")}</div>
       <h3>${G.cond.head}</h3>
       <p class="wyd-story${G.night === BRIEF_NIGHT ? " wyd-condtext--brief" : ""}">${G.cond.text}</p>
-      ${grief}${stormNear}${damper}
+      ${grief}${saves}${stormNear}${damper}
       ${G.night === BRIEF_NIGHT ? yearBrief(G) : ""}
       <div class="wyd-choices">${choices}</div>`;
   },
@@ -1426,14 +1490,13 @@ const SCENE_DUSK = {
    these belong to the roostPick scene on the flight home, not to the dusk. ── */
 function roostCards(G){
   const K = BAT.roosts, storm = G.cond.key === "storm", locked = storm || G.night === 1;
-  const selR = typeof G.roostSel === "number" ? G.roostSel : G.myRoost;
-  const intro = G.night === 1 ? COPY.sleepNight1 : storm ? COPY.stormDusk : COPY.sleepIntro;
+  const selR = locked ? lockedRoost(G) : (typeof G.roostSel === "number" ? G.roostSel : G.myRoost);   // P37 A7
   // P6b: on a pick night the stage above carries the roosts; the panel below describes the
   // selected one (cards only on locked nights, where the hollow alone is shown, disabled)
   // P18 (Bryson): on a pick night EVERY standing roost gets a compact card (tap = pick); nothing is
   // selected until the player picks. Locked nights keep the single hollow card.
   const picked = !locked && G.run && G.run.roostPicked;
-  const list = (locked ? [G.roosts[G.myRoost] || G.roosts[0]] : G.roosts).filter(r=> r && !r.gone);
+  const list = (locked ? [G.roosts[lockedRoost(G)]] : G.roosts).filter(r=> r && !r.gone);   // P37 A7: the roost the storm actually sends you to
   const guarded = roostGuarded(G);   // P32: at 0 blood, a roost where nobody can be begged is a death sentence and says so
   const cards = list.map(r=>{
     const T = ROOST_TYPES[r.type];
@@ -1444,19 +1507,20 @@ function roostCards(G){
     // P37 C3/B4: the outpost's scouting moved from a tag to the card's trade line (roostTrade)
     let body;
     if(r.known){
-      const res = roostResidents(G, r.id);
+      const res = roostTonight(G, r.id);   // P37 A4: tonight's sleepers, not last night's membership
       const friends = res.filter(p=> p.trust >= K.knownTrust).sort((a,b)=> b.trust - a.trust);
       const lines = [fill(COPY.roostKnownSub, {n: res.length})];
       if(friends.length) lines.push(fill(COPY.roostFriends, {names: friends.slice(0,3).map(p=> esc(p.name)).join(", ") + (friends.length > 3 ? ` and ${friends.length-3} more` : "")}));
       body = `<span class="rc-sub">${lines.join(" · ")}</span>`
         + (r.sick || r.hurt ? `<span class="rc-haz">${[r.sick ? COPY.roostSickHere : "", r.hurt ? COPY.roostHurtHere : ""].filter(Boolean).join(" · ")}</span>` : "");
     } else {
-      const voice = G.partners.find(p=> p.alive && p.homeRoost === r.id && p.trust >= K.contactCallTrust);
+      /* P37 A4: a familiar voice is a bat you know (knownTrust, the stranger-beg floor too) who sleeps there TONIGHT */
+      const voice = roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust)[0];
       body = `<span class="rc-sub">${esc(T.fiction)}</span><span class="rc-rumor">${voice ? fill(COPY.roostRumor, {roost: esc(T.name), name: esc(voice.name)}) : COPY.roostNoRumor}</span>`;
     }
     const sel = locked ? r.id === selR : (picked && r.id === selR);
     const guard = !locked && guarded.has(r.id);
-    const short = r.known ? fill(COPY.roostShortKnown, {n: roostResidents(G, r.id).length, f: roostResidents(G, r.id).filter(p=> p.trust >= K.knownTrust).length}) : COPY.roostShortNew;   // P19: the phone card's stat
+    const short = r.known ? fill(COPY.roostShortKnown, {n: roostTonight(G, r.id).length, f: roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).length}) : COPY.roostShortNew;   // P19: the phone card's stat; P37 A4: tonight
     const trade = roostTrade(G, r);   // P37 C3/B4: what sleeping here changes, in the engine's numbers
     return `<div class="wyd-roostcard wyd-intel${sel ? " sel" : ""}${r.known ? " known" : " unknown"}${locked ? "" : " pickable"}${guard ? " guarded" : ""}" id="wyd-roost-${r.id}" data-roost="${r.id}"${trade ? ` data-trade="${trade.key}"` : ""}${guard ? ' data-guard="1" aria-disabled="true"' : ""}${locked ? "" : ' role="button" tabindex="0"'}>
       <span class="rc-name">${esc(cap(T.name))}</span>
@@ -1525,7 +1589,8 @@ function roostGuarded(G){
 /* P11: the intro sentence lives in the left column of the two-column roostPick panel */
 function roostIntro(G){
   const storm = G.cond.key === "storm", locked = storm || G.night === 1;
-  const intro = G.night === 1 ? COPY.sleepNight1 : storm ? COPY.stormDusk : COPY.sleepIntro;
+  const stormLine = lockedRoost(G) === 0 ? COPY.stormDusk : fill(COPY.stormDuskAway, {roost: esc(roostName(lockedRoost(G)))});   // P37 A7: not "the hollow" once a storm took it
+  const intro = G.night === 1 ? COPY.sleepNight1 : storm ? stormLine : COPY.sleepIntro;
   return `<p class="wyd-story wyd-sleepintro">${intro}${locked ? "" : " " + COPY.roostTapHint}</p>`;
 }
 
@@ -1614,7 +1679,13 @@ function citeLine(terms){
 }
 /* P12: the pasture's own meal factor (the far valley's fat cattle) */
 const pastureYield = G=> (G.run && G.run.pasture && PASTURES[G.run.pasture] && PASTURES[G.run.pasture].yieldMult) || 1;
-const mealOf = (G, cow)=> (COW_TABLE[cow.tier].yield + (G.cond.rich ? BAT.richBonus : 0)) * mods(G).yieldMult * pastureYield(G);   // P7 cattle disease halves every meal
+/* the meal an animal gives: its yield (less the drain on a wound you waited out, never under the floor),
+   the fat-herd bonus, then the year's and the pasture's factors. P37 A3: ONE formula, used by the bite
+   roll (rollBite) and by every number that shows a meal, so the two cannot drift. */
+const mealOf = (G, cow, waited)=> (Math.max(BAT.waitFloor, COW_TABLE[cow.tier].yield - BAT.waitDrain * (waited ? 1 : 0)) + (G.cond.rich ? BAT.richBonus : 0)) * mods(G).yieldMult * pastureYield(G);   // P7 cattle disease halves every meal
+/* P37 A3: how much of a meal your crop can actually take right now (a meal never lifts you past the cap) */
+const mealFits = (G, meal)=> Math.max(0, Math.min(meal, BAT.energyCap - G.energy));
+const mealSpills = (G, meal)=> bp(meal) - bp(mealFits(G, meal)) >= 1;
 function rankChips(p){
   const m = p.metAtCow; if(!m) return "";
   const lastN = kind=>{ const hits = m.nights.filter(x=> x.kind === kind); return hits.length ? hits[hits.length-1].night : 0; };
@@ -1651,7 +1722,7 @@ function intelPanel(G){
     <h4>${T.label} · ${esc(cow.name)}</h4>
     <div class="gl">${T.cue}${desp ? ` · <span class="wyd-deslabel">${COPY.desperate}</span>` : ""}</div>
     <p class="wyd-story intel">${T.intel}</p>
-    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>
+    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>${mealSpills(G, mealOf(G, cow)) ? `<div class="wyd-mealfits">${fill(COPY.intelMealFits, {fits: bp(mealFits(G, mealOf(G, cow)))})}</div>` : ""}
     ${occStar(cow)}
     <div class="wyd-meters--phone">${meters(G, cow, p)}</div>
     ${cue}${locked}
@@ -1679,10 +1750,14 @@ function mountMobInfo(G){
    in crop units (a full crop = BAT.energyCap), drawn as pips of one blood each; the risk bar is
    the fail chance. Verb cards get the same risk bar for their odds (riskBar). */
 function meters(G, cow, p){
-  const meal = mealOf(G, cow);
-  /* P27: the meal reads on the same 0 to 100 scale as the crop it goes into, in one bar */
-  const pips = `<i><b style="transform:scaleX(${clamp(meal / BAT.energyCap, 0, 1).toFixed(3)})"></b></i>`;
-  const mealLbl = fill(COPY.meterMeal, {n: bp(meal), cap: BLOOD_MAX});
+  const meal = mealOf(G, cow), fits = mealFits(G, meal), spill = mealSpills(G, meal);
+  /* P27: the meal reads on the same 0 to 100 scale as the crop it goes into, in one bar.
+     P37 A3: the part your crop can take is solid; the part that would spill is a pale tail */
+  const fitW = clamp(fits / BAT.energyCap, 0, 1), allW = clamp(meal / BAT.energyCap, 0, 1);
+  const pips = spill
+    ? `<i><b style="transform:scaleX(${fitW.toFixed(3)})"></b><b class="spill" style="transform:translateX(${(fitW*100).toFixed(1)}%) scaleX(${(allW - fitW).toFixed(3)})"></b></i>`
+    : `<i><b style="transform:scaleX(${allW.toFixed(3)})"></b></i>`;
+  const mealLbl = spill ? fill(COPY.meterMealFits, {n: bp(meal), fits: bp(fits)}) : fill(COPY.meterMeal, {n: bp(meal), cap: BLOOD_MAX});
   // P25 finding 1: the bar over an animal and the status bar's Skill cell were the same number in
   // opposite directions, so they always summed to 100. Both now say how often the bite LANDS.
   const land = 1 - p;
@@ -1807,8 +1882,9 @@ const SCENE_PASTURE = {
       const p = pFailOf(G, c, c.occupied);
       /* P28 (Bryson): an animal that is done with you walks off rather than sitting there greyed out */
       if(c.locked && st.leave) st.leave(c.id);
-      const aria = `${T.label}, ${c.name}: meal plus ${bp(mealOf(G, c))}, bite fails about ${Math.round(p*100)} percent${c.occupied ? ", one bat already at the wound" : ""}${c.locked ? ", done with you tonight" : ""}`;
-      st.label(c.id, aria, `${T.label.toLowerCase()} · +${bp(mealOf(G, c))}${c.locked ? " · locked" : ""}`);
+      const meal = mealOf(G, c), spill = mealSpills(G, meal), fits = bp(mealFits(G, meal));   // P37 A3: what your crop can take
+      const aria = `${T.label}, ${c.name}: meal plus ${bp(meal)}${spill ? `, only ${fits} fits in your crop` : ""}, bite fails about ${Math.round(p*100)} percent${c.occupied ? ", one bat already at the wound" : ""}${c.locked ? ", done with you tonight" : ""}`;
+      st.label(c.id, aria, `${T.label.toLowerCase()} · ${spill ? fill(COPY.stageMealFits, {fits}) : "+" + bp(meal)}${c.locked ? " · locked" : ""}`);
     });
     st.select(G.sel);
     // P6d: the picked cow's bars float above it on the stage; your own bars sit in the corner
@@ -1816,7 +1892,9 @@ const SCENE_PASTURE = {
     R.board.forEach(c=> st.info(c.id, c.id === G.sel ? meters(G, c, pFailOf(G, c, c.occupied)) : ""));
     mountMobInfo(G);   // P16: on phones the picked animal's card floats on the stage instead
     st.onCow(id=>{
-      if(id === G.sel && canApproach(G)){ pick(APPROACH); return; }
+      /* P37 A9: a second tap on the animal you already picked no longer spends the night's only bite;
+         only the Approach button does. It points you at the button instead. */
+      if(id === G.sel){ const ab = $("#wyd-approach"); if(ab && !ab.disabled){ try{ ab.focus({preventScroll:true}); }catch(e){} } return; }
       sfx("pick");
       G.sel = id;
       renderScene("pasture", {wipe:false});
@@ -2064,7 +2142,7 @@ function rollBite(G, o){
   R.pFailUsed = pf; R.rollValue = r;
   R.fedTonight = r > pf;
   R.meal = R.fedTonight
-    ? (Math.max(BAT.waitFloor, COW_TABLE[cow.tier].yield - BAT.waitDrain * (o.waited ? 1 : 0)) + (G.cond.rich ? BAT.richBonus : 0)) * mods(G).yieldMult * pastureYield(G)
+    ? mealOf(G, cow, o.waited)   // P37 A3: the same formula every meal on screen uses
     : 0;
 }
 /* ── scene: the bite (timed; Skip; pass-through under reduced motion) ── */
@@ -2182,6 +2260,7 @@ function finishNight(){
     G.successes++;
     const learned = G.pFail > BAT.learnFloor + 0.001;
     G.pFail = Math.max(BAT.learnFloor, G.pFail * BAT.learnRate);
+    R.gain = mealFits(G, R.meal);   // P37 A3: what the crop actually took (the chip shows this, not the whole meal)
     G.energy = Math.min(BAT.energyCap, G.energy + R.meal);
     G.score += BAT.pts.fed; R.pts = BAT.pts.fed;
     if(R.tier === "prime" && !R.cofed){ G.score += BAT.pts.primeSolo; R.primeSolo = true; R.pts += BAT.pts.primeSolo; }
@@ -2334,7 +2413,8 @@ const SCENE_NIGHT = {
     let head;
     if(R.fed){
       head = COPY.nightFedHead;
-      C.push(chipEl(fill(COPY.chipMeal, {cow: esc(cap(R.cowName)), meal: bp(R.meal)}), "good"));
+      const gain = R.gain != null ? R.gain : R.meal;   // P37 A3: an older save has no R.gain
+      C.push(chipEl(fill(bp(R.meal) - bp(gain) >= 1 ? COPY.chipMealFull : COPY.chipMeal, {cow: esc(cap(R.cowName)), meal: bp(gain)}), "good"));
       C.push(chipEl(fill(COPY.chipPts, {pts: R.pts - (R.primeSolo ? BAT.pts.primeSolo : 0) - (R.farFed ? BAT.pts.farFed : 0)}), "good"));
       if(R.primeSolo) C.push(chipEl(fill(COPY.chipPrimeSolo, {pts: BAT.pts.primeSolo}), "good"));
       if(R.farFed) C.push(chipEl(fill(COPY.chipFarFed, {pts: BAT.pts.farFed}), "good"));
@@ -2355,7 +2435,7 @@ const SCENE_NIGHT = {
     }
     if(R.mitesNew) C.push(chipEl(fill(COPY.chipMitesIn, {drain: bp(BAT.parasiteDrain)}), "hot"));
     else if(R.mitesCost) C.push(chipEl(fill(COPY.chipMitesCost, {drain: bp(BAT.parasiteDrain)}), "hot"));
-    if(!R.fed && G.energy <= BAT.desperateAt && G.energy > 0) C.push(chipEl(COPY.chipHungry, "hot"));
+    if(!R.fed && G.energy <= BAT.desperateAt && G.energy > 0 && G.night < BAT.nights) C.push(chipEl(COPY.chipHungry, "hot"));   // P37 A8: there is no next night after the last
     if(damperOn(G)) C.push(chipEl(COPY.chipDamper, "", fill(COPY.damperNote, {n: G.missStreak, mod: fmtTerm(BAT.damperMod)})));
     /* P37: night 1 with tips on, what blood is for; a storm night says where you sleep (its pick screen is gone) */
     const fuel = Math.ceil(G.energy / BAT.unfedBurn - 1e-9);
@@ -2567,9 +2647,9 @@ const SCENE_RESCUE = {
       <p class="wyd-story">${R.young ? fill(COPY.rescueYoung, {name: esc(R.savior), n: BAT.youngNights + 1}) : fill(COPY.rescueStory, {name: esc(R.savior)})}</p>
       <div class="wyd-reallife"><span class="rl-k">${COPY.realLife}</span><div>${COPY.rescueReal}</div>
       <span class="cite">${CITES.wilkinson1984} · ${CITES.carter2013}</span></div>
-      <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.nextDawn}</button></div>`;
+      <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.rescueBtn}</button></div>`;
   },
-  choices: ()=> [{id:"wyd-next", apply: flyHome, goto:"dawn"}],
+  choices: ()=> [{id:"wyd-next", apply: flyHome, goto:"dawn"}],   // P37 A11: the button no longer says "Fly home at dawn" (you begged at the roost)
 };
 
 /* ── scene: death (no blood left, no one came) ── */
@@ -2817,7 +2897,7 @@ function netSvg(){
   });
   const many = lay.crowded;
   return `<svg class="wyd-net${many ? " wyd-net-many" : ""}${netPhone() ? " wyd-net-flat" : ""}" viewBox="0 0 ${B.w} ${B.h}" role="img"${many ? ' style="font-size:.82em"' : ""}
-    aria-label="The roost's social network tonight: you at the center, the bats you know on the inner ring and the bats you barely know around them, every one named; ring colour shows who is hungry and line thickness shows your bond. Starving bats will die without blood.">
+    aria-label="The roost's social network tonight: you at the center, the bats you know on the inner ring and the bats you barely know around them, every one named; ring colour shows who is hungry and line thickness shows your bond. A starving bat may die if nobody feeds her.">
     ${pp}${edges}
     <g class="node you">${EARS(cx, cy, 1.15)}<circle class="nshadow" cx="${cx + 1.5}" cy="${cy + 2.5}" r="17"/><circle cx="${cx}" cy="${cy}" r="17"/><text x="${cx}" y="${cy+4}">YOU</text></g>
     ${nodes}</svg>
@@ -2931,8 +3011,15 @@ const catchTag = (G, p)=>{
 };
 /* P10 lever 3: one donation a dawn. A second is allowed only if your crop is still nearly full. */
 const canDonate = G=> (G.run.dons || 0) < BAT.sharesPerDawn || G.energy >= BAT.energyCap - BAT.fullCropMargin;
+/* P37 A1: could you still have fed a begging bat at this moment? A night of blood in hand (and no
+   fever), AND your one donation unspent or a crop full enough for a second. Only then does leaving
+   her hungry count as a refusal: sleepApply charges it and the dawn footer warns about it, from
+   this one function, so the warning and the cost can never disagree (simmed as REFUSE=fix).
+   P37 follow-up (coordinator, for Bryson's question 2): also stamina enough for the smallest gift, the
+   same test that opens the give bar, so the bar, the footer and the sleep penalty all agree. */
+const canStillGive = G=> canGiveTonight(G) && canDonate(G) && G.stamina > 0 && giveCapPct(G) >= SL().giveFloor;
 function nfNetworkKey(){return `<div class="nf-key">${[
- ["friend",COPY.nfKeyFriend],["hungry",COPY.nfKeyHungry],["cough",COPY.nfKeyCough],
+ ["friend",COPY.nfKeyFriend],["hungry",COPY.nfKeyHungry],["starving",COPY.nfKeyStarving],["cough",COPY.nfKeyCough],
  ["visitor",COPY.nfKeyVisitor],["unknown",COPY.nfKeyUnknown],["links",COPY.nfKeyLinks]
 ].map(([style,text])=>`<div class="nf-key-row"><span aria-hidden="true" class="nf-key-symbol ${style}"></span><span>${text}</span></div>`).join("")}</div>`;}
 const DAWN_VIEW = {pid:null,kind:"groom"};
@@ -2953,28 +3040,33 @@ function partnerPanel(){
   const longCost = longGroomCost(G);
   const canQ = G.stamina>=BAT.groomQuick.cost && !p.groomed;
   const canL = G.stamina>=longCost && !p.groomed;
-  const canShareBase = G.stamina > 0 && p.hungry && !p.shared && canGiveTonight(G) && canDonate(G);   // P32: no fed-night gate, a night of blood in hand instead
+  const canShareBase = p.hungry && !p.shared && canStillGive(G);   // P37: the same test sleepApply's refusal uses   // P32: no fed-night gate, a night of blood in hand instead
   const shareWhy = (G.sick && BAT.roosts.sickNoShare) ? COPY.shareWhyFever
     : !p.hungry || p.shared ? COPY.shareWhyNotHungry
-    : G.stamina <= 0 ? COPY.shareWhyNoStamina
+    : staminaFrac(G) < SL().giveFloor ? COPY.shareWhyNoStamina   // P37: too little for the smallest gift
     : !canDonate(G) ? COPY.shareWhyOne : COPY.shareWhyLow;
   const wm = warmMult(G);   // P5: the roost's warm-up rate scales every gain shown and applied
   const em = eventMult(p, true) * wm, gm = eventMult(p, false) * wm * mods(G).groomMult;   // P9: a stingy year grooms faster
   const pos = slPos(G, p);
   const gCap = groomCapPct(G), vCap = giveCapPct(G);
   const canGroom = !p.groomed && gCap >= SL().step;
-  const canShare = canShareBase && vCap >= SL().giveFloor;
+  const canShare = canShareBase;   // canStillGive already holds vCap >= giveFloor
   // P6a: what this bond is worth tonight under the season's rescue curve, and the contact risk
-  const begMin = (G.run && G.run.newRoost && !mods(G).strangerEase) ? BAT.roosts.strangerShareTrust : BAT.roosts.rescueMinTrust;   // P32: the same floor begAtRoost uses
-  const rescueLine = !p.fed ? COPY.panelRescueUnfed
-    : p.trust < begMin ? fill(COPY.panelRescueFar, {t: begMin.toFixed(2)})
-    : G.night <= BAT.youngNights ? fill(COPY.panelRescueYoung, {n: BAT.youngNights})
-    : fill(COPY.panelRescue, {p: Math.round(rescueP(G, p.trust)*100)});
+  /* P37 A6: the line is a FORECAST for the next time you come home empty (the beg after the next hunt),
+     so it is conditional on her eating that night, it uses the floor for a roost you have now slept in
+     (rescueMinTrust: the stranger floor only ever applies to a first night), and the youngster rule
+     only while the NEXT night is still a young one (the dawn after night youngNights must not promise it). */
+  const begMin = BAT.roosts.rescueMinTrust;
+  const nextYoung = G.night + 1 <= BAT.youngNights;
+  const rescuePr = p.trust < begMin ? 0 : nextYoung ? 1 : rescueP(G, p.trust);
+  const rescueLine = p.trust < begMin ? fill(COPY.panelRescueFar, {t: begMin.toFixed(2)})
+    : nextYoung ? fill(COPY.panelRescueYoung, {n: BAT.youngNights})
+    : fill(COPY.panelRescue, {p: Math.round(rescuePr*100)});
   const gainQ = (BAT.groomQuick.gain*gm*(1-BAT.dimReturns*p.trust)).toFixed(2);
   const gainL = (BAT.groomLong.gain*gm*(1-BAT.dimReturns*p.trust)).toFixed(2);
   if(DAWN_VIEW.pid !== p.id){ DAWN_VIEW.pid = p.id; DAWN_VIEW.kind = "groom"; }
   const risk = Math.round(catchP(G,p)*100);
-  const facts = `<p>${rescueLine}</p>${''}${traitHintLine(p)}`;
+  const facts = `<p data-rescue="1" data-p="${rescuePr.toFixed(4)}">${rescueLine}</p>${''}${traitHintLine(p)}`;   // P37 A12: data-p is the test hook (the line lives in a template since P33)
   /* P37: on a tips-on dawn the coach line stands where her status line was (the coach names it, and the web
      and "Her story" still show it); a bat with an illness risk keeps the line and the coach sits above it */
   const coach = dawnCoach(G);
@@ -3031,7 +3123,7 @@ function recipMods(G, p, pr){
   return pr;
 }
 /* what a groom of this size buys, in the words the player reads under the bar */
-const nfMetric = (label,value,sign)=> `<span class="nf-metric"><strong>${sign}${value}</strong><span>${label}</span></span>`;
+const nfMetric = (label,value,sign)=> `<span class="nf-metric"><strong>${+value === 0 ? "" : sign}${value}</strong><span>${label}</span></span>`;   // P37 A12: never "-0"
 function groomReadout(G, p, f){
   const wm = warmMult(G), gm = eventMult(p, false) * wm * mods(G).groomMult;
   const gain = groomGainAt(f) * gm * (1 - BAT.dimReturns * p.trust);
@@ -3133,8 +3225,8 @@ const SCENE_DAWN = {
     const owed = present.filter(p=> p.hungry && !p.shared);
     const starving = owed.filter(p=>p.starving);
     const warn = starving.length
-      ? fill(COPY.warnStarving, {names: starving.map(p=>esc(p.name)).join(" and "), isare: starving.length>1?"are":"is"}) + (canGiveTonight(G) ? COPY.warnYouCould : COPY.warnOthersMight)
-      : canGiveTonight(G) && owed.length
+      ? fill(COPY.warnStarving, {names: starving.map(p=>esc(p.name)).join(" and "), isare: starving.length>1?"are":"is"}) + (canStillGive(G) ? COPY.warnYouCould : COPY.warnOthersMight)
+      : canStillGive(G) && owed.length   // P37 A1: the same bats sleepApply will charge
       ? fill(onPhone() ? COPY.warnRefuseShort : COPY.warnRefuse, {n: owed.length, s: owed.length>1?"s":"", cost: BAT.refuseCost.toFixed(2), owe: owed.some(p=>p.fedYou) ? fill(COPY.warnOwe, {cost: BAT.refuseOweCost.toFixed(2)}) : ""})
       : "";
     const hyg = G.parasites ? COPY.mitesWarn
@@ -3153,7 +3245,7 @@ const SCENE_DAWN = {
     const away = roostResidents(G, G.myRoost).filter(p=> !p.present && p.trust >= K.knownTrust);
     const visitors = present.filter(p=> p.visitor);
     const roostLine = `<p class="wyd-story wyd-roostline"><strong>${fill(COPY.dawnAt, {roost: esc(roostName(G.myRoost))})}</strong>${
-        hz.first && G.myRoost !== 0 ? " " + COPY.dawnNew : ""}${
+        hz.first && G.myRoost !== 0 ? " " + (mods(G).strangerEase ? COPY.dawnNewEase : COPY.dawnNew) : ""}${
         hz.first && hz.cues && hz.cues.length ? " " + fill(COPY.dawnCues, {cues: esc(hz.cues.join("; "))}) : ""}${
         away.length ? " " + fill(COPY.dawnAway, {names: away.map(p=> esc(p.name)).join(", "), isare: away.length > 1 ? "They are" : "She is", they: away.length > 1 ? "they" : "she"}) : ""}${
         visitors.length ? " " + fill(COPY.dawnVisitors, {names: visitors.map(p=> esc(p.name)).join(", ")}) : ""}${
@@ -3214,12 +3306,13 @@ const SCENE_DAWN = {
       contact(p);
       G.stamina = Math.max(0, G.stamina - f * BAT.staminaPerNight * groomCostMult(G));
       p.groomed = true;
+      const t0 = p.trust;   // P37 A5: the groom-back is rolled on the bond the readout showed, before this groom raised it
       const gain = groomGainAt(f) * eventMult(p, false) * wm * mods(G).groomMult * (1 - BAT.dimReturns*p.trust);
       p.trust = Math.min(1, p.trust + gain); G.score += BAT.pts.groomQ; G.ledger.grooms++;
       if(!p.seen && p.trait === "plain") p.seen = true;
       log(`Night ${G.night}: groomed ${p.name} for ${pct}% of the night. Bond ${p.trust.toFixed(2)}.`, "good");
       /* the bar right above already says how much, so the phone shows only what came of it */
-      const back = reciprocate(p, groomRecipAt(f, p.trust));
+      const back = reciprocate(p, groomRecipAt(f, t0));
       G.lastAct = (onPhone() ? (back.trim() || fill(COPY.slGroomActShort, {name: esc(p.name)}))
                              : fill(COPY.slGroomAct, {pct: pct, name: esc(p.name)}) + back) + G.deafNote;
       const beads = Math.max(8, Math.round(BAT.staminaPerNight * f * 14));   // the stream runs as long as the groom does
@@ -3227,6 +3320,7 @@ const SCENE_DAWN = {
       if(/grooms you back/.test(G.lastAct)) setTimeout(()=> sfx("good"), 1300);
       G.fx = {pid: p.id, kind:"groom", n: Math.max(1, Math.min(3, Math.round(f / SL().quickAt)))};
       SLPOS = {pid:null, groom:null, give:null};
+      wydSaveRun(G);   // P37 A11: a reload at dawn keeps this groom (the dice are already spent)
       redrawDawn();
     };
     const doGive = (f)=>{
@@ -3265,6 +3359,7 @@ const SCENE_DAWN = {
       }
       G.fx = {pid: p.id, kind:"share", n: Math.max(1, Math.min(3, Math.round(blood / BAT.shares[0].blood)))};
       SLPOS = {pid:null, groom:null, give:null};
+      wydSaveRun(G);   // P37 A11: a reload at dawn keeps this gift
       redrawDawn();
     };
     ["groom", "give"].forEach(kind=>{
@@ -3272,6 +3367,7 @@ const SCENE_DAWN = {
       const out = $("#wyd-" + kind + "val"), sub = $("#wyd-" + kind + "sub"), go = $("#wyd-" + kind + "go");
       const host = r.parentNode;
       const paint = ()=>{
+        if(r.disabled) return;   // P37 A12: a closed bar keeps its reason; it is not a zero readout
         /* P28: the track runs the whole 0 to 100 so the scale is constant, so the cap is enforced
            here instead of by the element's own max. */
         const capPct = +(r.dataset.cap || 100);
@@ -3405,7 +3501,7 @@ function runFx(fx){
    then either the season ends (G.cause = "season" → end) or a new night begins. */
 function sleepApply(G){
   if(window.WydLog) WydLog.sleep(G);
-  if(canGiveTonight(G)){   // P32: a refusal costs bond whenever you could have given (a night of blood in hand)
+  if(canStillGive(G)){   // P32: a refusal costs bond whenever you could have given; P37 A1: and only while you still could (not after your one gift)
     // P5: only the bats begging beside you tonight can be refused
     G.partners.filter(p=>p.alive && p.present && p.hungry && !p.shared).forEach(p=>{
       p.trust = Math.max(BAT.trustFloor, p.trust - (p.fedYou ? BAT.refuseOweCost : BAT.refuseCost));
@@ -3413,7 +3509,7 @@ function sleepApply(G){
     });
   }
   // starving bats you didn't feed: their own friends may save them, or not (colony-wide, via pp)
-  const lost = [];
+  const lost = [], saved = [];   // P37 A10: who was saved beside you, and by whom, for the next screen
   G.partners.forEach(p=>{
     if(!p.alive || !p.starving || p.shared) return;
     let rescued = false;
@@ -3421,7 +3517,7 @@ function sleepApply(G){
       if(q.id===p.id || !q.alive || !q.fed) continue;
       if(roll() < Math.min(BAT.rescueCap, BAT.rescueBase + BAT.rescueSlope*G.pp[p.id][q.id])){
         rescued = true;
-        if(p.present) log(`Night ${G.night}: ${q.name} fed ${p.name}, a near thing.`, "good");
+        if(p.present){ log(`Night ${G.night}: ${q.name} fed ${p.name}, a near thing.`, "good"); saved.push({by: q.name, name: p.name}); }
         break;
       }
     }
@@ -3435,6 +3531,7 @@ function sleepApply(G){
     }
   });
   G.deathsFresh = lost.length ? lost.join(" and ") : "";
+  G.savesFresh = saved;   // P37 A10: the rule is unchanged (any fed bat in the colony may save her); now the game says so
   // P6a: contagion through the dawn's contacts (each bat groomed or shared with; coughing ones worse)
   if(G.season && !G.sick && G.contacts && G.contacts.length && G.night >= BAT.season.contagionFrom){   // P32
     const S = BAT.season;

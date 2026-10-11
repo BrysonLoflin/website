@@ -40,6 +40,7 @@ const COPY = {
   stormWarn:     "You can smell rain on the wind. The storms are two nights away. If you want friends who will feed you, build those bonds now.",
   damper:        "You fly careful tonight.",   // (test)
   damperNote:    "{n} unfed nights in a row. Your next bite gets {mod} to its fail chance, because two bad rolls shouldn't end a season.",   // {n} {mod}
+  savedInNight:  "{by} fed {name} while you slept. She lives.",   // P37 A10: a starving roost-mate you did not feed, saved by another bat; {by} {name}
   grief:         "The roost is quieter. <strong>{names}</strong> didn't wake at dusk. Starved, and nobody had enough to give.",   // {names}
   huntNight1Label:"Follow the colony out",
   huntNearLabel: "Hunt the near paddock",
@@ -75,7 +76,7 @@ const COPY = {
   roostPickBtn:  "Sleep here →",   // (test)
   roostPickWait: "Pick a roost first, on the picture or the cards below",
   roostPickWaitShort: "Pick a roost first",   // P26: on a phone the cards are right under the button, so the long version is two wasted lines
-  roostShortKnown: "{n} residents · {f} friends",   // the phone card's one stat line; {n} {f}
+  roostShortKnown: "{n} here tonight · {f} friends",   // the phone card's one stat line; {n} {f}
   roostShortNew: "not visited yet",   // the disabled button before a pick
   helpRoostHead: "Choosing where to sleep",   // the one-time explainer on the first night you get the choice
   helpRoostText: "Every night from now on you choose where to sleep. Only the bats hanging beside you can feed you if you run out of blood, so going home means your friends, and a new roost means strangers who might become friends, or might carry sickness or bite. Tap a roost on the picture to size it up, then sleep there.",
@@ -83,11 +84,12 @@ const COPY = {
   sleepIntro:    "Only the bats hanging beside you can feed you if you run empty. Go back to the friends you have, or gamble on a roost full of bats you don't know yet?",
   roostTapHint:  "Tap a roost on the picture, or a card below, to size it up.",
   stormDusk:     "The wind is wrong. Nobody moves roosts in a storm, so tonight everyone shelters where they are and you go home to the hollow.",   // (test)
+  stormDuskAway: "The wind is wrong. Nobody moves roosts in a storm, so tonight everyone shelters where they are and you ride it out at {roost}.",   // P37 A7: when a big storm has taken the hollow; {roost}
   roostHome:     "home",   // (test) tag
   roostYou:      "you slept here last",   // (test) tag
-  roostKnownSub: "{n} residents you have met",   // (test) {n}
+  roostKnownSub: "{n} residents you have met sleep here tonight",   // (test) keep "residents you have met"; P37 A4: counts tonight's sleepers; {n}
   roostUnknown:  "unknown",   // (test) tag
-  roostRumor:    "A familiar voice from {roost}: {name} sleeps there.",   // (test) {roost} {name}
+  roostRumor:    "A familiar voice from {roost}: {name} sleeps there tonight.",   // (test) {roost} {name}
   roostNoRumor:  "Nobody here can feed you yet: you do not know a single bat in this roost.",   // (test)
   roostGuard:    "Nobody here will feed a stranger. Sleep here and you starve.",   // (test) P32: on a card whose beg pool is empty while your blood is 0
   roostFriends:  "your friends here: {names}",   // {names}
@@ -125,6 +127,8 @@ const COPY = {
   intelHead:     "Size up an animal",
   intelEmpty:    "Tap an animal to size it up.",
   intelMeal:     "meal +{yield}",   // (test) {yield}
+  intelMealFits: "only {fits} fits in your crop",   // P37 A3: under the meal when your crop cannot take all of it; {fits}
+  stageMealFits: "+{fits} fits",   // P37 A3: the animal's tag on the stage when your crop is nearly full; {fits}
   termSkill:     "your skill", termMoon:"{moon} moon", termSquall:"squall", termStorm:"storm", termRich:"easy night",
   termFar:       "far valley", termScout:"scouted", termHerd:"the herd is below you", termCalf:"thin calf skin", termWound:"open wound", termDamper:"flying careful", termSick:"feverish",
   termHungry:    "hungry",   // (test) P10: an empty crop makes you a worse hunter
@@ -216,6 +220,7 @@ const COPY = {
 
   /* ── No blood left: saved, or not ── */
   rescueHead:    "Saved!",   // (test) keep "Saved"
+  rescueBtn:     "On to the dawn →",   // P37 A11: the rescue card's button (you begged at the roost, so "Fly home at dawn" was wrong)
   rescueYoung:   "You're young, and the colony knows it. {name} fed you tonight without being asked twice. From night {n} you have to earn it.",   // P32; {name} {n}
   deathBtn:      "See how it went →",   // P32: the death card's button (it used to say Fly home at dawn)
   /* P29 the beg, played out one bat at a time (Bryson asked for anticipation). */
@@ -247,7 +252,8 @@ const COPY = {
   /* ── Dawn: the roost ── */
   dawnHead:      "Dawn. Who do you look after?",
   dawnAt:        "You hang at {roost}.",   // (test) keep "You hang at"; {roost}
-  dawnNew:       "Your first dawn here. The residents give you room, not warmth: strangers get groomed back half as often, and nobody here feeds a beggar they barely know.",   // (test) keep "Your first dawn here"
+  dawnNew:       "Your first dawn here. The residents give you room, not warmth: this dawn they groom a stranger back half as often.",   // (test) keep "Your first dawn here"; P37 A8: the stranger beg rule has already passed by the time you read this
+  dawnNewEase:   "Your first dawn here. It is a restless year, so nobody minds a stranger.",   // P37 A8: the same line in a restless year
   dawnCues:      "You notice: {cues}.",   // {cues}
   dawnAway:      "Away tonight: {names}. {isare} sleeping at another roost, so {they} cannot feed you if you run out.",   // (test) {names} {isare} {they}
   dawnVisitors:  "Visiting tonight: {names}.",   // (test) {names}
@@ -264,17 +270,17 @@ const COPY = {
   dawnNoShare:   " Groom to build bonds. No sharing tonight, you need every drop to get through the night.",   // P32: the give bar opens whenever you can keep a night of blood, fed or not
   mitesWarn:     "<strong>🕷 Mites!</strong> Get a roost-mate to groom you to clear them.",
   furWarn:       "Nobody has groomed you in a while (fur {hyg} of 1), and your mite risk is climbing.",   // {hyg}
-  warnStarving:  "<strong>{names} {isare} starving.</strong> A starving bat that nobody feeds dies at dusk.",   // {names} {isare}
-  warnYouCould:  " You fed tonight. You could be the one who saves her.",
-  warnOthersMight:" You have no blood to give, but her other friends might.",
+  warnStarving:  "<strong>{names} {isare} starving.</strong> A starving bat nobody feeds today may not wake at dusk.",   // P37 A10: most are saved by somebody; about 1 in 8 is not   // {names} {isare}
+  warnYouCould:  " You have blood to spare. You could be the one who feeds her.",
+  warnOthersMight:" You cannot feed her this dawn, but her other friends might.",
   warnRefuse:    "{n} begging bat{s} will remember being refused (bond -{cost}{owe}).",   // {n} {s} {cost} {owe}
   warnRefuseShort:"{n} begging bat{s} will remember this (bond -{cost}).",   // P28 phones: the long one wrapped and clipped; {n} {s} {cost}
   warnOwe:       ", -{cost} for a bat who once saved you",   // {cost}
-  sickDawn:      "You wake up feverish. Something in this roost has you. For {n} dawns you groom less and get groomed less.",   // (test) keep "feverish"; {n}
+  sickDawn:      "You wake up feverish. Something in this roost has you. For {n} dawns: {stam} less stamina, bats groom you back {back}% as often, your bite is {bite}% likelier to fail, and you can't bring up blood for anyone.",   // (test) keep "feverish"; P37 A8: every effect; {n} {stam} {back} {bite}
   sickOver:      "The fever breaks. You wake up clear.",
   hurtDawn:      "A scarred bat drives you off the warm cluster in the dark. You bleed, and you remember: {blood} blood, and {n} dawns of a stiff wing.",   // (test) keep "drives you off"; {blood} {n}
   hurtOver:      "The wound has closed.",
-  caughtFrom:    "You caught it from {name}: for {n} dawns you groom less and get groomed less.",   // (test) keep "caught it from"; {name} {n}
+  caughtFrom:    "You caught it from {name}. For {n} dawns: {stam} less stamina, bats groom you back {back}% as often, your bite is {bite}% likelier to fail, and you can't bring up blood for anyone.",   // (test) keep "caught it from"; P37 A8; {name} {n} {stam} {back} {bite}
   hudSick:       "Sick", hudHurt:"Wounded",   // (test) HUD chips
 
   /* ── Dawn: the partner panel ── */
@@ -282,14 +288,13 @@ const COPY = {
   panelPickText: "Tap a bat. Green lines are <strong>your</strong> bonds, the bats most likely to feed you when a night goes wrong. Faint lines are their bonds with each other. Every bond fades -{decay} a night if you leave it alone, grooming builds it back up, and a bat you groom often grooms you back.",   // {decay}
   panelWarmFast: " The bats here take to you quickly.",
   panelWarmSlow: " The bats here are slow to take to you.",
-  panelStarvWarn:" <strong class=\"wyd-warnink\">A starving bat dies at dusk unless somebody, maybe you, feeds her.</strong>",
+  panelStarvWarn:" <strong class=\"wyd-warnink\">A starving bat may die unless somebody, maybe you, feeds her.</strong>",   // P37 A10
   panelSpread:   "Spread thin: you are looking after {n} bonds and you can manage about {free}. Every one of them is fading {extra} faster.",   // (test) keep "Spread thin: you are looking after {n} bonds" + "manage about {free}"
-  panelRescue:   "if you run out of blood tonight, she feeds you about {p}% of the time",   // (test) keep "about {p}%"; {p}
-  panelRescueYoung:"if you run out of blood tonight she feeds you: the colony looks after a youngster on the first {n} nights",   // P32; {n}
+  panelRescue:   "next time you come home empty, if she has eaten, she feeds you about {p}% of the time",   // (test) keep "about {p}%"; P37 A6: a forecast; {p}
+  panelRescueYoung:"next time you come home empty, if she has eaten, she feeds you: the colony looks after a youngster on the first {n} nights",   // P32; P37 A6: only while the next night is a young one; {n}
   panelRescueFar:"not close enough to ask yet: you would need a bond of {t} for her to feed you",   // P32: bats below the beg pool's floor; {t}
-  panelRescueUnfed:"if you run out of blood tonight she has nothing to give you: she went hungry too",
   bondLabel:     "Bond {trust}",   // {trust}
-  chipStarving:  "☠ starving: dies at dusk unless fed",
+  chipStarving:  "☠ starving: she may die if nobody feeds her",   // P37 A10: was "dies at dusk unless fed"; other bats save most of them
   chipBegging:   "she came home empty",
   chipFedWhy:    "She fed tonight, so she is one of the bats who can feed you if you run out.",   // (test)
   chipBeggingWhy:"She came home empty, so she has nothing to give you tonight, and she needs blood herself.",
@@ -338,15 +343,16 @@ const COPY = {
   traitHint:     "{tag}: {hint}.",
   panelOneShare: "You can bring up one meal a dawn. Who gets it? ({n} left tonight, or a second one if you are still nearly full of blood.)",   // (test) P10 lever 3; {n}
   shareWhyOne:   "you have already given a meal this dawn",   // (test) P10 lever 3
-  shareWhyNotHungry:"not hungry", shareWhyNoStamina:"no stamina left", shareWhyLow:"you need enough blood to get through the night too",   // P32: the give bar no longer needs a fed night, only a night of blood in hand
+  shareWhyNotHungry:"not hungry", shareWhyNoStamina:"not enough stamina left", shareWhyLow:"you need enough blood to get through the night too",   // P32: the give bar no longer needs a fed night, only a night of blood in hand
   shareWhyFever: "feverish: you can't bring food back up",   // (test) keep "feverish"
   sleepBtn:      "Sleep until dusk →",
   /* P26 the two dawn bars. Both read as a percentage of what tonight left you, both stop every 5%,
      and neither will go past what you are actually holding. */
-  nfSleepStarving: "Still starving: {names}. Without blood, they die at dusk.",
+  nfSleepStarving: "Still starving: {names}. If nobody feeds them, they may not wake at dusk.",   // P37 A10
   nfNetworkKey: "Network key",
   nfKeyFriend: "Friend: a thicker green ring means a closer bond.",
-  nfKeyHungry: "Red: hungry. A pulsing ring means starving.",
+  nfKeyHungry: "Light red ring: hungry, she came home empty.",   // P37 A2: hungry is crimson again, lighter than starving
+  nfKeyStarving: "Deep red, filled and pulsing: starving.",
   nfKeyCough: "Amber: coughing.",
   nfKeyVisitor: "V badge: visiting from another roost.",
   nfKeyUnknown: "Grey: a bat you barely know.",
@@ -449,10 +455,10 @@ const COPY = {
   evCattleText:  "All the cattle are sick. Their blood is only worth <strong>{mult}</strong> as much as before, for the next {n} nights.",   // {mult} {n}
   evPlagueTitle: "Plague!",
   evPlagueHud:   "everyone sick for {n} nights",   // {n}
-  evPlagueText:  "A sickness sweeps the colony. Every bat is coughing, you included, for {n} dawns: fewer actions, fewer groom-backs, and nobody can share.",   // {n}
+  evPlagueText:  "A sickness sweeps the colony. Every bat is coughing, you included, for {n} dawns: less stamina, fewer groom-backs, a worse bite, and you can't share blood.",   // {n}  P37 A8: only you are stopped from sharing
   evDominantTitle:"Dominant bats move in!",
   evDominantHud: "angry bats everywhere, {n} nights",   // {n}
-  evDominantText:"A dominant group has infiltrated the colony. Every roost now has at least one angry bat who will probably hurt you, for {n} nights, unless a bat you trust hangs beside you.",   // {n}
+  evDominantText:"A dominant group has infiltrated the colony. For {n} nights every roost has an angry bat, and each dawn there is about a {bite}% chance she bites you, unless a bat you trust hangs beside you.",   // {n} {bite}  P37 A8: was "will probably hurt you" (it is about one dawn in ten)
   evDeafTitle:   "Injured ears!",
   evDeafHud:     "half your calls miss, {n} nights",   // {n}
   evDeafText:    "A loud noise has left you half deaf for the next {n} nights. Bats find each other by their calls, so half the time the bat you reach for at dawn turns out to be somebody else.",   // {n}
@@ -462,7 +468,7 @@ const COPY = {
   evDriveText:   "A rancher moved a new herd into the valley. For {nights} nights there are {n} more animals within reach, and the big ones are twice as common.",   // {n} {nights}
   evDroughtTitle:"Drought!",
   evDroughtHud:  "thin herds, {n} nights",   // {n}
-  evDroughtText: "A dry spell. The far valley is empty and the herds nearby are thin: no more than {max} animals within reach for {n} nights. Expect company at every wound.",   // {max} {n}
+  evDroughtText: "A dry spell. The far valley is empty and the herds nearby are thin: no more than {max} animals within reach for {n} nights.",   // {max} {n}  P37 A8: no "company at every wound" (the wounds are no busier)
   evNewcomersTitle:"Newcomers!",
   evNewcomersHud:"+{n} strangers per roost",   // {n}
   evNewcomersText:"A wave of strangers has joined the colony: {n} new bats in every roost. They don't know you yet, but every one of them could become a friend.",   // {n}
@@ -473,8 +479,8 @@ const COPY = {
   evMoonHud:     "full moon for {n} nights",   // {n}
   evMoonText:    "Clear skies and a full moon for {n} nights running. The cattle can see you coming, and so can everything that eats bats.",   // {n}
   evColdsnapTitle:"Cold snap!",
-  evColdsnapHud: "long grooms cost {cost}, {n} nights",   // {cost} {n}
-  evColdsnapText:"A cold front settles in for {n} nights. Everyone huddles tight, which makes long grooming easy: it costs only {cost} stamina.",   // {cost} {n}
+  evColdsnapHud: "grooming costs {save}% less, {n} nights",   // {save} {n}
+  evColdsnapText:"A cold front settles in for {n} nights. Everyone huddles tight, which makes grooming easy: every groom costs {save}% less stamina.",   // {save} {n}  P37 A8: there is no long groom any more
 
   /* ── The year (P9, 2026-09-03 evening): two permanent changes drawn at the start, read once in the
         first-dusk popup, then icons top right of the status bar for the whole season ── */
@@ -484,7 +490,7 @@ const COPY = {
   yrAgain:       "This one holds all season. Tap its icon in the status bar to read it again.",   // (test) the note under a year popup
   yrHudHead:     "This year",   // (test) the header in a year icon's hover text
   yrRoughTitle:  "A rough year", yrRoughHud:"angry bats in every roost; animals x{occ} as likely to be taken",
-  yrRoughText:   "Angry bats in every roost bite anyone without a trusted friend beside them, but the cattle are less crowded: any animal is x{occ} as likely to have a bat on it.",   // {occ}
+  yrRoughText:   "Angry bats in every roost: without a trusted friend beside you, at least {bite}% of dawns end in a bite. But the cattle are less crowded: any animal is x{occ} as likely to have a bat on it.",   // {occ} {bite}  P37 A8: the real odds
   yrStingyTitle: "A stingy year", yrStingyHud:"only close friends feed you when you run out; grooming builds bonds {groom} times faster",
   yrStingyText:  "Only close friends will feed you when you run out, but every grooming builds a bond {groom} times faster.",   // {groom}
   yrSicklyTitle: "A sickly year", yrSicklyHud:"a cough that never leaves ({cough} times as many coughing bats); meals x{mult}",
@@ -494,7 +500,7 @@ const COPY = {
   yrGenerousTitle:"A generous year", yrGenerousHud:"any bat who knows you may feed you; meals x{mult}",
   yrGenerousText:"Even a half friend will feed you when you run out, but the cattle are thin: every meal is worth x{mult}.",   // {mult}
   yrRestlessTitle:"A restless year", yrRestlessHud:"{switch}% of bats change roost each night; nobody minds a stranger",
-  yrRestlessText:"Friends won't stay where you left them, about {switch}% of the colony moves each night, but a new roost costs you nothing on your first night.",   // {switch}
+  yrRestlessText:"Friends won't stay where you left them, about {switch}% of the colony moves each night, but nobody minds a stranger: on your first night at a new roost the bats there groom you back as readily as anyone, and any bat who knows you a little may feed you.",   // {switch}  P37 A8: sickness and bites still find a newcomer
   yrCrowdedTitle:"A crowded year", yrCrowdedHud:"roosts {size} the usual size; {free} more bonds you can look after",
   yrCrowdedText: "Roosts are {size} times the usual size: more bats to know and {free} more bonds you can look after, but sickness spreads faster.",   // {size} {free}
   yrLeanTitle:   "A lean year", yrLeanHud:"never more than {max} animals, x{occ} as likely to be taken; meals x{mult}",
@@ -548,6 +554,7 @@ const COPY = {
   /* ── P11 (Bryson): the night summary is the outcome word plus a row of change chips.
      Every number the old prose carried is one chip; nothing else is on the screen. ── */
   chipMeal:      "+{meal} 🩸 from {cow}",   // (test) {cow} {meal}
+  chipMealFull:  "+{meal} 🩸 from {cow}, and your crop is full",   // P37 A3: the meal was bigger than the room left; {meal} = what went in; {cow}
   chipPts:       "+{pts} points: you fed tonight",   // {pts}
   chipPrimeSolo: "+{pts} points: prime cow, fed alone",   // {pts}
   chipFarFed:    "+{pts} points: far valley meal",   // {pts}
@@ -576,7 +583,7 @@ const COPY = {
   roundNoBlood:  "no meal, no blood left",   // P26: was a hard-coded "no meal, reserve empty" in bat-game.js, and "reserve" is a name for blood that P25 retired
 
   /* ── P11: the dawn network legend (one line under the web) ── */
-  netLegend:     "Green ring: a friend, thicker means closer · red: hungry · pulsing red: starving · amber: coughing · V badge: visiting from another roost · grey: a bat you barely know (in a crowded roost, tap her for her name) · faint lines: their own bonds",
+  netLegend:     "Green ring: a friend, thicker means closer · light red: hungry · deep red, pulsing: starving · amber: coughing · V badge: visiting from another roost · grey: a bat you barely know (in a crowded roost, tap her for her name) · faint lines: their own bonds",
 
   /* ── P11: the log and exit buttons folded into the status bar ── */
   hudTipPrompt:  "Tap any bar to see what it means.",   // (test) P28: one line on a phone, where the old wording ran to three
@@ -606,9 +613,10 @@ const COPY = {
   condTagBright: "· full moon", condTagDim:"· half moon", condTagDark:"· no moon",   // (test) the word beside the night's icon
   tipBlood:      "The blood you are carrying, out of {cap}. An unfed night costs you {burn} of it, and at zero you have to beg. A meal never takes you past {cap}, so anything above the end of the bar is spilled.",   // {cap} {burn}
   tipTicks:      "Dark hours left tonight. Approaching an animal costs one, waiting costs one. At zero you fly home.",
+  tipStaminaNight:"Stamina is spent at dawn. What you see is what last dawn left; you get your new stamina when you land at a roost.",   // P37 A11: appended to the stamina tip during the night
   tipStamina:    "What you have left to spend on other bats this dawn, out of {full}. Grooming spends whatever you set the bar to, and bringing up blood spends the same again. You get the whole {full} back at the next dawn, so there is no saving it. You start short when you are hungry ({lowCost} less at {lowAt} blood or under), feverish ({sickCost} less) or carrying a wound ({hurtCost} less).",   // {full} {lowAt} {lowCost} {sickCost} {hurtCost}
   tipGroomed:    "Mite risk climbs the longer nobody grooms you. Past {thr}%, mites can move in and drain {drain} 🩸 every night. Being groomed BACK is the lever: groom a bat and she may return it, which brings your risk down.",   // {thr} {drain}
-  tipMites:      "Mites are draining half a blood every night. Get a roost-mate to groom you to clear them.",
+  tipMites:      "Mites are draining {drain} blood every night. Get a roost-mate to groom you to clear them.",   // {drain}  P37: read out of 100 like every other blood
   tipRoost:      "How many bats are hanging with you tonight, and where. Only bats present can feed you or be fed.",
   tipScore:      "Your score: nights survived, meals, shared wounds, lives saved, the blood you still carry and the bonds you hold at the end.",
   tipState:      "Sick: two dawns of fewer actions, fewer groom-backs, no sharing, and a worse bite. Wounded: two dawns of one less action.",
@@ -622,7 +630,7 @@ const COPY = {
   meterSick:     "Sickness", meterTight:"Tight blood", meterAttention:"Attention", meterSwitch:"Roost shuffling",   // the four season bars
   tipHelp:       "How the game works, again.",
   tipSound:      "Sound: effects, music and ambience, each on or off. Remembered on this device.",
-  meterMeal:"meal {n} 🩸", meterBite:"bite lands {p}%",   // (test) P21 Bryson: the bars above a picked animal say what they are; {n} {cap} {p}
+  meterMeal:"meal {n} 🩸", meterMealFits:"meal {n} 🩸, {fits} fits", meterBite:"bite lands {p}%",   // (test) P21 Bryson: the bars above a picked animal say what they are; {n} {cap} {p}
   mealSpill:     "you can only hold {cap}, so {spill} 🩸 of this one spills",   // (test) {cap} {spill}
   endLedgerHead: "Where the score came from",   // (test)
   endLedgerTotal:"Total",
