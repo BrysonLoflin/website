@@ -2117,3 +2117,8 @@ body:has(.theme-bat){ background:#0b1221; }
 @media (max-width:760px){ .theme-bat .wyd-stage:has(.wst-mobinfo) .wst-cap{ top:auto; bottom:8px; } }
 .theme-bat .wst-mobinfo{ background:rgba(16,27,47,.94); border:1px solid rgba(233,176,106,.55); border-radius:4px; box-shadow:0 3px 0 rgba(2,5,12,.55); }
 .theme-bat .wst-mobinfo .wst-mobname{ font-family:var(--f-disp); font-weight:500; }
+/* P37 A3: the part of a meal your crop cannot take: a pale tail on the meal bar, and one small line
+   under "meal +N" in the panel */
+.wyd-bloodbar i b.spill, .theme-bat .wyd-bloodbar i b.spill{ background:repeating-linear-gradient(135deg, rgba(208,67,79,.38) 0 3px, rgba(208,67,79,.12) 3px 6px); }
+.wyd-intel .wyd-mealfits{ font-size:.72rem; color:var(--g-warm); margin:.05rem 0 0; }
+@media (max-width:600px){ .wyd-intel.wyd-partner[data-cow] .wyd-mealfits{ display:none; } }   /* phones read it on the floating card's meal bar */

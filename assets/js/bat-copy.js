@@ -110,6 +110,8 @@ const COPY = {
   intelHead:     "Size up an animal",
   intelEmpty:    "Tap an animal to size it up.",
   intelMeal:     "meal +{yield}",   // (test) {yield}
+  intelMealFits: "only {fits} fits in your crop",   // P37 A3: under the meal when your crop cannot take all of it; {fits}
+  stageMealFits: "+{fits} fits",   // P37 A3: the animal's tag on the stage when your crop is nearly full; {fits}
   termSkill:     "your skill", termMoon:"{moon} moon", termSquall:"squall", termStorm:"storm", termRich:"easy night",
   termFar:       "far valley", termScout:"scouted", termCalf:"thin calf skin", termWound:"open wound", termDamper:"flying careful", termSick:"feverish",
   termHungry:    "hungry",   // (test) P10: an empty crop makes you a worse hunter
@@ -505,6 +507,7 @@ const COPY = {
   /* ── P11 (Bryson): the night summary is the outcome word plus a row of change chips.
      Every number the old prose carried is one chip; nothing else is on the screen. ── */
   chipMeal:      "+{meal} 🩸 from {cow}",   // (test) {cow} {meal}
+  chipMealFull:  "+{meal} 🩸 from {cow}, and your crop is full",   // P37 A3: the meal was bigger than the room left; {meal} = what went in; {cow}
   chipPts:       "+{pts} points: you fed tonight",   // {pts}
   chipPrimeSolo: "+{pts} points: prime cow, fed alone",   // {pts}
   chipFarFed:    "+{pts} points: far valley meal",   // {pts}
@@ -573,7 +576,7 @@ const COPY = {
   meterSick:     "Sickness", meterTight:"Tight blood", meterAttention:"Attention", meterSwitch:"Roost shuffling",   // the four season bars
   tipHelp:       "How the game works, again.",
   tipSound:      "Sound effects on or off. Remembered on this device.",
-  meterMeal:"meal {n} 🩸", meterBite:"bite lands {p}%",   // (test) P21 Bryson: the bars above a picked animal say what they are; {n} {cap} {p}
+  meterMeal:"meal {n} 🩸", meterMealFits:"meal {n} 🩸, {fits} fits", meterBite:"bite lands {p}%",   // (test) P21 Bryson: the bars above a picked animal say what they are; {n} {cap} {p}
   mealSpill:     "you can only hold {cap}, so {spill} 🩸 of this one spills",   // (test) {cap} {spill}
   endLedgerHead: "Where the score came from",   // (test)
   endLedgerTotal:"Total",

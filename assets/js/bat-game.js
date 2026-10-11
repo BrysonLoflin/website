@@ -1447,7 +1447,13 @@ function citeLine(terms){
 }
 /* P12: the pasture's own meal factor (the far valley's fat cattle) */
 const pastureYield = G=> (G.run && G.run.pasture && PASTURES[G.run.pasture] && PASTURES[G.run.pasture].yieldMult) || 1;
-const mealOf = (G, cow)=> (COW_TABLE[cow.tier].yield + (G.cond.rich ? BAT.richBonus : 0)) * mods(G).yieldMult * pastureYield(G);   // P7 cattle disease halves every meal
+/* the meal an animal gives: its yield (less the drain on a wound you waited out, never under the floor),
+   the fat-herd bonus, then the year's and the pasture's factors. P37 A3: ONE formula, used by the bite
+   roll (rollBite) and by every number that shows a meal, so the two cannot drift. */
+const mealOf = (G, cow, waited)=> (Math.max(BAT.waitFloor, COW_TABLE[cow.tier].yield - BAT.waitDrain * (waited ? 1 : 0)) + (G.cond.rich ? BAT.richBonus : 0)) * mods(G).yieldMult * pastureYield(G);   // P7 cattle disease halves every meal
+/* P37 A3: how much of a meal your crop can actually take right now (a meal never lifts you past the cap) */
+const mealFits = (G, meal)=> Math.max(0, Math.min(meal, BAT.energyCap - G.energy));
+const mealSpills = (G, meal)=> bp(meal) - bp(mealFits(G, meal)) >= 1;
 function rankChips(p){
   const m = p.metAtCow; if(!m) return "";
   const lastN = kind=>{ const hits = m.nights.filter(x=> x.kind === kind); return hits.length ? hits[hits.length-1].night : 0; };
@@ -1484,7 +1490,7 @@ function intelPanel(G){
     <h4>${T.label} · ${esc(cow.name)}</h4>
     <div class="gl">${T.cue}${desp ? ` · <span class="wyd-deslabel">${COPY.desperate}</span>` : ""}</div>
     <p class="wyd-story intel">${T.intel}</p>
-    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>
+    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>${mealSpills(G, mealOf(G, cow)) ? `<div class="wyd-mealfits">${fill(COPY.intelMealFits, {fits: bp(mealFits(G, mealOf(G, cow)))})}</div>` : ""}
     ${occStar(cow)}
     <div class="wyd-meters--phone">${meters(G, cow, p)}</div>
     ${cue}${locked}
@@ -1512,10 +1518,14 @@ function mountMobInfo(G){
    in crop units (a full crop = BAT.energyCap), drawn as pips of one blood each; the risk bar is
    the fail chance. Verb cards get the same risk bar for their odds (riskBar). */
 function meters(G, cow, p){
-  const meal = mealOf(G, cow);
-  /* P27: the meal reads on the same 0 to 100 scale as the crop it goes into, in one bar */
-  const pips = `<i><b style="transform:scaleX(${clamp(meal / BAT.energyCap, 0, 1).toFixed(3)})"></b></i>`;
-  const mealLbl = fill(COPY.meterMeal, {n: bp(meal), cap: BLOOD_MAX});
+  const meal = mealOf(G, cow), fits = mealFits(G, meal), spill = mealSpills(G, meal);
+  /* P27: the meal reads on the same 0 to 100 scale as the crop it goes into, in one bar.
+     P37 A3: the part your crop can take is solid; the part that would spill is a pale tail */
+  const fitW = clamp(fits / BAT.energyCap, 0, 1), allW = clamp(meal / BAT.energyCap, 0, 1);
+  const pips = spill
+    ? `<i><b style="transform:scaleX(${fitW.toFixed(3)})"></b><b class="spill" style="transform:translateX(${(fitW*100).toFixed(1)}%) scaleX(${(allW - fitW).toFixed(3)})"></b></i>`
+    : `<i><b style="transform:scaleX(${allW.toFixed(3)})"></b></i>`;
+  const mealLbl = spill ? fill(COPY.meterMealFits, {n: bp(meal), fits: bp(fits)}) : fill(COPY.meterMeal, {n: bp(meal), cap: BLOOD_MAX});
   // P25 finding 1: the bar over an animal and the status bar's Skill cell were the same number in
   // opposite directions, so they always summed to 100. Both now say how often the bite LANDS.
   const land = 1 - p;
@@ -1635,8 +1645,9 @@ const SCENE_PASTURE = {
       const p = pFailOf(G, c, c.occupied);
       /* P28 (Bryson): an animal that is done with you walks off rather than sitting there greyed out */
       if(c.locked && st.leave) st.leave(c.id);
-      const aria = `${T.label}, ${c.name}: meal plus ${bp(mealOf(G, c))}, bite fails about ${Math.round(p*100)} percent${c.occupied ? ", one bat already at the wound" : ""}${c.locked ? ", done with you tonight" : ""}`;
-      st.label(c.id, aria, `${T.label.toLowerCase()} · +${bp(mealOf(G, c))}${c.locked ? " · locked" : ""}`);
+      const meal = mealOf(G, c), spill = mealSpills(G, meal), fits = bp(mealFits(G, meal));   // P37 A3: what your crop can take
+      const aria = `${T.label}, ${c.name}: meal plus ${bp(meal)}${spill ? `, only ${fits} fits in your crop` : ""}, bite fails about ${Math.round(p*100)} percent${c.occupied ? ", one bat already at the wound" : ""}${c.locked ? ", done with you tonight" : ""}`;
+      st.label(c.id, aria, `${T.label.toLowerCase()} · ${spill ? fill(COPY.stageMealFits, {fits}) : "+" + bp(meal)}${c.locked ? " · locked" : ""}`);
     });
     st.select(G.sel);
     // P6d: the picked cow's bars float above it on the stage; your own bars sit in the corner
@@ -1892,7 +1903,7 @@ function rollBite(G, o){
   R.pFailUsed = pf; R.rollValue = r;
   R.fedTonight = r > pf;
   R.meal = R.fedTonight
-    ? (Math.max(BAT.waitFloor, COW_TABLE[cow.tier].yield - BAT.waitDrain * (o.waited ? 1 : 0)) + (G.cond.rich ? BAT.richBonus : 0)) * mods(G).yieldMult * pastureYield(G)
+    ? mealOf(G, cow, o.waited)   // P37 A3: the same formula every meal on screen uses
     : 0;
 }
 /* ── scene: the bite (timed; Skip; pass-through under reduced motion) ── */
@@ -2010,6 +2021,7 @@ function finishNight(){
     G.successes++;
     const learned = G.pFail > BAT.learnFloor + 0.001;
     G.pFail = Math.max(BAT.learnFloor, G.pFail * BAT.learnRate);
+    R.gain = mealFits(G, R.meal);   // P37 A3: what the crop actually took (the chip shows this, not the whole meal)
     G.energy = Math.min(BAT.energyCap, G.energy + R.meal);
     G.score += BAT.pts.fed; R.pts = BAT.pts.fed;
     if(R.tier === "prime" && !R.cofed){ G.score += BAT.pts.primeSolo; R.primeSolo = true; R.pts += BAT.pts.primeSolo; }
@@ -2136,7 +2148,8 @@ const SCENE_NIGHT = {
     let head;
     if(R.fed){
       head = COPY.nightFedHead;
-      C.push(chipEl(fill(COPY.chipMeal, {cow: esc(cap(R.cowName)), meal: bp(R.meal)}), "good"));
+      const gain = R.gain != null ? R.gain : R.meal;   // P37 A3: an older save has no R.gain
+      C.push(chipEl(fill(bp(R.meal) - bp(gain) >= 1 ? COPY.chipMealFull : COPY.chipMeal, {cow: esc(cap(R.cowName)), meal: bp(gain)}), "good"));
       C.push(chipEl(fill(COPY.chipPts, {pts: R.pts - (R.primeSolo ? BAT.pts.primeSolo : 0) - (R.farFed ? BAT.pts.farFed : 0)}), "good"));
       if(R.primeSolo) C.push(chipEl(fill(COPY.chipPrimeSolo, {pts: BAT.pts.primeSolo}), "good"));
       if(R.farFed) C.push(chipEl(fill(COPY.chipFarFed, {pts: BAT.pts.farFed}), "good"));
