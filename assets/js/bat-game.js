@@ -655,18 +655,49 @@ function dawnEventPopup(G, again){
 }
 /* P14 (Bryson): on phones the corner collapses to one ⋯ button that opens this menu */
 function menuPopup(){
-  const on = window.WydSound && WydSound.isOn();
   popup({kind:"menu", kicker: COPY.menuKicker, title: "", body: `<div class="wyd-choices wyd-menu">
     <button type="button" class="btnx" id="wyd-m-log">📜 ${LOG_OPEN ? COPY.menuLogHide : COPY.menuLogShow}</button>
-    <button type="button" class="btnx" id="wyd-m-sound">${on ? "🔊" : "🔇"} ${on ? COPY.menuSoundOff : COPY.menuSoundOn}</button>
+    <button type="button" class="btnx" id="wyd-m-sound" aria-haspopup="dialog">${soundGlyph()} ${COPY.menuSound}</button>
     <button type="button" class="btnx" id="wyd-m-help">❔ ${COPY.menuHelp}</button>
     <button type="button" class="btnx" id="wyd-m-exit">✕ ${COPY.menuExit}</button></div>`});
   const m = document.getElementById("wyd-modal"); if(!m) return;
   const q = id=> m.querySelector(id);
   if(q("#wyd-m-log")) q("#wyd-m-log").onclick = ()=>{ LOG_OPEN = !LOG_OPEN; applyLogOpen(); const b = document.getElementById("wyd-logtoggle"); if(b) b.setAttribute("aria-pressed", LOG_OPEN ? "true" : "false"); closePopup(); };
-  if(q("#wyd-m-sound")) q("#wyd-m-sound").onclick = ()=>{ if(window.WydSound){ WydSound.toggle(); const b = document.getElementById("wyd-sound"); if(b){ b.textContent = WydSound.isOn() ? "🔊" : "🔇"; b.setAttribute("aria-pressed", WydSound.isOn() ? "true" : "false"); } } closePopup(); };
+  if(q("#wyd-m-sound")) q("#wyd-m-sound").onclick = ()=>{ closePopup(); if(window.WydSound) soundPanel(); };
   if(q("#wyd-m-help")) q("#wyd-m-help").onclick = ()=>{ closePopup(); helpPopup(G && G.scene === "dawn" ? "dawn" : "night"); };
   if(q("#wyd-m-exit")) q("#wyd-m-exit").onclick = ()=>{ closePopup(); const ex = document.getElementById("wyd-exit"); if(ex) ex.click(); };
+}
+/* P37 D3 (Bryson approved): the sound settings. Three switches (effects, music, ambience), each
+   remembered on this device by bat-sound.js. It is a popup like the menu, so it centres on a phone
+   with no scroll and closes on Escape, the backdrop, the X or OK. The HUD glyph is 🔇 only when all
+   three are off (run-p5 reads it). */
+const SOUND_PARTS = [["fx", "sndFx"], ["music", "sndMusic"], ["amb", "sndAmb"]];
+const soundAny = ()=> !!(window.WydSound && (WydSound.anyOn ? WydSound.anyOn() : WydSound.isOn()));
+const soundGlyph = ()=> soundAny() ? "🔊" : "🔇";
+function soundSync(){
+  const b = document.getElementById("wyd-sound");
+  if(b){ b.textContent = soundGlyph(); b.dataset.on = soundAny() ? "1" : "0"; }
+}
+function soundPanel(){
+  if(!window.WydSound || !WydSound.get) return;
+  sfx("click");
+  const row = ([part, key])=>{ const on = WydSound.get(part);
+    return `<button type="button" role="switch" class="wyd-sw" id="wyd-snd-${part}" data-part="${part}" aria-checked="${on ? "true" : "false"}">
+      <span class="sw-lab">${COPY[key]}<small>${COPY[key + "Sub"]}</small></span>
+      <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span class="sw-state">${on ? COPY.sndOn : COPY.sndOff}</span></button>`; };
+  popup({kind:"sound", kicker: COPY.sndKicker, title: "", body: `<div class="wyd-sndpanel" role="group" aria-label="${esc(COPY.sndKicker)}">${SOUND_PARTS.map(row).join("")}</div><p class="wyd-modal__note wyd-sndnote">${COPY.sndNote}</p>`});
+  const m = document.getElementById("wyd-modal"); if(!m || m.dataset.kind !== "sound") return;
+  m.querySelectorAll(".wyd-sw").forEach(b=>{
+    b.onclick = e=>{
+      e.stopPropagation();
+      const now = WydSound.set(b.dataset.part, b.getAttribute("aria-checked") !== "true");
+      b.setAttribute("aria-checked", now ? "true" : "false");
+      const st = b.querySelector(".sw-state"); if(st) st.textContent = now ? COPY.sndOn : COPY.sndOff;
+      soundSync();
+    };
+  });
+  const first = m.querySelector(".wyd-sw");
+  try{ first.focus({preventScroll:true}); }catch(e){}
 }
 /* help: the old panel explanation (dawn) and a night primer; shown once per browser at the first dawn, always from the ❔ */
 const HELP_LS = "wyd-help-";
@@ -829,7 +860,7 @@ function wydHud(){
     <div class="gstat wyd-scorecell" ${tip("score")}><span class="gl">${COPY.hudScore}</span><span class="gv">${Math.round(G.score)}</span></div>
     <div class="gstat wyd-ctrlcell"><span class="gl">${COPY.hudControls}</span><button type="button" class="wyd-soundbtn wyd-menubtn" id="wyd-menu" aria-label="${esc(COPY.tipMenu)}" title="${esc(COPY.tipMenu)}">⋯</button><div class="wyd-hudbtns">
       <button type="button" class="wyd-soundbtn wyd-logbtn" id="wyd-logtoggle" aria-pressed="${LOG_OPEN ? "true" : "false"}" aria-label="${esc(COPY.tipLog)}" data-tip="${esc(COPY.tipLog)}" title="${esc(COPY.tipLog)}">📜</button>
-      <button type="button" class="wyd-soundbtn" id="wyd-sound" aria-pressed="${window.WydSound && WydSound.isOn() ? "true" : "false"}" aria-label="${esc(COPY.tipSound)}" data-tip="${esc(COPY.tipSound)}" title="${esc(COPY.tipSound)}">${window.WydSound && WydSound.isOn() ? "🔊" : "🔇"}</button>
+      <button type="button" class="wyd-soundbtn" id="wyd-sound" aria-haspopup="dialog" data-on="${soundAny() ? "1" : "0"}" aria-label="${esc(COPY.tipSound)}" data-tip="${esc(COPY.tipSound)}" title="${esc(COPY.tipSound)}">${soundGlyph()}</button>
       <button type="button" class="wyd-soundbtn wyd-helpbtn" id="wyd-help" aria-label="${esc(COPY.tipHelp)}" data-tip="${esc(COPY.tipHelp)}" title="${esc(COPY.tipHelp)}">❔</button>
       <button type="button" class="wyd-soundbtn wyd-exitbtn" id="wyd-hudexit" aria-label="${esc(COPY.tipExit)}" data-tip="${esc(COPY.tipExit)}" title="${esc(COPY.tipExit)}">✕</button>
     </div></div>
@@ -842,7 +873,7 @@ function wydHud(){
   if(xb) xb.onclick = e=>{ e.stopPropagation(); sfx("click"); const ex = document.getElementById("wyd-exit"); if(ex) ex.click(); };
   applyLogOpen();
   const sb = h.querySelector("#wyd-sound");
-  if(sb) sb.onclick = e=>{ e.stopPropagation(); if(!window.WydSound) return; const now = WydSound.toggle(); sb.textContent = now ? "🔊" : "🔇"; sb.setAttribute("aria-pressed", now ? "true" : "false"); };
+  if(sb) sb.onclick = e=>{ e.stopPropagation(); if(!window.WydSound) return; soundPanel(); };   // P37 D3: the three switches
   const hb = h.querySelector("#wyd-help");
   if(hb) hb.onclick = e=>{ e.stopPropagation(); sfx("click"); helpPopup(G.scene === "dawn" ? "dawn" : "night"); };
   const mb = h.querySelector("#wyd-menu");
@@ -1227,6 +1258,17 @@ const unfedBurnFor = G=> (G.cond.key === "squall" || G.cond.key === "storm" || G
 const damperOn = G=> G.missStreak >= BAT.damperAfter;
 const desperate = G=> G.energy <= BAT.desperateAt;
 
+/* P37 C3/B5: the far valley's trade, in the numbers the engine uses (the dusk button and the test
+   both read this): points on top of a meal, the meal factor, the room left in your crop, the share
+   of occupants that stay away, the bite penalty (less if you scouted from the outpost), and the
+   blood an unfed night out there burns. All on the 0 to 100 scale the HUD shows. */
+function farTrade(G, scouts){
+  return {pts: BAT.pts.farFed, yield: PASTURES.far.yieldMult || 1,
+    room: bp(Math.max(0, BAT.energyCap - G.energy)),
+    free: Math.round((1 - (PASTURES.far.occMult || 1)) * 100),
+    fail: Math.round((BAT.farFail + (scouts ? BAT.scoutMod : 0)) * 100),
+    burn: bp(BAT.unfedBurnHard)};
+}
 /* ── scene: dusk (conditions + pasture choice) ── */
 const roundLabel = (G, tail)=> `${G.cond.icon} Night ${G.night} of ${BAT.nights} · ${tail}`;
 const SCENE_DUSK = {
@@ -1242,9 +1284,13 @@ const SCENE_DUSK = {
     const storm = G.cond.key === "storm";
     const desp = desperate(G);
     const scouts = ROOST_TYPES[G.roosts[G.myRoost].type].pasture === "far";   // P10: you fly out of the roost you woke at
-    const farSub = scouts
-      ? fill(COPY.huntFarStatsScouted, {n:"one to five", scout: fmtTerm(BAT.farFail + BAT.scoutMod), scoutPct: Math.round((BAT.farFail + BAT.scoutMod)*100), farFail: Math.round(BAT.farFail*100), burnHard: bp(BAT.unfedBurnHard), farYield: fmtN(PASTURES.far.yieldMult || 1), farFree: Math.round((1 - (PASTURES.far.occMult || 1))*100)})
-      : fill(COPY.huntFarStats, {farFail: Math.round(BAT.farFail*100), burnHard: bp(BAT.unfedBurnHard), farYield: fmtN(PASTURES.far.yieldMult || 1), farFree: Math.round((1 - (PASTURES.far.occMult || 1))*100)});
+    /* P37 C3/B5: the button states the whole trade with tonight's numbers: the points a far meal
+       pays, how much bigger the meals are AND how much of one your crop can take tonight (on a full
+       crop the bigger meal is worth nothing), fewer bats, the bite penalty and the long flight's burn */
+    const FT = farTrade(G, scouts);
+    const farSub = fill(scouts ? COPY.huntFarStatsScouted : COPY.huntFarStats, {pts: FT.pts, farYield: fmtN(FT.yield), room: FT.room,
+      farFree: FT.free, farFail: Math.round(BAT.farFail*100), scoutPct: FT.fail, burnHard: FT.burn});
+    const farData = `data-pts="${FT.pts}" data-yield="${FT.yield}" data-room="${FT.room}" data-free="${FT.free}" data-fail="${FT.fail}" data-burn="${FT.burn}"`;
     let choices;
     if(G.night <= BAT.rampNights)
       choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNight1Label}</button>`;
@@ -1252,7 +1298,7 @@ const SCENE_DUSK = {
       choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNearLabel} <span class="sub">${fill(COPY.huntStormSub, {ticks: BAT.stormTicks})}</span></button>`;
     else if(canFar)
       choices = `<button class="btnx wyd-huntopt" id="wyd-hunt-near">${COPY.huntNearLabel}</button>
-         <button class="btnx wyd-huntopt${desp ? " wyd-desperate" : ""}" id="wyd-hunt-far">${COPY.huntFarLabel} <span class="sub">${farSub}${desp ? ` · <span class="wyd-deslabel">${COPY.desperate}</span>` : ""}</span></button>`;
+         <button class="btnx wyd-huntopt${desp ? " wyd-desperate" : ""}" id="wyd-hunt-far" ${farData}>${COPY.huntFarLabel} <span class="sub">${farSub}${desp ? ` · <span class="wyd-deslabel">${COPY.desperate}</span>` : ""}</span></button>`;
     else
       choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNearLabel}${G.cond.stormy ? ` <span class="sub">${COPY.huntRainSub}</span>` : ""}</button>`;
     // P9: the season cues and tonight's event live in popups + HUD icons now (pops below), not in the scene
@@ -1296,11 +1342,7 @@ function roostCards(G){
     if(r.id === 0) tags.push(COPY.roostHome);
     if(r.id === G.myRoost && G.night > 1) tags.push(COPY.roostYou);
     if(!r.known) tags.push(COPY.roostUnknown);
-    // P25 finding 14: the outpost advertised a far-valley bonus on night 2, one night before the
-    // far valley is ever offered. Before it opens, the tag says when it opens instead.
-    if(T.pasture === "far") tags.push(G.night + 1 >= BAT.farFrom
-      ? fill(COPY.roostScouts, {mod: fmtTerm(BAT.scoutMod)})
-      : fill(COPY.roostScoutsSoon, {n: BAT.farFrom}));
+    // P37 C3/B4: the outpost's scouting moved from a tag to the card's trade line (roostTrade)
     let body;
     if(r.known){
       const res = roostResidents(G, r.id);
@@ -1316,16 +1358,30 @@ function roostCards(G){
     const sel = locked ? r.id === selR : (picked && r.id === selR);
     const guard = !locked && guarded.has(r.id);
     const short = r.known ? fill(COPY.roostShortKnown, {n: roostResidents(G, r.id).length, f: roostResidents(G, r.id).filter(p=> p.trust >= K.knownTrust).length}) : COPY.roostShortNew;   // P19: the phone card's stat
-    return `<div class="wyd-roostcard wyd-intel${sel ? " sel" : ""}${r.known ? " known" : " unknown"}${locked ? "" : " pickable"}${guard ? " guarded" : ""}" id="wyd-roost-${r.id}" data-roost="${r.id}"${guard ? ' data-guard="1" aria-disabled="true"' : ""}${locked ? "" : ' role="button" tabindex="0"'}>
+    const trade = roostTrade(G, r);   // P37 C3/B4: what sleeping here changes, in the engine's numbers
+    return `<div class="wyd-roostcard wyd-intel${sel ? " sel" : ""}${r.known ? " known" : " unknown"}${locked ? "" : " pickable"}${guard ? " guarded" : ""}" id="wyd-roost-${r.id}" data-roost="${r.id}"${trade ? ` data-trade="${trade.key}"` : ""}${guard ? ' data-guard="1" aria-disabled="true"' : ""}${locked ? "" : ' role="button" tabindex="0"'}>
       <span class="rc-name">${esc(cap(T.name))}</span>
       ${tags.length ? `<span class="rc-tags">${tags.map(t=> `<span class="wyd-ptag${t === COPY.roostUnknown ? "" : " good"}">${t}</span>`).join("")}</span>` : ""}
       <span class="rc-short">${esc(short)}</span>
+      ${trade ? `<span class="rc-trade">${trade.text}</span>` : ""}
       ${body}${guard ? `<span class="rc-guard">${COPY.roostGuard}</span>` : ""}
     </div>`;
   }).join("");
   return `<div class="wyd-sleep">
     <div class="wyd-roostcards${locked ? "" : " wyd-roostcards--all"}" style="--n:${list.length}" aria-live="polite">${cards}</div>
   </div>`;
+}
+/* P37 C3/B4: the one line on a roost card that says what sleeping there changes, built from the
+   numbers the engine uses (null for home). The roost types carry their trade in bat-data.js
+   (ROOST_TYPES[type].trade); today only the outpost changes a rule (it scouts the far valley), so
+   the other away roosts say plainly that nothing there helps you hunt. */
+function roostTrade(G, r){
+  if(!r || r.id === 0) return null;
+  const T = ROOST_TYPES[r.type], key = (T && T.trade) || "none";
+  if(key === "scout") return {key, text: G.night + 1 >= BAT.farFrom
+    ? fill(COPY.tradeScout, {mod: fmtTerm(BAT.scoutMod)})
+    : fill(COPY.tradeScoutSoon, {mod: fmtTerm(BAT.scoutMod), n: BAT.farFrom})};
+  return {key: "none", text: COPY.tradeNone};
 }
 /* P32: the roosts where the beg would find nobody tonight, when you are arriving with no blood. The rule is
    begAtRoost's: present, fed, and trusting you at least rescueMinTrust, or strangerShareTrust on a first night
@@ -2668,6 +2724,14 @@ function groomRecipAt(f, trust){
   return S.recipBase * f + trust * slope * Math.min(1, f / S.quickAt);   // a token brush earns a token chance
 }
 const satAt = (c, b)=> c.max * (1 - Math.exp(-b / c.lam));
+/* P37 C1: a gift's bond gain stops growing at the full-crop tier (BAT.slider.giftBondCap); points
+   and the lift she gets still follow the whole gift */
+const giftGainAt = b=> satAt(SL().gain, Math.min(b, SL().gainCapBlood));
+const giftCapped = b=> b > SL().gainCapBlood + 1e-9;
+const giftMarkPct = ()=> Math.round(SL().gainCapBlood / BAT.energyCap * 100);   // where the bond stops growing, on the 0 to 100 bar
+/* the bond a gift of this much blood adds to her, exactly as doGive applies it (bond tops out at 1) */
+const giftBond = (G, p, blood)=> Math.min(1 - p.trust,
+  giftGainAt(blood) * eventMult(p, true) * warmMult(G) * (p.starving ? 1 : (1 - BAT.dimReturns * p.trust)));
 const staminaFrac = G=> Math.max(0, G.stamina) / BAT.staminaPerNight;
 /* how far each bar may travel: what you hold, rounded DOWN to a 5% stop so it can never overdraw */
 const groomCapPct = G=> snapPct(staminaFrac(G) / groomCostMult(G));
@@ -2803,7 +2867,11 @@ function giveReadout(G, p, f){
   /* Bryson, on the phone: "it should not bother saying that some blood will spill because you
      dont have enough space, the user will realize that". The spill note and the catch chance are
      desktop only; the phone keeps the two numbers a decision actually turns on. */
-  return nfMetric(COPY.nfStamina,pctI(f),"−") + nfMetric(COPY.nfBloodLeft,bp(left),"") + nfMetric(COPY.nfPoints,Math.round(pts),"+")
+  /* P37 C1: the bond this gift adds, and past the full-crop mark the line that says why it stops
+     rising (on a phone the label alone says so, so the readout keeps its height) */
+  const capped = giftCapped(blood), bond = giftBond(G, p, blood);
+  return nfMetric(COPY.nfStamina,pctI(f),"−") + nfMetric(COPY.nfBloodLeft,bp(left),"") + nfMetric(capped ? COPY.nfBondMax : COPY.nfBond, bond.toFixed(2), "+") + nfMetric(COPY.nfPoints,Math.round(pts),"+")
+    + (!onPhone() && capped ? `<span class="nf-spill nf-bondcap">${fill(COPY.slGiveBondCap, {mark: giftMarkPct()})}</span>` : "")
     + (!onPhone() && lift > room + 0.05 ? `<span class="nf-spill">${COPY.slGiveSpill}</span>` : "");
 }
 /* one bar: label, live percentage, the range itself, what it buys, and the button that spends it.
@@ -2817,10 +2885,10 @@ function sliderRow(G, p, kind, val, cap, enabled, why){
                       : fill(COPY.slGiveCap, {blood: bp(G.energy), pct: pctI(cap)});
   const sub = !enabled ? why : (isG ? groomReadout(G, p, val) : giveReadout(G, p, val));
   const blood = Math.min(val * BAT.energyCap, G.energy);
-  return `<div class="wyd-bar ${enabled ? "" : "off"}" data-kind="${kind}" data-pct="${pctI(val)}" data-cap="${pctI(cap)}"${isG ? "" : ` data-blood="${bp(blood)}" data-left="${bp(Math.max(0, G.energy - blood))}"`}>
+  return `<div class="wyd-bar ${enabled ? "" : "off"}" data-kind="${kind}" data-pct="${pctI(val)}" data-cap="${pctI(cap)}"${isG ? "" : ` data-blood="${bp(blood)}" data-left="${bp(Math.max(0, G.energy - blood))}" data-bond="${giftBond(G, p, blood).toFixed(4)}" data-mark="${giftMarkPct()}"`}>
     <div class="bar-top"><span class="bar-lab">${isG ? COPY.nfSpendStamina : COPY.nfSpendBlood}</span><span class="bar-lab-s">${shortLab}</span><output class="bar-val" id="wyd-${kind}val" for="wyd-${kind}range">${fill(COPY.slPct, {pct: pctI(val)})}</output></div>
     <input type="range" class="bar-range" id="wyd-${kind}range" min="0" max="100" step="${pctI(S.step)}" value="${pctI(val)}"
-      style="--cap:${pctI(cap)}%" data-cap="${pctI(cap)}" aria-valuemax="${pctI(cap)}"
+      style="--cap:${pctI(cap)}%${isG ? "" : `;--markf:${(SL().gainCapBlood / BAT.energyCap).toFixed(4)}`}" data-cap="${pctI(cap)}" aria-valuemax="${pctI(cap)}"
       ${enabled ? "" : "disabled"} aria-label="${esc(lab)}" aria-describedby="wyd-${kind}sub">
     <p class="bar-cap">${enabled ? fill(COPY.nfLimit,{n:pctI(cap)}) : ""}</p>
     <p class="bar-sub" id="wyd-${kind}sub">${sub}</p>
@@ -2989,7 +3057,7 @@ const SCENE_DAWN = {
       p.shared = true; p.hungry = false;
       G.run.dons = (G.run.dons || 0) + 1;   // P10 lever 3, unchanged: one donation a dawn
       G.energy = Math.max(0, G.energy - blood);
-      const gain = satAt(SL().gain, blood) * eventMult(p, true) * wm * (wasStarving ? 1 : (1 - BAT.dimReturns * p.trust));
+      const gain = giftBond(G, p, blood);   // P37 C1: the same function the readout shows
       p.trust = Math.min(1, p.trust + gain);
       G.ledger.don++;
       unlock("firstShare");
@@ -3035,6 +3103,7 @@ const SCENE_DAWN = {
             const b = Math.min(f * BAT.energyCap, G.energy);
             host.dataset.blood = bp(b);
             host.dataset.left = bp(Math.max(0, G.energy - b));
+            host.dataset.bond = giftBond(G, p, b).toFixed(4);
           }
         }
         if(go) go.disabled = !(+r.value > 0);

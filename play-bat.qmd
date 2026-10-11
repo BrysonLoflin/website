@@ -168,11 +168,12 @@ the herd and the hunt is over. The far valley, open on nights
 ×<span class="wyd-n" data-n="PASTURES.far.primeWeight" data-f="n">2</span>, cattle nobody bleeds are
 fatter (meals ×<span class="wyd-n" data-n="PASTURES.far.yieldMult" data-f="n">1.3</span>), few bats
 fly that far (occupancy ×<span class="wyd-n" data-n="PASTURES.far.occMult" data-f="n">0.5</span>),
-and a meal taken there pays <span class="wyd-n" data-n="BAT.pts.farFed" data-f="n">12</span> extra
+and a meal taken there pays <span class="wyd-n" data-n="BAT.pts.farFed" data-f="n">20</span> extra
 points. Against that, your bite is <span class="wyd-n" data-n="BAT.farFail" data-f="spct">+10%</span>
 more likely to fail and a hungry night costs the
-<span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="n">1.5</span> blood flight. In the sim the
-far valley leaves the expected score unchanged but raises the ceiling and the death rate:
+<span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="n">1.5</span> blood flight. In the P37 sim the
+far valley still costs about 7 points on average, pays off on a nearly empty crop, and raises the
+ceiling and the death rate:
 several-kilometer excursions are routine (Wilkinson 1985a); every value is
 <span class="wyd-flag">model</span>. Sleeping at the valley outpost scouts the far herd (bite
 <span class="wyd-n" data-n="BAT.scoutMod" data-f="spct">−3%</span> there).</p>

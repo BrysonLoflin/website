@@ -47,8 +47,8 @@ const COPY = {
   huntFarLabel:  "Push to the far valley",
   /* P29, Bryson's own wording: "Meals worth 1.3x, less bats, cows are 7% harder to bite, lose 50
      blood if you don't feed." The numbers stay filled from the data so the card cannot drift. */
-  huntFarStats:  "Meals worth {farYield}x, fewer bats, cows are {farFail}% harder to bite, lose {burnHard} blood if you don't feed.",   // {farYield} {farFail} {burnHard}
-  huntFarStatsScouted:"Meals worth {farYield}x, fewer bats, cows are {scoutPct}% harder to bite (you scouted them), lose {burnHard} blood if you don't feed.",   // {farYield} {scoutPct} {burnHard}
+  huntFarStats:  "+{pts} points a meal. Meals worth {farYield}x (your crop has room for {room} tonight), {farFree}% fewer bats. But cows are {farFail}% harder to bite, and you lose {burnHard} blood if you don't feed.",   // P37: Bryson's P29 line plus the points and the room; {pts} {farYield} {room} {farFree} {farFail} {burnHard}
+  huntFarStatsScouted:"+{pts} points a meal. Meals worth {farYield}x (your crop has room for {room} tonight), {farFree}% fewer bats. But cows are {scoutPct}% harder to bite (you scouted them), and you lose {burnHard} blood if you don't feed.",   // {pts} {farYield} {room} {farFree} {scoutPct} {burnHard}
   huntFarSub:    "fat animals nobody bleeds (meals x{farYield}) and about {farFree}% fewer bats at the wounds. The catch: your bite is {farFail}% more likely to fail out there, and a hungry night costs {burnHard} blood for the long flight",   // {farFail} {burnHard}
   huntFarScouted:"{n} fat animals (meals x{farYield}), about {farFree}% fewer bats at the wounds. You watched this herd from the outpost, so a bite there is only {scoutPct}% more likely to fail than at home, not {farFail}%; a hungry night still costs {burnHard} blood for the flight",   // {n} {scoutPct} {farFail} {burnHard} ({scout} = the signed form, unused now)
   huntStormSub:  "one to three animals huddled in the rain, {ticks} dark hours",   // {ticks}
@@ -93,8 +93,9 @@ const COPY = {
   roostFriends:  "your friends here: {names}",   // {names}
   roostSickHere: "you fell ill here",   // (test)
   roostHurtHere: "you were bitten here",   // (test)
-  roostScouts:   "overlooks the far valley, so your bites there fail less often ({mod})",   // {mod}
-  roostScoutsSoon:"overlooks the far valley, which opens on night {n}",   // (test) {n}
+  tradeScout:    "Your far-valley bites from here fail less ({mod}).",   // P37: the outpost card's trade line; {mod}
+  tradeScoutSoon:"Overlooks the far valley: bites there fail less ({mod}) once it opens on night {n}.",   // P37; {mod} {n}
+  tradeNone:     "Nothing here helps you hunt. You come for the bats who sleep here.",   // P37: an away roost with no rule of its own
 
   /* ── The flight out ── */
   skip:          "Skip →",
@@ -345,6 +346,8 @@ const COPY = {
   nfDonation: "{n} meal left; another only if you are nearly full.",
   nfStamina: "stamina spent",
   nfBond: "bond gained",
+  nfBondMax: "bond gained (max)",   // P37 C1: the give bar is past the full-crop mark
+  slGiveBondCap: "Past {mark}, more blood still helps her, but your bond stops growing.",   // P37 C1; {mark}
   nfGroomBack: "grooms you back",
   nfBloodLeft: "blood left",
   nfPoints: "points",
@@ -540,7 +543,13 @@ const COPY = {
   tipMenu:       "Log, sound, help, exit",   // the phone's one menu button
   menuKicker:    "Menu",
   menuLogShow:   "Show the night log", menuLogHide:"Hide the night log",
-  menuSoundOn:   "Turn sound on", menuSoundOff:"Turn sound off",
+  menuSound:     "Sound settings",   // P37: opens the three switches
+  sndKicker:     "Sound",   // P37 D3: the sound settings panel
+  sndFx:         "Effects", sndFxSub:"bites, moos, wingbeats and clicks",
+  sndMusic:      "Music", sndMusicSub:"a quiet piano under the night",
+  sndAmb:        "Ambience", sndAmbSub:"crickets, wind, rain and the dawn birds",
+  sndOn:         "On", sndOff:"Off",
+  sndNote:       "Remembered on this device.",
   menuHelp:      "How it works",
   menuExit:      "Exit to the start (progress is saved)",
   tipLog:        "Show or hide the running log of what happened tonight.",
@@ -571,7 +580,7 @@ const COPY = {
   skillNoPickTip:"You have not picked an animal, so this is a plain steer.",
   meterSick:     "Sickness", meterTight:"Tight blood", meterAttention:"Attention", meterSwitch:"Roost shuffling",   // the four season bars
   tipHelp:       "How the game works, again.",
-  tipSound:      "Sound effects on or off. Remembered on this device.",
+  tipSound:      "Sound: effects, music and ambience, each on or off. Remembered on this device.",
   meterMeal:"meal {n} 🩸", meterBite:"bite lands {p}%",   // (test) P21 Bryson: the bars above a picked animal say what they are; {n} {cap} {p}
   mealSpill:     "you can only hold {cap}, so {spill} 🩸 of this one spills",   // (test) {cap} {spill}
   endLedgerHead: "Where the score came from",   // (test)
