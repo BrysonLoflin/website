@@ -241,6 +241,7 @@ const BAT = {
   season:{
     contagionLo:0.0, contagionHi:1.0,   // contagion ~ U(lo, hi)
     contactSick:0.25,        // P(you catch it) per bat you groomed or shared with at a dawn, at contagion 1, WHETHER OR NOT she is coughing (0.05 never bit; P10 raised 0.18 -> 0.46; P32 lowered it to 0.25 because a one-in-three chance per grooming bout has no source and read as "do not groom" on night 1; the coughing x5 keeps the visible risk real; re-swept in build_nightflight/review_2026-09/sim) ...
+    youngContactCoughOnly:1, // P37 (B2): on nights <= BAT.youngNights only a COUGHING contact can pass the sickness on; a healthy bat you fed or groomed carries 0. From night youngNights+1, contactSick x contagion as before. 0 turns the rule off. Sim (p37/sim/candidates.md section 5): +7 to +15 median, +1 survival point
     contagionFrom:1,         // P32: the night contact risk starts on. Left at 1: the gate sim (build_nightflight/review_2026-09/balance_gate_deploy1.md) showed that starting on night 3 erased the only regime where a few close friends beat a wide circle (+2 instead of +20), while 0.25 from night 1 keeps it (+22)
     sickBatMult:5,           // ... x this if that bat was coughing
     coughP:0.20,             // a resident coughs on a given night with P = coughP x contagion x her roost's disease score ...
@@ -617,6 +618,7 @@ const META = {
   "BAT.season.contagionLo":{model:true, why:"how much sickness moves through contacts varies by season; direction: grooming and sharing are physical contacts (Stockmaier 2018)", cite:["stockmaier2018","ripperger2020"]},
   "BAT.season.contagionHi":{model:true, why:"as contagionLo", cite:["stockmaier2018","ripperger2020"]},
   "BAT.season.contactSick":{model:true, why:"per-contact transmission at full contagion; value ours, and lowered in P32 because no study measures infection per grooming bout", cite:["ripperger2020"]},
+  "BAT.season.youngContactCoughOnly":{model:true, why:"the colony shelters a youngster; on its first nights only an obviously sick bat passes anything on (P37: the first lesson of the game must not be that helping made you sick)"},
   "BAT.season.contagionFrom":{model:true, why:"the night contact risk starts on; 1, because starting later erased the high-contagion regime in the gate sim (P32)"},
   "BAT.season.sickBatMult":{model:true, why:"a visibly sick contact is the risky one", cite:["stockmaier2018"]},
   "BAT.season.coughP":    {model:true, why:"how many residents are visibly sick follows contagion and the roost's disease score", cite:["ripperger2020"]},

@@ -2645,8 +2645,11 @@ function reciprocate(p, pr){
 /* P25 finding 5: "You caught it from Hazel" arrived out of nowhere. A sickly year says every bat
    you touch is a risk; this is that risk, per bat, as a number, priced where you decide. 0 when you
    are already ill (you cannot catch it twice) or the season carries nothing to catch. */
+/* P37 (B2): on the young nights only a coughing bat can pass it on; the dawn's numbers and sleepApply share this rule */
+const youngCoughOnly = G=> !!BAT.season.youngContactCoughOnly && G.night <= BAT.youngNights;
 function catchP(G, p){
   if(!G.season || G.sick || G.night < BAT.season.contagionFrom) return 0;   // P32: nothing to catch on the ramp nights
+  if(youngCoughOnly(G) && !p.cough) return 0;
   return Math.min(0.95, BAT.season.contactSick * G.season.contagion * (p.cough ? BAT.season.sickBatMult : 1));
 }
 /* ── P26 the continuous give/groom bars ──
@@ -3187,7 +3190,8 @@ function sleepApply(G){
   if(G.season && !G.sick && G.contacts && G.contacts.length && G.night >= BAT.season.contagionFrom){   // P32
     const S = BAT.season;
     let pNone = 1;
-    G.contacts.forEach(c=>{ pNone *= 1 - Math.min(0.95, S.contactSick * G.season.contagion * (c.cough ? S.sickBatMult : 1)); });
+    G.contacts.forEach(c=>{ if(youngCoughOnly(G) && !c.cough) return;   // P37 (B2)
+      pNone *= 1 - Math.min(0.95, S.contactSick * G.season.contagion * (c.cough ? S.sickBatMult : 1)); });
     if(roll() < 1 - pNone){
       const worst = G.contacts.slice().sort((a,b)=> (b.cough?1:0) - (a.cough?1:0))[0];
       G.pendingSick = worst.name;
