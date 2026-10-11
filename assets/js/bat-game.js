@@ -774,12 +774,14 @@ function menuPopup(){
   popup({kind:"menu", kicker: COPY.menuKicker, title: "", body: `<div class="wyd-choices wyd-menu">
     <button type="button" class="btnx" id="wyd-m-log">📜 ${LOG_OPEN ? COPY.menuLogHide : COPY.menuLogShow}</button>
     <button type="button" class="btnx" id="wyd-m-sound" aria-haspopup="dialog">${soundGlyph()} ${COPY.menuSound}</button>
+    <button type="button" class="btnx" id="wyd-m-sheet">✨ ${COPY.menuSheet}</button>
     <button type="button" class="btnx" id="wyd-m-help">❔ ${COPY.menuHelp}</button>
     <button type="button" class="btnx" id="wyd-m-exit">✕ ${COPY.menuExit}</button></div>`});
   const m = document.getElementById("wyd-modal"); if(!m) return;
   const q = id=> m.querySelector(id);
   if(q("#wyd-m-log")) q("#wyd-m-log").onclick = ()=>{ LOG_OPEN = !LOG_OPEN; applyLogOpen(); const b = document.getElementById("wyd-logtoggle"); if(b) b.setAttribute("aria-pressed", LOG_OPEN ? "true" : "false"); closePopup(); };
   if(q("#wyd-m-sound")) q("#wyd-m-sound").onclick = ()=>{ closePopup(); if(window.WydSound) soundPanel(); };
+  if(q("#wyd-m-sheet")) q("#wyd-m-sheet").onclick = ()=>{ closePopup(); if(G) nightSheetPopup(G); };
   if(q("#wyd-m-help")) q("#wyd-m-help").onclick = ()=>{ closePopup(); helpPopup(G && G.scene === "dawn" ? "dawn" : "night"); };
   if(q("#wyd-m-exit")) q("#wyd-m-exit").onclick = ()=>{ closePopup(); const ex = document.getElementById("wyd-exit"); if(ex) ex.click(); };
 }
@@ -2666,7 +2668,7 @@ const SCENE_NIGHT = {
     if(damperOn(G)) C.push(chipEl(COPY.chipDamper, "", fill(COPY.damperNote, {n: G.missStreak, mod: fmtTerm(BAT.damperMod)})));
     /* P37: night 1 with tips on, what blood is for; a storm night says where you sleep (its pick screen is gone) */
     const fuel = Math.ceil(G.energy / BAT.unfedBurn - 1e-9);
-    const coach = G.night === 1 ? coachLine(G, "fuel", fuel > 0 ? fill(COPY.coachNight, {n: wordN(fuel), s: fuel === 1 ? "" : "s"}) : COPY.coachNightEmpty) : "";
+    const coach = G.night === 1 ? coachLine(G, "fuel", fuel > 0 ? fill(G.energy >= BAT.energyCap - 1e-9 ? COPY.coachNightFull : COPY.coachNight, {n: wordN(fuel), s: fuel === 1 ? "" : "s"}) : COPY.coachNightEmpty) : "";
     const stormHome = sleepLocked(G) && G.night > 1 ? `<p class="wyd-story wyd-stormhome">${COPY.stormDusk}</p>` : "";
     return `<div class="wyd-round">${roundLabel(G, "foraging")}</div>
       <h3>${head}</h3>
@@ -3215,6 +3217,7 @@ function netSvg(){
       <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${small ? B.hit : B.hit + 2}" style="fill:transparent; stroke:none; animation:none; cursor:pointer"/>
       ${G.selected === p.id ? `<circle class="selring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r + 7}"/>` : ""}
       ${EARS(x, y, small ? 0.85 : 1)}
+      ${p.cough ? `<circle class="coughring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r + 3.5).toFixed(1)}" aria-hidden="true"/>` : ""}
       <circle class="nshadow" cx="${(x + 1.5).toFixed(1)}" cy="${(y + 2.5).toFixed(1)}" r="${r}" aria-hidden="true"/>
       <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" style="stroke-width:${(1.3 + p.trust*3.2).toFixed(1)}"/>
       ${lab ? `<text class="${lab.small ? "small" : ""}" x="${lab.x.toFixed(0)}" y="${lab.y.toFixed(0)}">${esc(lab.txt)}</text>` : ""}
@@ -3349,6 +3352,20 @@ function nfNetworkKey(){return `<div class="nf-key">${[
  ["visitor",COPY.nfKeyVisitor],["unknown",COPY.nfKeyUnknown],["links",COPY.nfKeyLinks]
 ].map(([style,text])=>`<div class="nf-key-row"><span aria-hidden="true" class="nf-key-symbol ${style}"></span><span>${text}</span></div>`).join("")}</div>`;}
 const DAWN_VIEW = {pid:null,kind:"groom"};
+/* P37: who needs you this dawn, in the panel's room when no bat is picked (P33 had dropped the strip): one
+   chip per starving, begging or coughing bat here, most urgent first, at most NEEDS_MAX; a tap picks her.
+   The web above never changes for it (fitNet reserves the picked panel, which is taller). */
+const NEEDS_MAX = 6;
+function needsStrip(G){
+  const pr = presentBats(G);
+  const rank = p=> (p.starving && !p.shared) ? 0 : (p.hungry && !p.shared) ? 1 : p.cough ? 2 : 9;
+  const list = pr.filter(p=> rank(p) < 9).sort((a, b)=> (rank(a) - rank(b)) || (b.trust - a.trust));
+  if(!list.length) return "";
+  const word = p=> rank(p) === 0 ? COPY.chipStarvingShort : rank(p) === 1 ? COPY.chipBeggingShort : COPY.chipCough;
+  const chips = list.slice(0, NEEDS_MAX).map(p=> `<button type="button" class="wyd-ptag wyd-needchip${rank(p) === 0 ? " hot" : rank(p) === 2 ? " cough" : " beg"}" data-need="${p.id}">${esc(p.name)} · ${word(p)}${p.cough && rank(p) < 2 ? " · " + COPY.chipCough : ""}</button>`).join("");
+  const more = list.length > NEEDS_MAX ? `<span class="wyd-needmore">${fill(COPY.needsMore, {n: list.length - NEEDS_MAX})}</span>` : "";
+  return `<div class="wyd-needs wyd-needs--panel"><span class="gl">${COPY.dawnNeeds}</span>${chips}${more}</div>`;
+}
 function partnerPanel(){
   if(G.selected===null){
     const starv = presentBats(G).filter(p=> p.starving && !p.shared);
@@ -3360,7 +3377,7 @@ function partnerPanel(){
     const extras = `${G.roosts[G.myRoost].known && G.roosts[G.myRoost].visits > 1 && Math.abs(warm - 1) > 0.15 ? (warm > 1 ? COPY.panelWarmFast : COPY.panelWarmSlow) : ""}${starv.length ? COPY.panelStarvWarn : ""}`;
     return `<div class="wyd-partner"><h4>${COPY.panelPickHead}</h4>${spread}${coach}
       ${coach && !extras ? "" : `<p class="wyd-story" style="font-size:.9rem">${coach ? "" : COPY.panelPickShort}${extras}</p>`}
-      ${G.lastAct ? `<p class="wyd-feedback">${G.lastAct}</p>`:""}</div>`;
+      ${G.lastAct ? `<p class="wyd-feedback">${G.lastAct}</p>`:""}${needsStrip(G)}</div>`;
   }
   const p = G.partners[G.selected];
   const longCost = longGroomCost(G);
@@ -3673,7 +3690,7 @@ const SCENE_DAWN = {
       n.addEventListener("click", sel);
       n.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); sel(); } });
     });
-    $$("#wyd-scene .wyd-needchip[data-need]").forEach(b=>{ b.onclick = ()=>{ G.selected = +b.dataset.need; G.lastAct = ""; redrawDawn(); keepDawnInView(); }; });
+    $$("#wyd-scene .wyd-needchip[data-need]").forEach(b=>{ b.onclick = ()=>{ sfx("pick"); G.selected = +b.dataset.need; G.lastAct = ""; redrawDawn(); keepDawnInView(); }; });
     let p = G.selected!==null ? G.partners[G.selected] : null;
     const wm = warmMult(G);   // P5: the roost's warm-up rate
     const contact = p=>{ G.contacts = G.contacts || []; if(!G.contacts.some(c=> c.id === p.id)) G.contacts.push({id:p.id, name:p.name, cough:!!p.cough}); };

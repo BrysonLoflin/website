@@ -168,7 +168,7 @@ const COPY = {
   joinLabel:     "Share the wound", joinShort:"Share", joinSub:"about {p}% {subj} lets you in; if not, this cow is done with you",   // {p} {subj} P37: offered only with roost-mates
   displaceLabel: "Shove", displaceShort:"Shove", displaceSub:"about {p}% {subj} gives way; lose and the fight takes the hour", displaceSubMate:"about {p}% she gives way; it costs your bond, and a loss takes the hour",   // (test) keep "costs" + "bond"
   waitLabel:     "Wait {obj} out", waitShort:"Wait", waitSub:"about {p}% {subj} leaves each hour; the wound runs slower after",   // {obj} {p} {subj}
-  leaveLabel:    "Pick another animal", leaveShort:"Another", leaveSub:"back to the herd, no extra hour",
+  leaveLabel:    "Pick another animal", leaveShort:"Other animal", leaveSub:"back to the herd, no extra hour",
   leaveLabelHome:"Fly home", leaveShortHome:"Home", leaveSubBrief:"no hour lost", leaveSubBriefHome:"unfed",   // P37: the same button when no dark hours are left
   leaveSubNoHours:"no dark hours left: home with an empty stomach",   // (test) keep "empty"
   joinTolerated: "{Subj} shifts along the wound and lets you in. Shoulder to shoulder, you both feed.",   // (test) keep "shoulder to shoulder"
@@ -271,6 +271,7 @@ const COPY = {
   dawnAway:      "Away tonight: {names}. {isare} sleeping at another roost, so {they} cannot feed you if you run out.",   // (test) {names} {isare} {they}
   dawnVisitors:  "Visiting tonight: {names}.",   // (test) {names}
   dawnNeeds:     "Who needs you",
+  needsMore:     "and {n} more on the web",   // P37: the strip shows six at most; {n}
   /* P28 (Bryson: the dawn paragraph "is way too long. there should just be a small stat that lists
      any friends you have in the colony, and that paragraph and the one saying you have x stamina
      should be taken away"). Phones get this line instead of both paragraphs. */
@@ -374,7 +375,7 @@ const COPY = {
   nfKeyFriend: "Friend: a thicker green ring means a closer bond.",
   nfKeyHungry: "Light red ring: hungry, she came home empty.",   // P37 A2: hungry is crimson again, lighter than starving
   nfKeyStarving: "Deep red, filled and pulsing: starving.",
-  nfKeyCough: "Amber: coughing.",
+  nfKeyCough: "Amber ears and a dotted amber ring: coughing, even when she is hungry too.",
   nfKeyVisitor: "V badge: visiting from another roost.",
   nfKeyUnknown: "Grey: a bat you barely know.",
   nfKeyLinks: "Faint lines: bonds between other bats.",
@@ -544,7 +545,8 @@ const COPY = {
   coachFlight:   "You're a young vampire bat, and tonight you need a meal. Follow the colony out.",
   coachPasture:  "Tap an animal to size it up: calves are easy, prime cows are big.",
   coachApproach: "Like those odds? Tap Approach. You get one bite a night, so choose well.",
-  coachNight:    "Blood is your fuel: it lasts {n} empty night{s}, then you must beg.",   // {n} {s}
+  coachNight:    "Blood is your fuel: what you carry lasts {n} empty night{s}, then you must beg.",   // {n} {s}
+  coachNightFull:"Blood is your fuel: a full crop lasts {n} empty night{s}, then you must beg.",   // P37: said only when the crop is full; {n} {s}
   coachNightEmpty:"You're out of blood, so you have to beg a roost-mate to feed you.",
   coachDawnGive: "{name} came home empty. Bring some up for her: bats remember who fed them.",   // {name}
   coachDawnGroom:"Tap a bat to groom her: bonds are what feed you when you run dry.",
@@ -620,6 +622,7 @@ const COPY = {
   sndOn:         "On", sndOff:"Off",
   sndNote:       "Remembered on this device.",
   menuHelp:      "How it works",
+  menuSheet:     "This year, events and mite risk",   // P37 phones: the same sheet the night cell opens
   menuExit:      "Exit to the start (progress is saved)",
   tipLog:        "Show or hide the running log of what happened tonight.",
   tipExit:       "Leave the game. Your progress saved at the start of this night.",

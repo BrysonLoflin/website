@@ -2460,3 +2460,19 @@ body:has(.theme-bat){ background:#0b1221; }
      (fitStage still grows the picture into any room the card leaves) */
   html[data-wyd-scene="roostPick"] .wyd-stage{ height:150px; }
 }
+
+/* P37 polish. 1: a coughing bat keeps her amber even when hungry: amber ears and a dotted amber ring outside
+   her ring (the hungry or starving ring stays crimson). The key shows the same. */
+.theme-bat .wyd-net .node .coughring{ fill:none !important; stroke:var(--g-warm) !important; stroke-width:2 !important; stroke-dasharray:3 2.5 !important; pointer-events:none; animation:none !important; }
+.theme-bat .wyd-net .node.cough .ears path, .theme-bat .wyd-net .node.cough.hungry .ears path, .theme-bat .wyd-net .node.cough.starving .ears path{ fill:var(--g-warm); }
+.theme-bat .nf-key-symbol.cough{ outline:2px dashed var(--g-warm); outline-offset:2px; }
+/* 2: the who-needs-you strip in the dawn's empty panel */
+.wyd-needs--panel{ margin:.5rem 0 0; gap:.35rem; }
+.wyd-needs--panel .wyd-needchip{ text-transform:none; letter-spacing:.02em; font-size:.74rem; font-weight:700; padding:.25rem .55rem; min-height:32px; }
+.wyd-needs--panel .wyd-needchip.beg{ border-color:#ef7b85; color:#f3a3aa; }
+.wyd-needs--panel .wyd-needchip.cough{ border-color:var(--g-warm); color:var(--g-warm); }
+.wyd-needs--panel .wyd-needmore{ font-size:.72rem; color:var(--g-dim); }
+/* 3: desktop roost cards: the resident line wraps instead of ending in an ellipsis (it carries the friends' names) */
+@media (min-width:601px){
+  .wyd-roostcards--all .wyd-roostcard .rc-sub{ white-space:normal; overflow:visible; text-overflow:clip; }
+}
