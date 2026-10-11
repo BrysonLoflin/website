@@ -2914,7 +2914,7 @@ function partnerPanel(){
   if(DAWN_VIEW.pid !== p.id){ DAWN_VIEW.pid = p.id; DAWN_VIEW.kind = "groom"; }
   const risk = Math.round(catchP(G,p)*100);
   const facts = `<p>${rescueLine}</p>${''}${traitHintLine(p)}`;
-  return `<div class="wyd-partner nf-partner">
+  return `<div class="wyd-partner nf-partner${G.lastAct ? " nf-acted" : ""}">
     <div class="nf-person"><div><h4>${esc(p.name)}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
       <button type="button" class="nf-about" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${COPY.nfAbout}</button></div>
     <div class="nf-risk"><span>${p.shared ? COPY.chipShared : p.starving ? COPY.chipStarving : p.hungry ? COPY.chipBegging : COPY.chipFed}</span>
@@ -3067,11 +3067,15 @@ function worstPanelH(act){
   if(!present.length) return h;
   const keep = {sel: G.selected, last: G.lastAct, pid: DAWN_VIEW.pid, kind: DAWN_VIEW.kind, slpos: Object.assign({}, SLPOS)};
   const cand = present.find(p=> p.hungry && !p.shared) || present[0];
+  /* the longest panel a bat can draw: starving, coughing, begging, with a result line under it */
+  const flags = {hungry: cand.hungry, starving: cand.starving, shared: cand.shared, cough: cand.cough, groomed: cand.groomed};
   try{
+    Object.assign(cand, {hungry: true, starving: true, shared: false, cough: true, groomed: false});
     G.selected = cand.id; DAWN_VIEW.pid = cand.id;
     G.lastAct = fill(COPY.actSave, {name: esc(cand.name), label: fill(COPY.slAmount, {pct: 100}), blood: BLOOD_MAX});
-    ["give", "groom"].forEach(kind=>{
-      DAWN_VIEW.kind = kind;
+    const act0 = G.lastAct;
+    [["give", act0], ["groom", act0], ["give", ""], ["groom", ""]].forEach(([kind, last])=>{
+      DAWN_VIEW.kind = kind; G.lastAct = last;
       const probe = document.createElement("div");
       probe.className = act.className;
       probe.setAttribute("aria-hidden", "true");
@@ -3083,7 +3087,7 @@ function worstPanelH(act){
       probe.remove();
     });
   } catch(e){}
-  finally{ G.selected = keep.sel; G.lastAct = keep.last; DAWN_VIEW.pid = keep.pid; DAWN_VIEW.kind = keep.kind; SLPOS = keep.slpos; }
+  finally{ Object.assign(cand, flags); G.selected = keep.sel; G.lastAct = keep.last; DAWN_VIEW.pid = keep.pid; DAWN_VIEW.kind = keep.kind; SLPOS = keep.slpos; }
   return h;
 }
 function fitNet(){
