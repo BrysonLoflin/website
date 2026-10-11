@@ -2070,7 +2070,7 @@ body:has(.theme-bat){ background:#0b1221; }
 .theme-bat .wyd-net .you text{ fill:var(--g-on-good); font-family:var(--f-num); font-weight:700; letter-spacing:.06em; }
 .theme-bat .wyd-net .node text{ font-family:var(--f-ui); font-weight:600; fill:#ece6d6; paint-order:stroke; stroke:#0b1221; stroke-width:3px; }
 /* P37 B6: the selection halo is moon-white, so amber means only coughing */
-.theme-bat .wyd-net .selring{ stroke:#ece6d6; }
+.theme-bat .wyd-net .selring, .theme-bat .wyd-net .node circle.selring{ stroke:#ece6d6; }   /* the second selector outranks the base cough / hungry ring rules, which also match this circle */
 .theme-bat .wyd-net .nf-visitor-badge rect{ fill:#dfe7f3; stroke:#0f1a2e; }
 .theme-bat .wyd-net .nf-visitor-badge text{ fill:#0f1a2e; }
 /* the two streams: grooming = small green beads that wobble; shared blood = crimson drops that
