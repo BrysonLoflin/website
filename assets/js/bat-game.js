@@ -105,6 +105,9 @@ const wordN = n=> NUM_WORDS[n] || String(n);
 const roostName = r=> ROOST_TYPES[G.roosts[r].type].name;
 const presentBats = G=> G.partners.filter(p=> p.alive && p.present);
 const roostResidents = (G, r)=> G.partners.filter(p=> p.alive && p.homeRoost === r);
+/* P37 A4: who sleeps at roost r TONIGHT (home, plus the bats the switch roll sent there, minus the ones
+   it sent away). The roost cards read this, as the P32 guard does, so the words match the guard. */
+const roostTonight = (G, r)=> G.partners.filter(p=> p.alive && p.tonightRoost === r);
 /* how fast this roost warms to you: groom and share gains x (warmBase + warmSlope x bondQ) */
 const warmMult = G=>{ const K = BAT.roosts, r = G.roosts[G.myRoost]; return K.warmBase + K.warmSlope * r.bondQ + mods(G).warmAdd; };   // P9: + the year's warm-up bonus
 /* P6a: the season's rescue curve, P(a fed bat feeds you when you beg) = min(cap, base + slope x trust^K) */
@@ -1322,19 +1325,20 @@ function roostCards(G){
       : fill(COPY.roostScoutsSoon, {n: BAT.farFrom}));
     let body;
     if(r.known){
-      const res = roostResidents(G, r.id);
+      const res = roostTonight(G, r.id);   // P37 A4: tonight's sleepers, not last night's membership
       const friends = res.filter(p=> p.trust >= K.knownTrust).sort((a,b)=> b.trust - a.trust);
       const lines = [fill(COPY.roostKnownSub, {n: res.length})];
       if(friends.length) lines.push(fill(COPY.roostFriends, {names: friends.slice(0,3).map(p=> esc(p.name)).join(", ") + (friends.length > 3 ? ` and ${friends.length-3} more` : "")}));
       body = `<span class="rc-sub">${lines.join(" · ")}</span>`
         + (r.sick || r.hurt ? `<span class="rc-haz">${[r.sick ? COPY.roostSickHere : "", r.hurt ? COPY.roostHurtHere : ""].filter(Boolean).join(" · ")}</span>` : "");
     } else {
-      const voice = G.partners.find(p=> p.alive && p.homeRoost === r.id && p.trust >= K.contactCallTrust);
+      /* P37 A4: a familiar voice is a bat you know (knownTrust, the stranger-beg floor too) who sleeps there TONIGHT */
+      const voice = roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust)[0];
       body = `<span class="rc-sub">${esc(T.fiction)}</span><span class="rc-rumor">${voice ? fill(COPY.roostRumor, {roost: esc(T.name), name: esc(voice.name)}) : COPY.roostNoRumor}</span>`;
     }
     const sel = locked ? r.id === selR : (picked && r.id === selR);
     const guard = !locked && guarded.has(r.id);
-    const short = r.known ? fill(COPY.roostShortKnown, {n: roostResidents(G, r.id).length, f: roostResidents(G, r.id).filter(p=> p.trust >= K.knownTrust).length}) : COPY.roostShortNew;   // P19: the phone card's stat
+    const short = r.known ? fill(COPY.roostShortKnown, {n: roostTonight(G, r.id).length, f: roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).length}) : COPY.roostShortNew;   // P19: the phone card's stat; P37 A4: tonight
     return `<div class="wyd-roostcard wyd-intel${sel ? " sel" : ""}${r.known ? " known" : " unknown"}${locked ? "" : " pickable"}${guard ? " guarded" : ""}" id="wyd-roost-${r.id}" data-roost="${r.id}"${guard ? ' data-guard="1" aria-disabled="true"' : ""}${locked ? "" : ' role="button" tabindex="0"'}>
       <span class="rc-name">${esc(cap(T.name))}</span>
       ${tags.length ? `<span class="rc-tags">${tags.map(t=> `<span class="wyd-ptag${t === COPY.roostUnknown ? "" : " good"}">${t}</span>`).join("")}</span>` : ""}
@@ -3000,12 +3004,13 @@ const SCENE_DAWN = {
       contact(p);
       G.stamina = Math.max(0, G.stamina - f * BAT.staminaPerNight * groomCostMult(G));
       p.groomed = true;
+      const t0 = p.trust;   // P37 A5: the groom-back is rolled on the bond the readout showed, before this groom raised it
       const gain = groomGainAt(f) * eventMult(p, false) * wm * mods(G).groomMult * (1 - BAT.dimReturns*p.trust);
       p.trust = Math.min(1, p.trust + gain); G.score += BAT.pts.groomQ; G.ledger.grooms++;
       if(!p.seen && p.trait === "plain") p.seen = true;
       log(`Night ${G.night}: groomed ${p.name} for ${pct}% of the night. Bond ${p.trust.toFixed(2)}.`, "good");
       /* the bar right above already says how much, so the phone shows only what came of it */
-      const back = reciprocate(p, groomRecipAt(f, p.trust));
+      const back = reciprocate(p, groomRecipAt(f, t0));
       G.lastAct = (onPhone() ? (back.trim() || fill(COPY.slGroomActShort, {name: esc(p.name)}))
                              : fill(COPY.slGroomAct, {pct: pct, name: esc(p.name)}) + back) + G.deafNote;
       const beads = Math.max(8, Math.round(BAT.staminaPerNight * f * 14));   // the stream runs as long as the groom does

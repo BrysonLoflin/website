@@ -75,7 +75,7 @@ const COPY = {
   roostPickBtn:  "Sleep here →",   // (test)
   roostPickWait: "Pick a roost first, on the picture or the cards below",
   roostPickWaitShort: "Pick a roost first",   // P26: on a phone the cards are right under the button, so the long version is two wasted lines
-  roostShortKnown: "{n} residents · {f} friends",   // the phone card's one stat line; {n} {f}
+  roostShortKnown: "{n} here tonight · {f} friends",   // the phone card's one stat line; {n} {f}
   roostShortNew: "not visited yet",   // the disabled button before a pick
   helpRoostHead: "Choosing where to sleep",   // the one-time explainer on the first night you get the choice
   helpRoostText: "Every night from now on you choose where to sleep. Only the bats hanging beside you can feed you if you run out of blood, so going home means your friends, and a new roost means strangers who might become friends, or might carry sickness or bite. Tap a roost on the picture to size it up, then sleep there.",
@@ -85,9 +85,9 @@ const COPY = {
   stormDusk:     "The wind is wrong. Nobody moves roosts in a storm, so tonight everyone shelters where they are and you go home to the hollow.",   // (test)
   roostHome:     "home",   // (test) tag
   roostYou:      "you slept here last",   // (test) tag
-  roostKnownSub: "{n} residents you have met",   // (test) {n}
+  roostKnownSub: "{n} residents you have met sleep here tonight",   // (test) keep "residents you have met"; P37 A4: counts tonight's sleepers; {n}
   roostUnknown:  "unknown",   // (test) tag
-  roostRumor:    "A familiar voice from {roost}: {name} sleeps there.",   // (test) {roost} {name}
+  roostRumor:    "A familiar voice from {roost}: {name} sleeps there tonight.",   // (test) {roost} {name}
   roostNoRumor:  "Nobody here can feed you yet: you do not know a single bat in this roost.",   // (test)
   roostGuard:    "Nobody here will feed a stranger. Sleep here and you starve.",   // (test) P32: on a card whose beg pool is empty while your blood is 0
   roostFriends:  "your friends here: {names}",   // {names}
