@@ -48,7 +48,7 @@
    sickness (2 dawns: stamina -1, groom-backs halved) and injury (blood -0.5 at once, 2 dawns of
    stamina -1), both independent of mites. First dawn at a new roost: groom-backs halved and no
    one feeds a beggar they barely know. Boards are random deals of 1-5 animals (BAT.dealCount),
-   slots spaced by the engine. G.v = 5; v4 saves get the new-season card.
+   slots spaced by the engine. G.v = 5; v4 saves get the new-season card. P37: G.v = 6 (new save fields and rules); v5 saves get the new-season card.
    P10 (2026-09-04): five strategy levers (a close friend feeds you on a merely hungry night; blood
    carries over into the score and an empty crop costs you at the cattle; one donation a dawn; the
    ledger values the depth of a bond, not the length of the list; harsher season pins), the season
@@ -957,7 +957,7 @@ function wydStart(){
   const years = genYears();   // P9: the two permanent changes, drawn before the colony they shape
   const roosts = genRoosts(years);
   const partners = genColony(roosts, pool);
-  G = {v:5, scene:"dusk", night:0, score:0, energy:BAT.energyStart, stamina:BAT.staminaPerNight, alive:true,
+  G = {v:6, scene:"dusk", night:0, score:0, energy:BAT.energyStart, stamina:BAT.staminaPerNight, alive:true,
        run:null, ticks:BAT.ticks, missStreak:0, sel:null,
        cause:"", selected:null, lastAct:"", fx:null, cond:null,
        moonOff: roll()*BAT.nights, pFail: drawSkill(BAT.playerFail, 1.5, BAT.playerLo, BAT.playerHi),
@@ -990,7 +990,7 @@ function wydStart(){
 /* ── resume: v5 P10 saves return to their scene; anything else gets the new-season card ── */
 function wydResumeRun(g){
   cancelTimers(); stageOff();
-  const bad = !g || g.v !== 5 || !g.scene || !SCENES[g.scene] || !g.run || !("board" in g.run)
+  const bad = !g || g.v !== 6 || !g.scene || !SCENES[g.scene] || !g.run || !("board" in g.run)
     || g.night > BAT.nights || !Array.isArray(g.strangerPool) || !Array.isArray(g.roosts) || !g.roosts.length
     || typeof g.myRoost !== "number" || !g.season || typeof g.season.rescueK !== "number" || !Array.isArray(g.events) || !Array.isArray(g.years);
   if(bad){

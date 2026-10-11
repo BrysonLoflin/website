@@ -19,8 +19,8 @@
 
 /* version tags for the play-style log (bat-log.js): bump DATA_VERSION whenever a constant a
    player can see changes, so logged runs stay comparable. Not player-facing: no META entry. */
-const GAME_VERSION = 5;
-const DATA_VERSION = "2026-09-06";   // P32 (the 2026-09-06 review, deploy 1): the colony feeds a youngster on nights 1-2, no hunger term on those nights, contagion from night 3 at contactSick 0.25, giving allowed whenever you keep a night of blood; before that: P10 strategy levers: friends feed you, blood carries over, one donation a dawn, bond quality in the ledger (2026-09-04, home PC)
+const GAME_VERSION = 6;
+const DATA_VERSION = "2026-10-11";   // P37 (the 2026-10-11 review): a lost shove costs the hour, share a wound only with roost-mates, the wing-off, refusals only when you could have given, the gift bond cap, far meal 20 points, the roost trades, only coughing bats infect on nights 1-2; before that: P32 (the 2026-09-06 review, deploy 1): the colony feeds a youngster on nights 1-2, no hunger term on those nights, contagion from night 3 at contactSick 0.25, giving allowed whenever you keep a night of blood; before that: P10 strategy levers: friends feed you, blood carries over, one donation a dawn, bond quality in the ledger (2026-09-04, home PC)
 
 /* ── cast ───────────────────────────────────────────────────────────────────────────── */
 const PARTNER_NAMES  = ["Quinoa","Fig","Juniper","Mango","Sage","Pepper","Hazel","Clover"];   // the hollow's core (dealt first)

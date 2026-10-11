@@ -447,7 +447,7 @@ table.wyd-board tr.me td{ color:var(--g-warm); font-weight:600; }
   letter-spacing:.04em; color:var(--g-muted); list-style:none; }
 .wyd-model summary::-webkit-details-marker{ display:none; }
 .wyd-model summary::after{ content:"+"; float:right; color:var(--g-dim); }
-.wyd-model[open] summary::after{ content:"–"; }
+.wyd-model[open] summary::after{ content:"−"; }
 .wyd-model-body{ padding:0 1.2rem 1.2rem; }
 .wyd-model-body p{ color:var(--g-muted); font-size:.92rem; max-width:78ch; }
 .wyd-model-body a{ color:var(--g-accent-ink); }

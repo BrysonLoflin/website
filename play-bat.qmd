@@ -10,7 +10,7 @@ aliases: [/play.html, /play-fish.html, /play-bee.html]
 
 ::: {.full-bleed}
 ```{=html}
-<link rel="stylesheet" href="assets/css/wyd.css?v=29">
+<link rel="stylesheet" href="assets/css/wyd.css?v=30">
 <div class="gpage theme-bat">
 
 <section class="g-hero">
@@ -454,13 +454,13 @@ document.addEventListener("DOMContentLoaded", function(){
 :::
 
 <script>window.WYD_SPECIES = "bat"; window.WYD_BOARD = "leaderboard_v2"; window.WYD_BOARD_OLD = "leaderboard";</script>
-<script src="assets/js/wyd-core.js?v=29"></script>
-<script src="assets/js/bat-data.js?v=29"></script>
-<script src="assets/js/bat-copy.js?v=29"></script>
-<script src="assets/js/bat-log.js?v=29"></script>
-<script src="assets/js/bat-sound.js?v=29"></script>
-<script src="assets/js/bat-stage.js?v=29"></script>
-<script src="assets/js/bat-game.js?v=29"></script>
+<script src="assets/js/wyd-core.js?v=30"></script>
+<script src="assets/js/bat-data.js?v=30"></script>
+<script src="assets/js/bat-copy.js?v=30"></script>
+<script src="assets/js/bat-log.js?v=30"></script>
+<script src="assets/js/bat-sound.js?v=30"></script>
+<script src="assets/js/bat-stage.js?v=30"></script>
+<script src="assets/js/bat-game.js?v=30"></script>
 <script>
 /* P36 the attract scene: the game's own stage behind the intro, a bat looping over a sleeping
    herd. Visual only: it reads no game state and never touches the dice. It is mounted while the
