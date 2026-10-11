@@ -1161,10 +1161,14 @@ function commitDusk(G, key){
 }
 /* P10 addendum B: the flight home. You pick tonight's roost, then you arrive: a close friend may
    bring up part of her meal if you came home hungry, or, if the crop is empty, you beg. */
+/* P37 A7: where a locked night (night 1, a storm) sends you: the hollow, or, if a big storm took the
+   hollow, the roost you already sleep at (bigstorm moves G.myRoost off a wiped roost). The locked card,
+   its copy and commitRoost all read this, so the card shows the roost you actually wake at. */
+const lockedRoost = G=> (G.roosts[0] && !G.roosts[0].gone) ? 0 : G.myRoost;
 function commitRoost(G, sel){
   const R = G.run;
   const storm = G.cond.key === "storm";
-  if(storm || G.night === 1) sel = 0;
+  if(storm || G.night === 1) sel = lockedRoost(G);
   if(typeof sel !== "number" || !G.roosts[sel] || G.roosts[sel].gone) sel = G.myRoost;
   if(sel !== G.myRoost) G.ledger.nightsAway++;
   G.myRoost = sel; G.roostSel = sel;
@@ -1303,14 +1307,13 @@ const SCENE_DUSK = {
    these belong to the roostPick scene on the flight home, not to the dusk. ── */
 function roostCards(G){
   const K = BAT.roosts, storm = G.cond.key === "storm", locked = storm || G.night === 1;
-  const selR = typeof G.roostSel === "number" ? G.roostSel : G.myRoost;
-  const intro = G.night === 1 ? COPY.sleepNight1 : storm ? COPY.stormDusk : COPY.sleepIntro;
+  const selR = locked ? lockedRoost(G) : (typeof G.roostSel === "number" ? G.roostSel : G.myRoost);   // P37 A7
   // P6b: on a pick night the stage above carries the roosts; the panel below describes the
   // selected one (cards only on locked nights, where the hollow alone is shown, disabled)
   // P18 (Bryson): on a pick night EVERY standing roost gets a compact card (tap = pick); nothing is
   // selected until the player picks. Locked nights keep the single hollow card.
   const picked = !locked && G.run && G.run.roostPicked;
-  const list = (locked ? [G.roosts[G.myRoost] || G.roosts[0]] : G.roosts).filter(r=> r && !r.gone);
+  const list = (locked ? [G.roosts[lockedRoost(G)]] : G.roosts).filter(r=> r && !r.gone);   // P37 A7: the roost the storm actually sends you to
   const guarded = roostGuarded(G);   // P32: at 0 blood, a roost where nobody can be begged is a death sentence and says so
   const cards = list.map(r=>{
     const T = ROOST_TYPES[r.type];
@@ -1370,7 +1373,8 @@ function roostGuarded(G){
 /* P11: the intro sentence lives in the left column of the two-column roostPick panel */
 function roostIntro(G){
   const storm = G.cond.key === "storm", locked = storm || G.night === 1;
-  const intro = G.night === 1 ? COPY.sleepNight1 : storm ? COPY.stormDusk : COPY.sleepIntro;
+  const stormLine = lockedRoost(G) === 0 ? COPY.stormDusk : fill(COPY.stormDuskAway, {roost: esc(roostName(lockedRoost(G)))});   // P37 A7: not "the hollow" once a storm took it
+  const intro = G.night === 1 ? COPY.sleepNight1 : storm ? stormLine : COPY.sleepIntro;
   return `<p class="wyd-story wyd-sleepintro">${intro}${locked ? "" : " " + COPY.roostTapHint}</p>`;
 }
 

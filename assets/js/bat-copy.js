@@ -83,6 +83,7 @@ const COPY = {
   sleepIntro:    "Only the bats hanging beside you can feed you if you run empty. Go back to the friends you have, or gamble on a roost full of bats you don't know yet?",
   roostTapHint:  "Tap a roost on the picture, or a card below, to size it up.",
   stormDusk:     "The wind is wrong. Nobody moves roosts in a storm, so tonight everyone shelters where they are and you go home to the hollow.",   // (test)
+  stormDuskAway: "The wind is wrong. Nobody moves roosts in a storm, so tonight everyone shelters where they are and you ride it out at {roost}.",   // P37 A7: when a big storm has taken the hollow; {roost}
   roostHome:     "home",   // (test) tag
   roostYou:      "you slept here last",   // (test) tag
   roostKnownSub: "{n} residents you have met sleep here tonight",   // (test) keep "residents you have met"; P37 A4: counts tonight's sleepers; {n}
