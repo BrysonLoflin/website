@@ -1991,7 +1991,7 @@ body:has(.theme-bat){ background:#0b1221; }
   -webkit-mask:var(--ico) center/contain no-repeat; mask:var(--ico) center/contain no-repeat; }
 .theme-bat #wyd-logtoggle{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3h10M3 6.5h10M3 10h7M3 13.5h5' stroke='%23000' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
 .theme-bat #wyd-sound{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6h3l4-3.5v11L5 10H2z'/%3E%3Cpath d='M11 5.5q2 2.5 0 5M12.8 3.8q3.4 4.2 0 8.4' stroke='%23000' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
-.theme-bat #wyd-sound[aria-pressed="false"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6h3l4-3.5v11L5 10H2z'/%3E%3Cpath d='M11 6l4 4M15 6l-4 4' stroke='%23000' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
+.theme-bat #wyd-sound[data-on="0"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6h3l4-3.5v11L5 10H2z'/%3E%3Cpath d='M11 6l4 4M15 6l-4 4' stroke='%23000' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
 .theme-bat #wyd-help{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.6 5.6a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8v.6' stroke='%23000' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='8' cy='13' r='1.1'/%3E%3C/svg%3E"); }
 .theme-bat #wyd-hudexit{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .theme-bat .wyd-menubtn{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='3' cy='8' r='1.5'/%3E%3Ccircle cx='8' cy='8' r='1.5'/%3E%3Ccircle cx='13' cy='8' r='1.5'/%3E%3C/svg%3E"); }
@@ -2043,7 +2043,8 @@ body:has(.theme-bat){ background:#0b1221; }
 .theme-bat .nf-key-open{ background:var(--g-card2); }
 .theme-bat .nf-key-symbol{ border-color:#a9b7cc; }
 .theme-bat .nf-key-symbol.friend{ border-color:#73c7a3; }
-.theme-bat .nf-key-symbol.hungry{ border-color:#d0434f; box-shadow:0 0 0 4px rgba(208,67,79,.15); }
+.theme-bat .nf-key-symbol.hungry{ border-color:#ef7b85; box-shadow:none; }
+.theme-bat .nf-key-symbol.starving{ border-color:#d0434f; border-width:3px; background:#2a1220; box-shadow:0 0 0 4px rgba(208,67,79,.18); }
 .theme-bat .nf-key-symbol.cough{ border-color:#e9b06a; }
 .theme-bat .nf-key-symbol.visitor{ background:#dfe7f3; color:#0f1a2e; }
 .theme-bat .nf-key-symbol.links{ background:#8195b4; }
@@ -2056,17 +2057,20 @@ body:has(.theme-bat){ background:#0b1221; }
 .theme-bat .wyd-net .node .nshadow, .theme-bat .wyd-net .you .nshadow{ fill:#02050b; opacity:.55; stroke:none; animation:none; pointer-events:none; }
 .theme-bat .wyd-net .node circle:not(.nshadow):not(.selring){ fill:#16233d; stroke:#a9b7cc; }
 .theme-bat .wyd-net .node.far circle:not(.nshadow):not(.selring){ stroke:#6e7f9b; }
-.theme-bat .wyd-net .node.hungry circle:not(.nshadow):not(.selring){ stroke:var(--g-warm); }
+/* P37 A2: hungry is crimson again (P36 had painted it amber, the cough colour): a lighter crimson
+   than starving, which keeps its deep fill and its pulse; ring width still shows the bond */
+.theme-bat .wyd-net .node.hungry:not(.starving) circle:not(.nshadow):not(.selring){ stroke:#ef7b85; }
 .theme-bat .wyd-net .node.starving circle:not(.nshadow):not(.selring){ stroke:#d0434f; fill:#2a1220; }
 .theme-bat .wyd-net .node.cough circle:not(.nshadow):not(.selring){ stroke:var(--g-warm); }
 .theme-bat .wyd-net .ears path{ fill:#a9b7cc; opacity:.9; }
-.theme-bat .wyd-net .node.hungry .ears path{ fill:var(--g-warm); }
+.theme-bat .wyd-net .node.hungry .ears path{ fill:#ef7b85; }
 .theme-bat .wyd-net .node.starving .ears path{ fill:#d0434f; }
 .theme-bat .wyd-net .you circle:not(.nshadow){ fill:var(--g-good); stroke:#ece6d6; }
 .theme-bat .wyd-net .you .ears path{ fill:var(--g-good); }
 .theme-bat .wyd-net .you text{ fill:var(--g-on-good); font-family:var(--f-num); font-weight:700; letter-spacing:.06em; }
 .theme-bat .wyd-net .node text{ font-family:var(--f-ui); font-weight:600; fill:#ece6d6; paint-order:stroke; stroke:#0b1221; stroke-width:3px; }
-.theme-bat .wyd-net .selring{ stroke:var(--g-warm); }
+/* P37 B6: the selection halo is moon-white, so amber means only coughing */
+.theme-bat .wyd-net .selring, .theme-bat .wyd-net .node circle.selring{ stroke:#ece6d6; }   /* the second selector outranks the base cough / hungry ring rules, which also match this circle */
 .theme-bat .wyd-net .nf-visitor-badge rect{ fill:#dfe7f3; stroke:#0f1a2e; }
 .theme-bat .wyd-net .nf-visitor-badge text{ fill:#0f1a2e; }
 /* the two streams: grooming = small green beads that wobble; shared blood = crimson drops that
@@ -2113,6 +2117,154 @@ body:has(.theme-bat){ background:#0b1221; }
 @media (max-width:760px){ .theme-bat .wyd-stage:has(.wst-mobinfo) .wst-cap{ top:auto; bottom:8px; } }
 .theme-bat .wst-mobinfo{ background:rgba(16,27,47,.94); border:1px solid rgba(233,176,106,.55); border-radius:4px; box-shadow:0 3px 0 rgba(2,5,12,.55); }
 .theme-bat .wst-mobinfo .wst-mobname{ font-family:var(--f-disp); font-weight:500; }
+
+/* ============================================================
+   P37 TUTOR (2026-10-11): the coach line on nights 1 and 2, the tips switch under Begin, the
+   night-2 year briefing. A coach line is a pencilled note on the paper: moon ink, a moonlit rule,
+   no new colour meaning (green = grooming, crimson = blood, amber = warning stay as they are).
+   ============================================================ */
+.wyd-coach{ margin:.35rem 0 .5rem; padding:.32rem .55rem .32rem .65rem; border-left:3px solid #cfd8ea;
+  background:rgba(207,216,234,.07); color:var(--g-ink); font-size:.95rem; line-height:1.35; border-radius:0 3px 3px 0; }
+.theme-bat .wyd-coach{ font-family:var(--f-disp); }
+.wyd-coach__t{ margin-right:.2rem; }
+.wyd-coach-x{ display:inline; padding:0 .1rem; margin:0; background:none; border:0; color:var(--g-dim);
+  font:inherit; font-family:var(--f-ui, inherit); font-size:.72rem; text-decoration:underline; text-underline-offset:2px; cursor:pointer; white-space:nowrap; }
+.wyd-coach-x:hover{ color:var(--g-ink); }
+.wyd-coach-x:focus-visible{ outline:2px solid var(--g-warm); outline-offset:2px; }
+.nf-action .wyd-coach{ margin:0 0 .4rem; }
+.g-tips{ display:flex; align-items:center; gap:.5rem; margin:.8rem 0 0; font-size:.9rem; color:var(--g-muted); cursor:pointer; width:max-content; max-width:100%; }
+.g-tips input{ width:1.05rem; height:1.05rem; margin:0; accent-color:var(--g-good); cursor:pointer; }
+.theme-bat .g-hero .g-tips{ color:#d3dbe8; }
+/* the year briefing on the night-2 dusk: one row a year, the numbers behind a tap */
+.wyd-yrbrief{ margin:.4rem 0 .6rem; }
+.wyd-yrbrief__k{ margin:0 0 .15rem; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--g-warm); }
+.theme-bat .wyd-yrbrief__k{ font-family:var(--f-num); }
+.wyd-yrbrief__lead{ margin:0 0 .35rem; font-size:.9rem; }
+.wyd-yrrow{ display:flex; align-items:center; gap:.6rem; width:100%; margin:0 0 .3rem; padding:.4rem .6rem; text-align:left;
+  background:var(--g-card2); border:1px solid var(--g-line2); border-radius:3px; color:var(--g-ink); font:inherit; font-size:.92rem; line-height:1.3; cursor:pointer; }
+.wyd-yrrow:hover{ border-color:var(--g-dim); }
+.wyd-yrrow:focus-visible{ outline:2px solid var(--g-warm); outline-offset:2px; }
+.wyd-yrrow__icon{ font-size:1.25rem; flex:none; }
+.wyd-yrrow__t{ flex:1; min-width:0; }
+.wyd-yrrow__more{ flex:none; font-size:1.3rem; line-height:1; color:var(--g-dim); }
+.wyd-stormhome{ margin:.4rem 0 .2rem; font-size:.92rem; }
+@media (max-width:600px){
+  .wyd-coach{ font-size:.84rem; line-height:1.28; padding:.2rem .4rem .2rem .5rem; margin:.2rem 0 .3rem; }
+  .wyd-coach-x{ font-size:.66rem; }
+  .wyd-yrrow{ font-size:.85rem; padding:.32rem .5rem; }
+  .wyd-yrbrief__lead{ font-size:.84rem; }
+  .wyd-condtext--brief{ display:none; }   /* the night-2 briefing needs the room; the h3 and the HUD still name the sky */
+  .wyd-round + .wyd-coach{ margin-top:.1rem; }
+}
+/* ---------- P37 choices: the sound settings panel (three switches in the popup) ---------- */
+.wyd-modal[data-kind="sound"] .wyd-modal__card{ width:min(400px,100%); }
+.wyd-sndpanel{ display:flex; flex-direction:column; gap:.45rem; margin-top:.1rem; }
+.wyd-sw{ display:flex; align-items:center; gap:.7rem; width:100%; padding:.55rem .7rem; text-align:left; cursor:pointer;
+  background:var(--g-card2); color:var(--g-ink); border:1px solid var(--g-line2); border-radius:var(--g-radius); font:inherit; }
+.wyd-sw:hover{ border-color:var(--g-muted); }
+.wyd-sw:focus-visible{ outline:2px solid var(--g-ink); outline-offset:2px; }
+.wyd-sw .sw-lab{ flex:1 1 auto; min-width:0; font-weight:700; font-size:.95rem; line-height:1.2; }
+.wyd-sw .sw-lab small{ display:block; font-weight:400; font-size:.74rem; color:var(--g-muted); margin-top:.1rem; }
+.wyd-sw .sw-track{ flex:none; position:relative; width:38px; height:22px; border-radius:11px; background:var(--g-bg2); border:1px solid var(--g-line2); transition:background .15s; }
+.wyd-sw .sw-knob{ position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--g-dim); transition:transform .15s, background .15s; }
+.wyd-sw[aria-checked="true"] .sw-track{ background:var(--g-ink); border-color:var(--g-ink); }
+.wyd-sw[aria-checked="true"] .sw-knob{ transform:translateX(16px); background:var(--g-bg); }
+.wyd-sw .sw-state{ flex:none; width:2.2em; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--g-muted); }
+.wyd-sw[aria-checked="true"] .sw-state{ color:var(--g-ink); }
+.wyd-modal__body .wyd-sndnote{ margin:.6rem 0 0; }
+@media (prefers-reduced-motion:reduce){ .wyd-sw .sw-track, .wyd-sw .sw-knob{ transition:none; } }
+
+/* ---------- P37 choices C1: the give bar marks the full crop, where the bond stops growing ---------- */
+.wyd-bar[data-kind="give"] .bar-range[style*="--markf"]::-webkit-slider-runnable-track{
+  background:
+    linear-gradient(to right, transparent calc(11px + var(--markf) * (100% - 22px) - 1px), var(--g-muted) calc(11px + var(--markf) * (100% - 22px) - 1px) calc(11px + var(--markf) * (100% - 22px) + 1px), transparent calc(11px + var(--markf) * (100% - 22px) + 1px)),
+    linear-gradient(to right, var(--g-bg2) 0 var(--cap, 100%), transparent var(--cap, 100%) 100%); }
+.wyd-bar[data-kind="give"] .bar-range[style*="--markf"]::-moz-range-track{
+  background:
+    linear-gradient(to right, transparent calc(10px + var(--markf) * (100% - 20px) - 1px), var(--g-muted) calc(10px + var(--markf) * (100% - 20px) - 1px) calc(10px + var(--markf) * (100% - 20px) + 1px), transparent calc(10px + var(--markf) * (100% - 20px) + 1px)),
+    linear-gradient(to right, var(--g-bg2) 0 var(--cap, 100%), transparent var(--cap, 100%) 100%); }
+.nf-spill.nf-bondcap{ color:var(--g-muted); }
+
+/* ---------- P37 choices C3/B4: the roost card's trade line ---------- */
+/* the long line on laptops, the short one on the phone's compact cards */
+.wyd-roostcard .rc-trade{ display:block; font-size:.76rem; line-height:1.3; color:var(--g-ink); margin-top:.15rem; }
+.wyd-roostcard .rc-trade-s{ display:none; }
+@media (max-width:600px){
+  .wyd-roostcards--all .wyd-roostcard .rc-trade{ display:none; }
+  .wyd-roostcards--all .wyd-roostcard .rc-trade-s{ display:block; font-size:.62rem; line-height:1.25; color:var(--g-ink); }
+}
+/* the trade line carries the roost's character now, so an unvisited roost's scenery line steps aside on
+   the pick (it stays on the locked single card and in the roost's details) */
+.wyd-roostcards--all .wyd-roostcard.unknown:has(.rc-trade) .rc-sub{ display:none; }
+/* P37 A3: the part of a meal your crop cannot take: a pale tail on the meal bar, and one small line
+   under "meal +N" in the panel */
+.wyd-bloodbar i b.spill, .theme-bat .wyd-bloodbar i b.spill{ background:repeating-linear-gradient(135deg, rgba(208,67,79,.38) 0 3px, rgba(208,67,79,.12) 3px 6px); }
+.wyd-intel .wyd-mealfits{ font-size:.72rem; color:var(--g-warm); margin:.05rem 0 0; }
+@media (max-width:600px){ .wyd-intel.wyd-partner[data-cow] .wyd-mealfits{ display:none; } }   /* phones read it on the floating card's meal bar */
+.wyd-saved{ border-left:3px solid var(--g-good); padding-left:.7rem; }   /* P37 A10: a roost-mate saved while you slept */
+.wyd-ghud .gstat.wyd-c-stam.wyd-stam-idle .wyd-pips{ opacity:.4; }   /* P37 A11: stamina is a dawn quantity; during the night it rests */
+/* ═══ P37 THE FIGHT (2026-10-11; Bryson: "Rebuild the fight. I like the tap one.") ═══════════════
+   The standoff's verbs (two to four, every one usable from the first frame, each with its chance of
+   SUCCESS as a green bar on a desktop and as a number on a phone) and the wing-off panel that takes
+   their place when you shove: a bar with a green zone in the middle and a sweeping marker. The panel
+   is no taller than the verbs it replaces, so the scene never grows when the fight starts. */
+.wyd-gone{ display:none !important; }
+.wyd-verbs--n2{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+.wyd-verbs--n3{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+.gpage .wyd-verb .lbl{ display:block; }
+.wyd-verb .wyd-meter-win{ display:flex; flex-direction:column; align-items:flex-start; }
+.wyd-verb .wyd-meter-win .gl{ color:var(--g-good); }
+.wyd-winbar b{ background:var(--g-good); }
+.wyd-meter-getin .gl{ color:var(--g-good); }
+.wyd-wingoff{ margin-top:.7rem; }
+.wyd-wingoff[hidden]{ display:none; }
+.wyd-wohead{ margin:0 0 .35rem; font:700 .78rem/1.2 var(--f-num, "Archivo Narrow"), sans-serif; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--g-warm); }
+.wyd-wobar{ position:relative; height:46px; border-radius:4px; background:var(--g-card2); border:1px solid var(--g-line2);
+  overflow:hidden; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent; box-shadow:inset 0 2px 6px rgba(2,5,12,.45); }
+.wyd-wobar:focus-visible{ outline:2px solid var(--g-warm); outline-offset:2px; }
+.wyd-wozone{ position:absolute; top:0; bottom:0; background:rgba(115,199,163,.30); border-left:2px solid var(--g-good); border-right:2px solid var(--g-good); }
+.wyd-womark{ position:absolute; top:4px; bottom:4px; width:6px; margin-left:-3px; border-radius:3px; background:var(--g-ink);
+  box-shadow:0 0 0 2px var(--g-bg); }
+.wyd-woout{ margin:.35rem 0 0; font-size:.84rem; line-height:1.35; color:var(--g-muted); min-height:1.35em; }
+.wyd-wingoff.wo-good .wyd-woout{ color:var(--g-good); font-weight:700; }
+.wyd-wingoff.wo-bad .wyd-woout{ color:var(--g-warm); font-weight:700; }
+.wyd-wingoff.wo-even .wyd-woout{ color:var(--g-ink); font-weight:700; }
+.wyd-wingoff.wo-good .wyd-womark{ background:var(--g-good); }
+.wyd-wingoff.wo-bad .wyd-womark{ background:var(--g-warm); }
+@media (min-width:601px) and (max-height:820px){
+  .wyd-wingoff{ margin-top:.55rem; }
+  .wyd-wobar{ height:40px; }
+}
+/* phones: a compact 2x2 grid of short labels with the chance as a number; the panel carries no prose */
+@media (max-width:600px){
+  .wyd-verbs, .wyd-verbs--n2, .wyd-verbs--n3{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:.4rem; margin-top:.55rem; }
+  .wyd-verbs .btnx{ padding:.45rem .6rem; min-height:44px; }
+  .gpage .wyd-verb .lbl{ font-size:.82rem; }
+  .wyd-wingoff{ margin-top:.5rem; }
+  .wyd-wohead{ margin-bottom:.25rem; font-size:.72rem; }
+  .wyd-wobar{ height:44px; }
+  .wyd-woout{ font-size:.76rem; margin-top:.25rem; }
+  .wyd-scene .wyd-encout .wyd-story{ display:none; }   /* the roll line says it; the stage shows it */
+  .wyd-scene .wyd-encout{ margin-top:.3rem; padding-top:.3rem; }
+  .wyd-scene .wyd-encout .wyd-roll{ font-size:.72rem; line-height:1.3; }
+  /* one line per verb: the short label left, the chance right */
+  .gpage .wyd-verbs .wyd-verb{ flex-direction:row; align-items:center; justify-content:space-between; gap:.4rem; min-height:42px; }
+  .gpage .wyd-verbs .wyd-verb .sub{ margin:0; text-align:right; white-space:nowrap; }
+  .gpage .wyd-verbs .wyd-verb .lbl{ white-space:nowrap; letter-spacing:.05em; }
+  .gpage .wyd-verbs .wyd-verb .sub{ font-size:.6rem; letter-spacing:0; }
+  /* the name and the bond chip share one line */
+  .wyd-enchead{ display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .6rem; }
+  .wyd-enchead h3{ margin:0; }
+  .wyd-enchead .wyd-ptags{ margin:0; }
+}
+/* short phones (Safari's visible 629 to 740 px): the standoff's stage gives up sky, never the herd,
+   so the verbs and the wing-off fit under it (fitStage still grows it into any room left over) */
+@media (max-width:600px) and (max-height:760px){
+  .gpage:has(#wyd-verbs) .wyd-stage, .gpage:has(#wyd-scene .wyd-encout) .wyd-stage{ height:136px; }
+}
+@media (prefers-reduced-motion: reduce){ .wyd-womark{ transition:none; } }
 
 /* ============================================================
    P37 PHONE (2026-10-11): every scene fits a phone with no scrolling, at Safari's real visible
@@ -2297,4 +2449,7 @@ body:has(.theme-bat){ background:#0b1221; }
   /* the friend's meal chip sits in the web's empty top-left corner rather than under it */
   html.wyd-live .nf-colony > .wyd-chips{ position:absolute; left:2px; top:0; z-index:2; margin:0; pointer-events:none; }
   html.wyd-live .nf-colony > .wyd-chips .wyd-ptag{ font-size:.66rem; padding:.15rem .4rem; background:rgba(11,18,33,.85); }
+}
+@media (max-width:600px){
+  html.wyd-live .nf-partner > .wyd-coach{ order:2; }
 }

@@ -24,6 +24,7 @@
       (choice on: root role=group + the front svg exposed, so the cow buttons reach the a11y tree)
      st.commit(cowId) st.approach(cowId) st.confront(cowId) st.rebuff(cowId) st.yield(cowId)
      st.shuffle(cowId) st.slowDrips(cowId) st.visibleX() → [x0, x1]
+     P37 the wing-off: st.faceoff(cowId) st.lunge(cowId)
    batTo's `lead` (ms) resolves the promise that many ms BEFORE the move ends, so a chained
    leg starts while this one is still easing out (no stop at the seam; the CSS transition
    re-targets from the current position). Without a lead it resolves 40 ms after the move.
@@ -918,6 +919,11 @@ function mount(host, opts){
       if(!fo) return;
       if(!html){ fo.style.display = "none"; box.innerHTML = ""; return; }
       box.innerHTML = html; fo.style.display = "";
+      /* P37: a third bar (an occupied animal's get-in chance) needs more than the 104 units the box
+         was cut for: grow it upward from the same bottom edge, never shrink below the original */
+      if(!fo.dataset.y0){ fo.dataset.y0 = fo.getAttribute("y"); fo.dataset.h0 = fo.getAttribute("height"); }
+      const h0 = +fo.dataset.h0, need = Math.max(h0, Math.ceil(box.offsetHeight || 0));
+      fo.setAttribute("height", need); fo.setAttribute("y", +fo.dataset.y0 - (need - h0));
     },
     /* your own bars in the stage corner; empty hides */
     you(html){ if(dead) return; you.innerHTML = html || ""; you.hidden = !html; },
@@ -1044,6 +1050,25 @@ function mount(host, opts){
         if(dead) return;
       }
       el.classList.add("wst-cofeed");
+    },
+    /* P37 the wing-off: your bat closes in beside the resident and both flare, face to face (the
+       existing rigs and poses only). Instant under reduced motion. */
+    async faceoff(id){
+      const c = cows[id], r = resEls[id]; if(dead || !c) return;
+      if(r){ r.classList.remove("wst-hidden"); setRes(id, 0, 0, 0); }
+      setRival(id, "flare");
+      st.pose("flare");
+      nearCow = id;
+      await st.batTo(c.neck.x + HOVER.dx * 0.55, c.perch.y + HOVER.dy * 0.45, 260, EASE.act);
+    },
+    /* the tap: a quick dart at the resident and back, with the crimson ring and a shake */
+    async lunge(id){
+      const c = cows[id]; if(dead || !c) return;
+      const x0 = batX, y0 = batY;
+      st.shake();
+      await st.batTo(x0 + 18, y0 + 6, 110, EASE.act);
+      if(dead) return;
+      await st.batTo(x0, y0, 220, EASE.soft);
     },
     /* the wait beat: the resident's feeding bead pulses at half speed */
     slowDrips(id){
