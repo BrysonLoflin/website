@@ -2043,7 +2043,8 @@ body:has(.theme-bat){ background:#0b1221; }
 .theme-bat .nf-key-open{ background:var(--g-card2); }
 .theme-bat .nf-key-symbol{ border-color:#a9b7cc; }
 .theme-bat .nf-key-symbol.friend{ border-color:#73c7a3; }
-.theme-bat .nf-key-symbol.hungry{ border-color:#d0434f; box-shadow:0 0 0 4px rgba(208,67,79,.15); }
+.theme-bat .nf-key-symbol.hungry{ border-color:#ef7b85; box-shadow:none; }
+.theme-bat .nf-key-symbol.starving{ border-color:#d0434f; border-width:3px; background:#2a1220; box-shadow:0 0 0 4px rgba(208,67,79,.18); }
 .theme-bat .nf-key-symbol.cough{ border-color:#e9b06a; }
 .theme-bat .nf-key-symbol.visitor{ background:#dfe7f3; color:#0f1a2e; }
 .theme-bat .nf-key-symbol.links{ background:#8195b4; }
@@ -2056,17 +2057,20 @@ body:has(.theme-bat){ background:#0b1221; }
 .theme-bat .wyd-net .node .nshadow, .theme-bat .wyd-net .you .nshadow{ fill:#02050b; opacity:.55; stroke:none; animation:none; pointer-events:none; }
 .theme-bat .wyd-net .node circle:not(.nshadow):not(.selring){ fill:#16233d; stroke:#a9b7cc; }
 .theme-bat .wyd-net .node.far circle:not(.nshadow):not(.selring){ stroke:#6e7f9b; }
-.theme-bat .wyd-net .node.hungry circle:not(.nshadow):not(.selring){ stroke:var(--g-warm); }
+/* P37 A2: hungry is crimson again (P36 had painted it amber, the cough colour): a lighter crimson
+   than starving, which keeps its deep fill and its pulse; ring width still shows the bond */
+.theme-bat .wyd-net .node.hungry:not(.starving) circle:not(.nshadow):not(.selring){ stroke:#ef7b85; }
 .theme-bat .wyd-net .node.starving circle:not(.nshadow):not(.selring){ stroke:#d0434f; fill:#2a1220; }
 .theme-bat .wyd-net .node.cough circle:not(.nshadow):not(.selring){ stroke:var(--g-warm); }
 .theme-bat .wyd-net .ears path{ fill:#a9b7cc; opacity:.9; }
-.theme-bat .wyd-net .node.hungry .ears path{ fill:var(--g-warm); }
+.theme-bat .wyd-net .node.hungry .ears path{ fill:#ef7b85; }
 .theme-bat .wyd-net .node.starving .ears path{ fill:#d0434f; }
 .theme-bat .wyd-net .you circle:not(.nshadow){ fill:var(--g-good); stroke:#ece6d6; }
 .theme-bat .wyd-net .you .ears path{ fill:var(--g-good); }
 .theme-bat .wyd-net .you text{ fill:var(--g-on-good); font-family:var(--f-num); font-weight:700; letter-spacing:.06em; }
 .theme-bat .wyd-net .node text{ font-family:var(--f-ui); font-weight:600; fill:#ece6d6; paint-order:stroke; stroke:#0b1221; stroke-width:3px; }
-.theme-bat .wyd-net .selring{ stroke:var(--g-warm); }
+/* P37 B6: the selection halo is moon-white, so amber means only coughing */
+.theme-bat .wyd-net .selring{ stroke:#ece6d6; }
 .theme-bat .wyd-net .nf-visitor-badge rect{ fill:#dfe7f3; stroke:#0f1a2e; }
 .theme-bat .wyd-net .nf-visitor-badge text{ fill:#0f1a2e; }
 /* the two streams: grooming = small green beads that wobble; shared blood = crimson drops that

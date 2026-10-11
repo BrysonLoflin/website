@@ -2712,8 +2712,13 @@ const catchTag = (G, p)=>{
 };
 /* P10 lever 3: one donation a dawn. A second is allowed only if your crop is still nearly full. */
 const canDonate = G=> (G.run.dons || 0) < BAT.sharesPerDawn || G.energy >= BAT.energyCap - BAT.fullCropMargin;
+/* P37 A1: could you still have fed a begging bat at this moment? A night of blood in hand (and no
+   fever), AND your one donation unspent or a crop full enough for a second. Only then does leaving
+   her hungry count as a refusal: sleepApply charges it and the dawn footer warns about it, from
+   this one function, so the warning and the cost can never disagree (simmed as REFUSE=fix). */
+const canStillGive = G=> canGiveTonight(G) && canDonate(G);
 function nfNetworkKey(){return `<div class="nf-key">${[
- ["friend",COPY.nfKeyFriend],["hungry",COPY.nfKeyHungry],["cough",COPY.nfKeyCough],
+ ["friend",COPY.nfKeyFriend],["hungry",COPY.nfKeyHungry],["starving",COPY.nfKeyStarving],["cough",COPY.nfKeyCough],
  ["visitor",COPY.nfKeyVisitor],["unknown",COPY.nfKeyUnknown],["links",COPY.nfKeyLinks]
 ].map(([style,text])=>`<div class="nf-key-row"><span aria-hidden="true" class="nf-key-symbol ${style}"></span><span>${text}</span></div>`).join("")}</div>`;}
 const DAWN_VIEW = {pid:null,kind:"groom"};
@@ -2902,8 +2907,8 @@ const SCENE_DAWN = {
     const owed = present.filter(p=> p.hungry && !p.shared);
     const starving = owed.filter(p=>p.starving);
     const warn = starving.length
-      ? fill(COPY.warnStarving, {names: starving.map(p=>esc(p.name)).join(" and "), isare: starving.length>1?"are":"is"}) + (canGiveTonight(G) ? COPY.warnYouCould : COPY.warnOthersMight)
-      : canGiveTonight(G) && owed.length
+      ? fill(COPY.warnStarving, {names: starving.map(p=>esc(p.name)).join(" and "), isare: starving.length>1?"are":"is"}) + (canStillGive(G) ? COPY.warnYouCould : COPY.warnOthersMight)
+      : canStillGive(G) && owed.length   // P37 A1: the same bats sleepApply will charge
       ? fill(onPhone() ? COPY.warnRefuseShort : COPY.warnRefuse, {n: owed.length, s: owed.length>1?"s":"", cost: BAT.refuseCost.toFixed(2), owe: owed.some(p=>p.fedYou) ? fill(COPY.warnOwe, {cost: BAT.refuseOweCost.toFixed(2)}) : ""})
       : "";
     const hyg = G.parasites ? COPY.mitesWarn
@@ -3172,7 +3177,7 @@ function runFx(fx){
    then either the season ends (G.cause = "season" → end) or a new night begins. */
 function sleepApply(G){
   if(window.WydLog) WydLog.sleep(G);
-  if(canGiveTonight(G)){   // P32: a refusal costs bond whenever you could have given (a night of blood in hand)
+  if(canStillGive(G)){   // P32: a refusal costs bond whenever you could have given; P37 A1: and only while you still could (not after your one gift)
     // P5: only the bats begging beside you tonight can be refused
     G.partners.filter(p=>p.alive && p.present && p.hungry && !p.shared).forEach(p=>{
       p.trust = Math.max(BAT.trustFloor, p.trust - (p.fedYou ? BAT.refuseOweCost : BAT.refuseCost));

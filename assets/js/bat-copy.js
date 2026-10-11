@@ -250,8 +250,8 @@ const COPY = {
   mitesWarn:     "<strong>🕷 Mites!</strong> Get a roost-mate to groom you to clear them.",
   furWarn:       "Nobody has groomed you in a while (fur {hyg} of 1), and your mite risk is climbing.",   // {hyg}
   warnStarving:  "<strong>{names} {isare} starving.</strong> A starving bat that nobody feeds dies at dusk.",   // {names} {isare}
-  warnYouCould:  " You fed tonight. You could be the one who saves her.",
-  warnOthersMight:" You have no blood to give, but her other friends might.",
+  warnYouCould:  " You have blood to spare. You could be the one who feeds her.",
+  warnOthersMight:" You cannot feed her this dawn, but her other friends might.",
   warnRefuse:    "{n} begging bat{s} will remember being refused (bond -{cost}{owe}).",   // {n} {s} {cost} {owe}
   warnRefuseShort:"{n} begging bat{s} will remember this (bond -{cost}).",   // P28 phones: the long one wrapped and clipped; {n} {s} {cost}
   warnOwe:       ", -{cost} for a bat who once saved you",   // {cost}
@@ -331,7 +331,8 @@ const COPY = {
   nfSleepStarving: "Still starving: {names}. Without blood, they die at dusk.",
   nfNetworkKey: "Network key",
   nfKeyFriend: "Friend: a thicker green ring means a closer bond.",
-  nfKeyHungry: "Red: hungry. A pulsing ring means starving.",
+  nfKeyHungry: "Light red ring: hungry, she came home empty.",   // P37 A2: hungry is crimson again, lighter than starving
+  nfKeyStarving: "Deep red, filled and pulsing: starving.",
   nfKeyCough: "Amber: coughing.",
   nfKeyVisitor: "V badge: visiting from another roost.",
   nfKeyUnknown: "Grey: a bat you barely know.",
@@ -532,7 +533,7 @@ const COPY = {
   roundNoBlood:  "no meal, no blood left",   // P26: was a hard-coded "no meal, reserve empty" in bat-game.js, and "reserve" is a name for blood that P25 retired
 
   /* ── P11: the dawn network legend (one line under the web) ── */
-  netLegend:     "Green ring: a friend, thicker means closer · red: hungry · pulsing red: starving · amber: coughing · V badge: visiting from another roost · grey: a bat you barely know (in a crowded roost, tap her for her name) · faint lines: their own bonds",
+  netLegend:     "Green ring: a friend, thicker means closer · light red: hungry · deep red, pulsing: starving · amber: coughing · V badge: visiting from another roost · grey: a bat you barely know (in a crowded roost, tap her for her name) · faint lines: their own bonds",
 
   /* ── P11: the log and exit buttons folded into the status bar ── */
   hudTipPrompt:  "Tap any bar to see what it means.",   // (test) P28: one line on a phone, where the old wording ran to three
