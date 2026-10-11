@@ -2122,3 +2122,4 @@ body:has(.theme-bat){ background:#0b1221; }
 .wyd-bloodbar i b.spill, .theme-bat .wyd-bloodbar i b.spill{ background:repeating-linear-gradient(135deg, rgba(208,67,79,.38) 0 3px, rgba(208,67,79,.12) 3px 6px); }
 .wyd-intel .wyd-mealfits{ font-size:.72rem; color:var(--g-warm); margin:.05rem 0 0; }
 @media (max-width:600px){ .wyd-intel.wyd-partner[data-cow] .wyd-mealfits{ display:none; } }   /* phones read it on the floating card's meal bar */
+.wyd-saved{ border-left:3px solid var(--g-good); padding-left:.7rem; }   /* P37 A10: a roost-mate saved while you slept */

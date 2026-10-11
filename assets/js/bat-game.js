@@ -1294,6 +1294,10 @@ const SCENE_DUSK = {
   render(G){
     const grief = G.deaths.length && G.deathsFresh
       ? `<p class="wyd-story wyd-grief">${fill(COPY.grief, {names: esc(G.deathsFresh)})}</p>` : "";
+    /* P37 A10: a starving roost-mate you did not feed, saved while you slept by another bat. The first
+       screen after the sleep, where a death beside you is reported too. */
+    const saves = (G.savesFresh || []).length
+      ? `<p class="wyd-story wyd-saved">${G.savesFresh.map(x=> fill(COPY.savedInNight, {by: esc(x.by), name: esc(x.name)})).join(" ")}</p>` : "";
     const stormNear = G.night === BAT.stormStart-2 ? `<p class="wyd-story"><strong>${COPY.stormWarn}</strong></p>` : "";
     const damper = damperOn(G) ? `<p class="wyd-story wyd-damper"><strong>${COPY.damper}</strong> ${fill(COPY.damperNote, {n: G.missStreak, mod: fmtTerm(BAT.damperMod)})}</p>` : "";
     const canFar = G.night >= BAT.farFrom && G.night <= BAT.farTo && !G.cond.stormy && !mods(G).farClosed;
@@ -1317,7 +1321,7 @@ const SCENE_DUSK = {
     return `<div class="wyd-round">${roundLabel(G, "dusk")}</div>
       <h3>${G.cond.head}</h3>
       <p class="wyd-story">${G.cond.text}</p>
-      ${grief}${stormNear}${damper}
+      ${grief}${saves}${stormNear}${damper}
       <div class="wyd-choices">${choices}</div>`;
   },
   choices: ()=> [
@@ -2664,7 +2668,7 @@ function netSvg(){
   });
   const many = lay.crowded;
   return `<svg class="wyd-net${many ? " wyd-net-many" : ""}${netPhone() ? " wyd-net-flat" : ""}" viewBox="0 0 ${B.w} ${B.h}" role="img"${many ? ' style="font-size:.82em"' : ""}
-    aria-label="The roost's social network tonight: you at the center, the bats you know on the inner ring and the bats you barely know around them, every one named; ring colour shows who is hungry and line thickness shows your bond. Starving bats will die without blood.">
+    aria-label="The roost's social network tonight: you at the center, the bats you know on the inner ring and the bats you barely know around them, every one named; ring colour shows who is hungry and line thickness shows your bond. A starving bat may die if nobody feeds her.">
     ${pp}${edges}
     <g class="node you">${EARS(cx, cy, 1.15)}<circle class="nshadow" cx="${cx + 1.5}" cy="${cy + 2.5}" r="17"/><circle cx="${cx}" cy="${cy}" r="17"/><text x="${cx}" y="${cy+4}">YOU</text></g>
     ${nodes}</svg>
@@ -3246,7 +3250,7 @@ function sleepApply(G){
     });
   }
   // starving bats you didn't feed: their own friends may save them, or not (colony-wide, via pp)
-  const lost = [];
+  const lost = [], saved = [];   // P37 A10: who was saved beside you, and by whom, for the next screen
   G.partners.forEach(p=>{
     if(!p.alive || !p.starving || p.shared) return;
     let rescued = false;
@@ -3254,7 +3258,7 @@ function sleepApply(G){
       if(q.id===p.id || !q.alive || !q.fed) continue;
       if(roll() < Math.min(BAT.rescueCap, BAT.rescueBase + BAT.rescueSlope*G.pp[p.id][q.id])){
         rescued = true;
-        if(p.present) log(`Night ${G.night}: ${q.name} fed ${p.name}, a near thing.`, "good");
+        if(p.present){ log(`Night ${G.night}: ${q.name} fed ${p.name}, a near thing.`, "good"); saved.push({by: q.name, name: p.name}); }
         break;
       }
     }
@@ -3268,6 +3272,7 @@ function sleepApply(G){
     }
   });
   G.deathsFresh = lost.length ? lost.join(" and ") : "";
+  G.savesFresh = saved;   // P37 A10: the rule is unchanged (any fed bat in the colony may save her); now the game says so
   // P6a: contagion through the dawn's contacts (each bat groomed or shared with; coughing ones worse)
   if(G.season && !G.sick && G.contacts && G.contacts.length && G.night >= BAT.season.contagionFrom){   // P32
     const S = BAT.season;

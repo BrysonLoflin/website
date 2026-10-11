@@ -40,6 +40,7 @@ const COPY = {
   stormWarn:     "You can smell rain on the wind. The storms are two nights away. If you want friends who will feed you, build those bonds now.",
   damper:        "You fly careful tonight.",   // (test)
   damperNote:    "{n} unfed nights in a row. Your next bite gets {mod} to its fail chance, because two bad rolls shouldn't end a season.",   // {n} {mod}
+  savedInNight:  "{by} fed {name} while you slept. She lives.",   // P37 A10: a starving roost-mate you did not feed, saved by another bat; {by} {name}
   grief:         "The roost is quieter. <strong>{names}</strong> didn't wake at dusk. Starved, and nobody had enough to give.",   // {names}
   huntNight1Label:"Follow the colony out",
   huntNearLabel: "Hunt the near paddock",
@@ -253,7 +254,7 @@ const COPY = {
   dawnNoShare:   " Groom to build bonds. No sharing tonight, you need every drop to get through the night.",   // P32: the give bar opens whenever you can keep a night of blood, fed or not
   mitesWarn:     "<strong>🕷 Mites!</strong> Get a roost-mate to groom you to clear them.",
   furWarn:       "Nobody has groomed you in a while (fur {hyg} of 1), and your mite risk is climbing.",   // {hyg}
-  warnStarving:  "<strong>{names} {isare} starving.</strong> A starving bat that nobody feeds dies at dusk.",   // {names} {isare}
+  warnStarving:  "<strong>{names} {isare} starving.</strong> A starving bat nobody feeds today may not wake at dusk.",   // P37 A10: most are saved by somebody; about 1 in 8 is not   // {names} {isare}
   warnYouCould:  " You have blood to spare. You could be the one who feeds her.",
   warnOthersMight:" You cannot feed her this dawn, but her other friends might.",
   warnRefuse:    "{n} begging bat{s} will remember being refused (bond -{cost}{owe}).",   // {n} {s} {cost} {owe}
@@ -271,13 +272,13 @@ const COPY = {
   panelPickText: "Tap a bat. Green lines are <strong>your</strong> bonds, the bats most likely to feed you when a night goes wrong. Faint lines are their bonds with each other. Every bond fades -{decay} a night if you leave it alone, grooming builds it back up, and a bat you groom often grooms you back.",   // {decay}
   panelWarmFast: " The bats here take to you quickly.",
   panelWarmSlow: " The bats here are slow to take to you.",
-  panelStarvWarn:" <strong class=\"wyd-warnink\">A starving bat dies at dusk unless somebody, maybe you, feeds her.</strong>",
+  panelStarvWarn:" <strong class=\"wyd-warnink\">A starving bat may die unless somebody, maybe you, feeds her.</strong>",   // P37 A10
   panelSpread:   "Spread thin: you are looking after {n} bonds and you can manage about {free}. Every one of them is fading {extra} faster.",   // (test) keep "Spread thin: you are looking after {n} bonds" + "manage about {free}"
   panelRescue:   "next time you come home empty, if she has eaten, she feeds you about {p}% of the time",   // (test) keep "about {p}%"; P37 A6: a forecast; {p}
   panelRescueYoung:"next time you come home empty, if she has eaten, she feeds you: the colony looks after a youngster on the first {n} nights",   // P32; P37 A6: only while the next night is a young one; {n}
   panelRescueFar:"not close enough to ask yet: you would need a bond of {t} for her to feed you",   // P32: bats below the beg pool's floor; {t}
   bondLabel:     "Bond {trust}",   // {trust}
-  chipStarving:  "☠ starving: dies at dusk unless fed",
+  chipStarving:  "☠ starving: she may die if nobody feeds her",   // P37 A10: was "dies at dusk unless fed"; other bats save most of them
   chipBegging:   "she came home empty",
   chipFedWhy:    "She fed tonight, so she is one of the bats who can feed you if you run out.",   // (test)
   chipBeggingWhy:"She came home empty, so she has nothing to give you tonight, and she needs blood herself.",
@@ -331,7 +332,7 @@ const COPY = {
   sleepBtn:      "Sleep until dusk →",
   /* P26 the two dawn bars. Both read as a percentage of what tonight left you, both stop every 5%,
      and neither will go past what you are actually holding. */
-  nfSleepStarving: "Still starving: {names}. Without blood, they die at dusk.",
+  nfSleepStarving: "Still starving: {names}. If nobody feeds them, they may not wake at dusk.",   // P37 A10
   nfNetworkKey: "Network key",
   nfKeyFriend: "Friend: a thicker green ring means a closer bond.",
   nfKeyHungry: "Light red ring: hungry, she came home empty.",   // P37 A2: hungry is crimson again, lighter than starving
