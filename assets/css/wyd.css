@@ -2476,3 +2476,8 @@ body:has(.theme-bat){ background:#0b1221; }
 @media (min-width:601px){
   .wyd-roostcards--all .wyd-roostcard .rc-sub{ white-space:normal; overflow:visible; text-overflow:clip; }
 }
+
+/* P37 polish: a 1280x720 laptop (and anything up to 760px tall) gives the stage a lower floor too */
+@media (min-width:601px) and (max-height:760px) and (min-height:701px){
+  .wyd-stage{ height:clamp(120px, 17vh, 200px); }
+}

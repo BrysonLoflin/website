@@ -1130,7 +1130,7 @@ function nightSheetPopup(G){
   const tipOf = sel=>{ const el = h.querySelector(sel); return el && el.dataset.tip ? `<p class="wyd-story wyd-sheettip">${esc(el.dataset.tip)}</p>` : ""; };
   const night = h.querySelector(".wyd-c-night");
   const ev = grab(".wyd-evcell");
-  popup({kind:"sheet", kicker: COPY.sheetKicker, title: "",
+  popup({kind:"sheet", kicker: COPY.sheetKicker, title: esc(fill(COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})),
     body: `${night && night.dataset.tip ? `<p class="wyd-story">${esc(night.dataset.tip)}</p>` : ""}
       <div class="wyd-sheet">
         <p class="gl wyd-sheethead">${COPY.sheetYou}</p>
