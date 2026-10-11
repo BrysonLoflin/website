@@ -11,10 +11,21 @@
    The game names the scene (WydSound.scene); the beds fade between moods, stop when the run
    stops, pause with the tab, and follow the same on / off switch as the cues.
    API: play(kind, arg), isOn(), toggle(), warm(), scene(id, {stormy, hungry}), stopBed(),
-        renderBed(seconds, id, opts) (tests: schedules a stretch of the bed on an offline context). */
+        renderBed(seconds, id, opts) (tests: schedules a stretch of the bed on an offline context),
+        get(part), set(part, bool), anyOn() (P37 sound settings, below).
+
+   P37 (D3, Bryson approved): three switches, each remembered on the device. "fx" is the cues and
+   keeps the old key wyd-sound (so an old on / off setting carries over), "music" the felt-piano bed
+   (key wyd-sound-music, OFF for a new visitor, Bryson's default), "amb" the night ambience (key
+   wyd-sound-amb, ON, except for a player who had muted everything before P37: they stay silent).
+   The beds run while music or ambience is on; each bus fades to its level or to nothing. */
 var WydSound = (function(){
-  var LS = "wyd-sound", ctx = null, on = true, master = null, ambBus = null, musBus = null, verb = null, NOISE = null;
+  var LS = "wyd-sound", LS_MUS = "wyd-sound-music", LS_AMB = "wyd-sound-amb";
+  var ctx = null, on = true, musOn = false, ambOn = true, master = null, ambBus = null, musBus = null, verb = null, NOISE = null;
   try{ on = localStorage.getItem(LS) !== "off"; }catch(e){}
+  try{ var m0 = localStorage.getItem(LS_MUS); musOn = m0 === "on"; }catch(e){}
+  try{ var a0 = localStorage.getItem(LS_AMB); ambOn = a0 == null ? on : a0 !== "off"; }catch(e){}
+  var bedOn = function(){ return musOn || ambOn; };
   /* P21 chain, unchanged: notes -> master -> compressor -> makeup -> limiter -> out. The two beds
      and the reverb return feed the master too, so the compressor sits the beds under the cues. */
   var MASTER = 1.6, MAKEUP = 3.5;
@@ -233,9 +244,9 @@ var WydSound = (function(){
   }
   /* book every bed event in [from, to) on the audio clock */
   function schedule(from, to){
-    var m = BED.mood, i;
+    var m = BED.mood, i, A = BED.render || ambOn, M = BED.render || musOn;
     /* crickets: two, three-pulse chirps on their own periods; none in a storm, few at dawn */
-    if(m !== "storm" && !BED.rain){
+    if(A && m !== "storm" && !BED.rain){
       [[4600, 0.82, 0.02], [5000, 1.07, 0.014]].forEach(function(cr, k){
         if(m === "dawn" && k === 1) return;
         if(BED.cr[k] < from) BED.cr[k] = from + Math.random() * cr[1];
@@ -244,18 +255,19 @@ var WydSound = (function(){
     }
     var span = to - from;
     /* distant cattle while you are out on the pasture */
-    if((m === "hunt" || m === "tense") && Math.random() < span * 0.07) moo({T:from + Math.random() * span, g:0.32, dest:ambBus, verb:0.55});
+    if(A && (m === "hunt" || m === "tense") && Math.random() < span * 0.07) moo({T:from + Math.random() * span, g:0.32, dest:ambBus, verb:0.55});
     /* rain: single drops on leaves over the hiss */
-    if(BED.rain) for(i = 0; i < Math.round(span * 14); i++) nz({T:from + Math.random() * span, f:2500 + Math.random() * 3000, q:4, dur:0.02, g:0.012 + Math.random() * 0.01, dest:ambBus});
+    if(A && BED.rain) for(i = 0; i < Math.round(span * 14); i++) nz({T:from + Math.random() * span, f:2500 + Math.random() * 3000, q:4, dur:0.02, g:0.012 + Math.random() * 0.01, dest:ambBus});
     /* far thunder in a storm */
-    if(m === "storm" && Math.random() < span * 0.05) nz({T:from + Math.random() * span, type:"lowpass", f:220, to:60, dur:3.2, g:0.07, a:0.4, dest:ambBus});
+    if(A && m === "storm" && Math.random() < span * 0.05) nz({T:from + Math.random() * span, type:"lowpass", f:220, to:60, dur:3.2, g:0.07, a:0.4, dest:ambBus});
     /* dawn birds: short rising phrases */
-    if(m === "dawn" && Math.random() < span * 1.1){ var tb = from + Math.random() * span, fb = 2400 + Math.random() * 1800, nb = 2 + Math.floor(Math.random() * 4);
+    if(A && m === "dawn" && Math.random() < span * 1.1){ var tb = from + Math.random() * span, fb = 2400 + Math.random() * 1800, nb = 2 + Math.floor(Math.random() * 4);
       for(i = 0; i < nb; i++) tone({T:tb + i * 0.11, f:fb * (1 + (i % 2) * 0.18), to:fb * 1.3, dur:0.07, g:0.016, dest:ambBus, verb:0.3}); }
     /* the music: eighth-note steps; the pad changes each bar, the felt line is sparse and random */
     var stepLen = 60 / BPM[m] / 2;
     if(BED.next < from) BED.next = from;
     while(BED.next < to){
+      if(!M){ BED.next += stepLen; BED.step++; if(BED.step % 8 === 0) BED.bar++; continue; }   // P37: music off keeps the clock, books no notes
       var s = BED.step % 8, T = BED.next, ch = CHORDS[m][BED.bar % 4];
       if(s === 0){
         ch.slice(0, 2).forEach(function(n){ tone({T:T, f:midi(n), dur:60 / BPM[m] * 4.4, type:"sine", g:m === "storm" ? 0.05 : 0.034, a:1.2, dest:musBus, verb:0.5}); });
@@ -272,13 +284,18 @@ var WydSound = (function(){
     var t = ctx.currentTime; schedule(Math.max(t, BED.sched || t), t + 0.35); BED.sched = t + 0.35;
   }
   function bedRunning(){ return !!BED.loops; }
+  /* P37: each bus fades to its level when its switch is on, to nothing when it is off */
+  function busLevels(T, k){
+    if(!ambBus || !musBus) return;
+    ambBus.gain.cancelScheduledValues(T); musBus.gain.cancelScheduledValues(T);
+    ambBus.gain.setTargetAtTime(ambOn ? BED_AMB : 0, T, k); musBus.gain.setTargetAtTime(musOn ? BED_MUS : 0, T, k);
+  }
   function startBed(){
-    var c = ac(); if(!c || BED.loops || !on || document.hidden) return;
+    var c = ac(); if(!c || BED.loops || !bedOn() || document.hidden) return;
     var T = c.currentTime;
     BED.step = 0; BED.bar = 0; BED.next = T + 0.1; BED.sched = T; BED.cr = [0, 0];
     startLoops(c, T); applyMood(T, true);
-    ambBus.gain.cancelScheduledValues(T); musBus.gain.cancelScheduledValues(T);
-    ambBus.gain.setTargetAtTime(BED_AMB, T, 0.8); musBus.gain.setTargetAtTime(BED_MUS, T, 0.8);
+    busLevels(T, 0.8);
     if(!BED.timer) BED.timer = setInterval(tick, 100);
   }
   function stopBed(slow){
@@ -316,15 +333,28 @@ var WydSound = (function(){
   return {
     play: function(kind, arg){ try{ if(!on || !FX[kind]) return false; FX[kind](arg); return true; }catch(e){ return false; } },
     isOn: function(){ return on; },
-    toggle: function(){
-      on = !on; try{ localStorage.setItem(LS, on ? "on" : "off"); }catch(e){}
-      if(on){ this.play("click"); if(BED.want) startBed(); } else stopBed(false);
-      return on;
+    /* the effects switch (the pre-P37 toggle; the beds now have their own switches) */
+    toggle: function(){ return this.set("fx", !on); },
+    /* P37 sound settings: part = "fx" | "music" | "amb" */
+    get: function(part){ return part === "music" ? musOn : part === "amb" ? ambOn : on; },
+    anyOn: function(){ return on || musOn || ambOn; },
+    set: function(part, val){
+      try{
+        val = !!val;
+        if(part === "music"){ musOn = val; try{ localStorage.setItem(LS_MUS, val ? "on" : "off"); }catch(e){} }
+        else if(part === "amb"){ ambOn = val; try{ localStorage.setItem(LS_AMB, val ? "on" : "off"); }catch(e){} }
+        else { on = val; try{ localStorage.setItem(LS, val ? "on" : "off"); }catch(e){} if(on) this.play("click"); }
+        if(part !== "fx"){
+          if(!bedOn()) stopBed(false);
+          else if(BED.want){ if(bedRunning()) busLevels(ctx.currentTime, 0.3); else startBed(); }
+        }
+      }catch(e){}
+      return this.get(part);
     },
     /* the AudioContext only starts inside a user gesture; the game calls this on the first click.
        P10b (phones): iOS and Android only unlock audio inside a touch or pointer gesture, so the
        first tap anywhere on the page also warms the context (one-shot listeners). */
-    warm: function(){ if(on) ac(); },
+    warm: function(){ if(on || bedOn()) ac(); },
     /* the game names each scene as it renders; the beds fade to that scene's mood */
     scene: function(id, o){
       try{
@@ -332,7 +362,7 @@ var WydSound = (function(){
         BED.scene = id; BED.want = id !== "end" && id !== "death";
         var m = moodFor(id, o), rain = !!o.stormy && id !== "dawn" && id !== "end";
         if(!BED.want){ stopBed(true); return; }
-        if(!on) return;
+        if(!bedOn()) return;
         var changed = m !== BED.mood || rain !== BED.rain;
         BED.mood = m; BED.rain = rain;
         if(!bedRunning()) startBed();
@@ -346,7 +376,9 @@ var WydSound = (function(){
       o = o || {}; BED.mood = moodFor(id, o); BED.rain = !!o.stormy;
       BED.step = 0; BED.bar = 0; BED.next = 0.05; BED.cr = [0, 0];
       startLoops(c, 0); applyMood(0, true); ambBus.gain.setValueAtTime(BED_AMB, 0); musBus.gain.setValueAtTime(BED_MUS, 0);
+      BED.render = true;   // the test renders the whole bed, whatever this device's switches say
       for(var t = 0; t < seconds; t += 0.25) schedule(t, Math.min(seconds, t + 0.25));
+      BED.render = false;
       return true;
     },
   };
