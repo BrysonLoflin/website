@@ -64,6 +64,24 @@
    what has been shown so a re-render never repeats one. Surprises and dawn events play the
    "event" sound (bat-sound.js). ── */
 let G = null;
+/* P37 A13: a seedable dice for TESTS ONLY. With ?seed=<int> in the page URL the global roll()
+   (wyd-core.js, untouched) is replaced by mulberry32 seeded with that integer, and wydStart
+   re-seeds it so every new season on that page starts from the same stream. Without the parameter
+   nothing changes. Visual randomness never goes through roll() (it uses Math.random), so a seeded
+   page plays the same game while the pictures still vary. window.wydSeed(n) re-seeds by hand. */
+const SEED_PARAM = (()=>{ const m = /[?&]seed=(-?\d+)(?:&|$)/.exec(location.search); return m ? (+m[1] | 0) : null; })();
+function wydSeed(n){
+  let a = (n | 0) >>> 0;
+  roll = function(){
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  window.WYD_SEED = n | 0;
+}
+window.wydSeed = wydSeed;
+if(SEED_PARAM !== null) wydSeed(SEED_PARAM);
 /* P8 sound: a thin wrapper so a missing bat-sound.js is harmless */
 const sfx = (k, a)=>{ try{ if(window.WydSound) WydSound.play(k, a); }catch(e){} };
 /* P26: one place that asks whether we are on a phone. Read at render time, never cached, so a
@@ -725,6 +743,7 @@ function genColony(roosts, pool){
 }
 function wydStart(){
   try{ if(window.WydSound) WydSound.warm(); }catch(e){}
+  if(SEED_PARAM !== null) wydSeed(SEED_PARAM);   // P37 A13: a seeded page replays the same season every time
   cancelTimers(); stageOff();
   $("#wyd-play").style.display = "block";
   $("#wyd-log").innerHTML = "";
