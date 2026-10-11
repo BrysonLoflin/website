@@ -1510,14 +1510,14 @@ function meters(G, cow, p){
      suggested considering. */
   const terms = esc(JSON.stringify(hudBiteTerms(G).map(t=> ({key:t.key, v:+t.v.toFixed(4)}))));   // hudBiteTerms returns the array itself
   /* P37: an occupied animal's open wound makes its bite read BETTER than a free animal's, though you
-     still have to get to it. So it also shows your best single try at getting in, green, above the bite */
+     still have to get to it. So it also shows your best single try at getting in, green, under the bite */
   const getIn = cow && cow.occupied && !cow.locked && cow.occupant ? getInChance(G, cow) : null;
   const getInLbl = getIn === null ? "" : fill(COPY.meterGetIn, {p: Math.round(getIn*100)});
   return `<div class="wyd-meters">
     <div class="wyd-meter wyd-meter-meal" role="img" aria-label="${esc(mealLbl)}"><span class="gl">${mealLbl}</span><div class="wyd-bloodbar wyd-bar1">${pips}</div></div>
-    ${getIn === null ? "" : `<div class="wyd-meter wyd-meter-getin" role="img" aria-label="${esc(getInLbl)}"><span class="gl">${getInLbl}</span><div class="wyd-riskbar wyd-winbar"><b style="width:${(getIn*100).toFixed(0)}%"></b></div></div>`}
     <div class="wyd-meter wyd-meter-risk wyd-skillsrc" role="button" tabindex="0" aria-label="${esc(landLbl)}"
       data-p="${p.toFixed(4)}" data-skill="${land.toFixed(4)}" data-terms="${terms}"><span class="gl">${landLbl}</span><div class="wyd-riskbar${land < 0.5 ? " bad" : land < 0.75 ? " mid" : ""}"><b style="width:${(land*100).toFixed(0)}%"></b></div></div>
+    ${getIn === null ? "" : `<div class="wyd-meter wyd-meter-getin" role="img" aria-label="${esc(getInLbl)}"><span class="gl">${getInLbl}</span><div class="wyd-riskbar wyd-winbar"><b style="width:${(getIn*100).toFixed(0)}%"></b></div></div>`}
   </div>`;
 }
 /* P28 (Bryson: "dont bother with the note that says you can only hold 100 ... Just add a small star

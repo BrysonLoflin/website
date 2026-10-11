@@ -198,34 +198,41 @@ wound, fever, hunger, the luck damper); tap it for the itemized list. Hunger doe
 the first <span class="wyd-n" data-n="BAT.youngNights" data-f="w">two</span> nights. Dark hours themselves
 are not shown as a bar: the pasture line tells you how many are left.</p>
 
-<p><strong>The encounter.</strong> If another bat is at the wound you have four verbs.
-<b>Join</b> is tolerated with
+<p><strong>The encounter.</strong> If another bat is at the wound you see who she is and your real
+chance with every move. A stranger's type is read from her tell from the first meeting (a young bat,
+an adult, a big dominant female). <b>Share the wound</b> is offered only with a roost-mate, and is
+tolerated with
 P&nbsp;=&nbsp;<span class="wyd-n" data-n="BAT.joinBase" data-f="f2">0.05</span>&nbsp;+&nbsp;<span class="wyd-n" data-n="BAT.joinSlope" data-f="f2">0.50</span>&nbsp;×&nbsp;bond;
-a stranger gets the base <span class="wyd-n" data-n="BAT.joinBase" data-f="pct">5%</span>.
+a stranger never shares.
 Simultaneous feeding is rare in the field, 5 cases in 36.6 hours across 65 bats, mostly mother and
 young (Wilkinson 1985a), and bond predicts who forages together (Ripperger &amp; Carter 2021);
 the slope is <span class="wyd-flag">model</span>. A refusal is a feeding-place confrontation
 call, no injury, and that animal is done with you tonight (Sailler &amp; Schmidt 1978, a captive
 study, cited as such). Tolerated, you co-feed and the bond warms
 <span class="wyd-n" data-n="BAT.cofeedBond" data-f="sn">+0.05</span> on both sides (Ripperger
-&amp; Carter 2021; Carter et al. 2020). <b>Displace</b> wins
+&amp; Carter 2021; Carter et al. 2020); a shared wound never pays the fed-alone bonus. <b>Shove</b> wins
 <span class="wyd-n" data-n="BAT.displaceWin.young" data-f="pct">50%</span> of the time against a
-young stranger, <span class="wyd-n" data-n="BAT.displaceWin.adult" data-f="pct">30%</span> against
+young bat, <span class="wyd-n" data-n="BAT.displaceWin.adult" data-f="pct">30%</span> against
 an adult and <span class="wyd-n" data-n="BAT.displaceWin.dominant" data-f="pct">15%</span> against
 a dominant one; a roost-mate rolls as an adult
 (<span class="wyd-n" data-n="BAT.displaceWin.mate" data-f="pct">30%</span>), the attempt costs
 <span class="wyd-n" data-n="BAT.displaceMateBond" data-f="sf2">−0.10</span> bond win or lose, and
 she remembers. Larger bats displace smaller ones at a wound, an adult male over a yearling
 (Wilkinson 1985a); nobody is ever hurt, the loser lifts away; the odds are
-<span class="wyd-flag">model</span>. A stranger's rank stays hidden until you have joined or
-pushed her, then it sits on a chip: that is how displacements at a feeder reveal a hierarchy, and
-since no female roost rank exists (Crisp, Brent &amp; Carter 2021), rank here is feeder-scoped
-only. <b>Wait</b>: bouts end, so she leaves with P
+<span class="wyd-flag">model</span>. A lost shove takes the dark hour (a fight takes time) and that
+animal is done with you. Since no female roost rank exists (Crisp, Brent &amp; Carter 2021), rank
+here is feeder-scoped only. A shove is a short <b>wing-off</b>: a marker sweeps a bar with a green
+zone in the middle, wider the better your odds. A tap in the green adds up to
+<span class="wyd-n" data-n="BAT.wingoff.bonusMax" data-f="pct">15%</span> to the shove odds, a tap
+outside takes up to <span class="wyd-n" data-n="BAT.wingoff.penaltyMax" data-f="pct">10%</span>, and
+no tap rolls exactly the odds above, which stay the centre. It is there for feel, not biology
+(<span class="wyd-flag">model</span>); our simulation puts a good tapper at about 41% of shoves won
+instead of 33%, worth about 8 points a season. <b>Wait her out</b>: bouts end, so she leaves with P
 <span class="wyd-n" data-n="BAT.waitLeaveP" data-f="n">0.5</span> each dark hour, and the drained
 wound then yields <span class="wyd-n" data-n="BAT.waitDrain" data-f="n">0.5</span> less (never
 below <span class="wyd-n" data-n="BAT.waitFloor" data-f="n">0.5</span>); sequential feeding at one
 wound is observed (Wilkinson 1985a), the drain is <span class="wyd-flag">model</span>.
-<b>Leave</b> costs nothing beyond the hour already spent.</p>
+<b>Pick another animal</b> costs nothing beyond the hour already spent.</p>
 
 <p><strong>The roosts.</strong> Vampire bats use several roost trees and move between them
 (Wilkinson 1985a). Each game draws <span class="wyd-n" data-n="roostMin" data-f="n">3</span> or

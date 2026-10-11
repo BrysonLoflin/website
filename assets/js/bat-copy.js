@@ -152,7 +152,6 @@ const COPY = {
   leaveLabel:    "Pick another animal", leaveShort:"Another", leaveSub:"back to the herd, no extra hour",
   leaveLabelHome:"Fly home", leaveShortHome:"Home", leaveSubBrief:"no hour lost", leaveSubBriefHome:"unfed",   // P37: the same button when no dark hours are left
   leaveSubNoHours:"no dark hours left: home with an empty stomach",   // (test) keep "empty"
-  encSkipHint:   "tap anywhere to skip the standoff",
   joinTolerated: "{Subj} shifts along the wound and lets you in. Shoulder to shoulder, you both feed.",   // (test) keep "shoulder to shoulder"
   rebuff:        "A rattling scream right in your ear. The wound is claimed, and this cow is done with all of you tonight.",   // (test) keep "rattling scream"
   displaceWin:   "{Subj} gives up the wound and lifts away. Nobody gets hurt. That's how dominance usually works!",
