@@ -437,6 +437,7 @@ const live = b=> b === BEAT && STAGE && !STAGE.dead;
 /* the encounter's tap-to-skip listeners live here so that leaving the scene early (Exit, a
    Skip, any go()) detaches them: a stale skip() must never cancel a newer scene's chain */
 let ENC_SKIP = null;
+let WO = null;   // P37: the live wing-off (startWingoff); declared here because cancelTimers reads it
 function detachEncSkip(){
   if(!ENC_SKIP) return;
   if(ENC_SKIP.host) ENC_SKIP.host.removeEventListener("click", ENC_SKIP.fn);
@@ -445,6 +446,7 @@ function detachEncSkip(){
 }
 function cancelTimers(){
   detachEncSkip();
+  stopWingoff();   // P37: a scene change or Exit ends a live wing-off (its raw timers and listeners)
   TIMERS.t.forEach(e=> clearTimeout(e.h)); TIMERS.i.forEach(clearInterval); TIMERS.r.forEach(cancelAnimationFrame);
   TIMERS.t.clear(); TIMERS.i.clear(); TIMERS.r.clear();
   BEAT++;
@@ -1768,10 +1770,15 @@ function meters(G, cow, p){
      that opens the breakdown. Exactly the "same number twice" P25 flagged, resolved the way P25
      suggested considering. */
   const terms = esc(JSON.stringify(hudBiteTerms(G).map(t=> ({key:t.key, v:+t.v.toFixed(4)}))));   // hudBiteTerms returns the array itself
+  /* P37: an occupied animal's open wound makes its bite read BETTER than a free animal's, though you
+     still have to get to it. So it also shows your best single try at getting in, green, under the bite */
+  const getIn = cow && cow.occupied && !cow.locked && cow.occupant ? getInChance(G, cow) : null;
+  const getInLbl = getIn === null ? "" : fill(COPY.meterGetIn, {p: Math.round(getIn*100)});
   return `<div class="wyd-meters">
     <div class="wyd-meter wyd-meter-meal" role="img" aria-label="${esc(mealLbl)}"><span class="gl">${mealLbl}</span><div class="wyd-bloodbar wyd-bar1">${pips}</div></div>
     <div class="wyd-meter wyd-meter-risk wyd-skillsrc" role="button" tabindex="0" aria-label="${esc(landLbl)}"
       data-p="${p.toFixed(4)}" data-skill="${land.toFixed(4)}" data-terms="${terms}"><span class="gl">${landLbl}</span><div class="wyd-riskbar${land < 0.5 ? " bad" : land < 0.75 ? " mid" : ""}"><b style="width:${(land*100).toFixed(0)}%"></b></div></div>
+    ${getIn === null ? "" : `<div class="wyd-meter wyd-meter-getin" role="img" aria-label="${esc(getInLbl)}"><span class="gl">${getInLbl}</span><div class="wyd-riskbar wyd-winbar"><b style="width:${(getIn*100).toFixed(0)}%"></b></div></div>`}
   </div>`;
 }
 /* P28 (Bryson: "dont bother with the note that says you can only hold 100 ... Just add a small star
@@ -1781,13 +1788,35 @@ function meters(G, cow, p){
    spillLine() and COPY.mealSpill are kept unused rather than deleted, in case the note is wanted
    back; nothing calls them. */
 function occStar(cow){
-  return cow && cow.occupied && !cow.locked ? `<p class="wyd-occstar">${COPY.occStar}</p><p class="wyd-occdeal">${onPhone() ? COPY.occDealShort : COPY.occDeal}</p>` : "";   // P32: the cost, which P28 had dropped
+  if(!(cow && cow.occupied && !cow.locked)) return "";
+  /* P32: the cost, which P28 had dropped. P37: said truly. The fed-alone bonus exists only on a prime
+     animal and only sharing the wound gives it up (a won shove or a wait still pays it). */
+  const prime = cow.tier === "prime";
+  const deal = onPhone() ? (prime ? COPY.occDealShort : "") : (prime ? COPY.occDeal : COPY.occDealPlain);
+  return `<p class="wyd-occstar">${COPY.occStar}</p>${deal ? `<p class="wyd-occdeal">${deal}</p>` : ""}`;
 }
 function spillLine(G, cow){
   const over = (G.energy + mealOf(G, cow)) - BAT.energyCap;
   return over > 0.05 ? `<p class="wyd-spill">${fill(COPY.mealSpill, {cap: BLOOD_MAX, spill: bp(over)})}</p>` : "";
 }
-const riskBar = (p, label)=> `<div class="wyd-meter wyd-meter-risk" role="img" aria-label="${label} ${Math.round(p*100)} percent"><span class="gl">${label}</span><div class="wyd-riskbar${p >= 0.5 ? " bad" : p >= 0.25 ? " mid" : ""}"><b style="width:${(p*100).toFixed(0)}%"></b></div></div>`;
+/* P37: the chance of SUCCESS, always green (the standoff's verbs and the get-in bar over an animal) */
+const winBar = (p, label)=> `<div class="wyd-meter wyd-meter-win" role="img" aria-label="${label} ${Math.round(p*100)} percent"><span class="gl">${label} ${Math.round(p*100)}%</span><div class="wyd-riskbar wyd-winbar"><b style="width:${(clamp(p, 0, 1)*100).toFixed(0)}%"></b></div></div>`;
+/* P37: a rival's type, read from her tell from the first meeting (RIVALS[k].cls) */
+const rivalType = cls=> cls === "young" ? COPY.clsYoung : cls === "dominant" ? COPY.clsDominant : COPY.clsAdult;
+/* P37: the real chance of each standoff verb against whoever is on this animal: the number on the
+   button IS the number rolled (the wing-off only moves the shove's around this centre) */
+function encOdds(G, cow){
+  const who = whoAt(G, cow), mate = who.kind === "mate";
+  return {join: mate ? clamp(BAT.joinBase + BAT.joinSlope * who.trust, 0, 1) : null,
+          displace: BAT.displaceWin[mate ? "mate" : who.cls],
+          wait: BAT.waitLeaveP};
+}
+/* P37: your best single try at getting to an occupied animal's wound, from the pasture (the
+   approach spends an hour, so waiting her out needs a second one) */
+function getInChance(G, cow){
+  const o = encOdds(G, cow);
+  return Math.max(o.join || 0, o.displace, G.ticks - 1 > 0 ? o.wait : 0);
+}
 /* the encounter's last outcome, rendered by the scene that follows it (pure) */
 function encOutcome(G){
   const R = G.run, e = R.enc && R.enc.last; if(!e) return "";
@@ -1801,7 +1830,7 @@ function encOutcome(G){
   };
   const result = e.verb === "join" ? (e.ok ? COPY.rollTolerated : COPY.rollRefused) : e.verb === "displace" ? fill(e.ok ? COPY.rollYields : COPY.rollHolds, v) : (e.ok ? fill(COPY.rollLeaves, v) : COPY.rollStill);
   const rollTxt = e.verb === "leave" ? "" :
-    `<div class="wyd-roll">${fill(COPY.rollLine, {r: "<strong>" + e.r.toFixed(2) + "</strong>", p: "<strong>" + fmtP(e.p) + "</strong>", result})}</div>`;
+    `<div class="wyd-roll">${e.verb === "displace" && e.wo ? woLine(e.wo) + " " : ""}${fill(COPY.rollLine, {r: "<strong>" + e.r.toFixed(2) + "</strong>", p: "<strong>" + fmtP(e.p) + "</strong>", result})}</div>`;   // P37: the wing-off's line leads
   return `<div class="wyd-outcome wyd-encout">${rollTxt}<p class="wyd-story">${fill(map[e.verb], v)}</p></div>`;
 }
 /* who is on the cow: a roost-mate (she) or a rival (their own pronouns) */
@@ -1847,7 +1876,8 @@ const SCENE_PASTURE = {
     const cow = G.sel !== null ? R.board.find(c=> c.id === G.sel) : null;
     const ok = canApproach(G);
     const burn = unfedBurnFor(G);
-    const last = R.enc && R.enc.last && ["join","displace","leave"].includes(R.enc.last.verb) ? encOutcome(G) : "";
+    /* P37: on a phone the outcome gives way to the next animal's card once you pick one (no room for both) */
+    const last = R.enc && R.enc.last && ["join","displace","leave"].includes(R.enc.last.verb) && (G.sel === null || !onPhone()) ? encOutcome(G) : "";
     /* P37: on night 1 with tips on, the coach line takes the story's place (no extra height): size up an
        animal, then the one-bite rule once one is picked. Under reduced motion the flight never showed, so
        the welcome rides on the first line. */
@@ -1936,13 +1966,19 @@ const SCENE_PASTURE = {
   },
 };
 
-/* ── the encounter (rulings 20-25): verbs, odds, memory ── */
+/* ── the encounter (rulings 20-25): verbs, odds, memory ──
+   P37 (Bryson: "Rebuild the fight. I like the tap one."). The standoff names the rival's type from
+   her tell and always shows the real odds, as a green chance-of-SUCCESS bar. Sharing the wound is
+   offered only with roost-mates (a stranger never shares, and that free 5% roll is what kept
+   leaving dead). A LOST shove costs the dark hour, so it is no longer free. "Pick another animal"
+   replaces LEAVE. Shove opens the wing-off, a two-second timing tap that moves the shove odds
+   around BAT.displaceWin; the roll itself is still the one roll() in verbDisplace. */
 function rememberRival(G, key, outcome){ const r = G.rivals[key]; r.met = true; r.lastOutcome = outcome; r.night = G.night; }
 function rememberMate(p, kind, night){ p.metAtCow[kind]++; p.metAtCow.nights.push({night, kind}); }
 const afterMiss = G=> G.ticks > 0 ? "pasture" : "flightHome";
 function verbJoin(G){
   const R = G.run, cow = R.board[R.enc.cowIdx], who = whoAt(G, cow);
-  const p = BAT.joinBase + BAT.joinSlope * who.trust;
+  const p = encOdds(G, cow).join || 0;   // P37: only ever offered with a roost-mate
   const r = roll(), ok = r < p;
   R.enc.last = {verb:"join", p, r, ok};
   if(who.kind === "mate"){
@@ -1956,15 +1992,19 @@ function verbJoin(G){
     rollBite(G, {openWound:true, waited:false, cofed:true});
   } else {
     cow.locked = true;
+    if(G.sel === cow.id) G.sel = null;   // P37: the animal walks off the stage, so the card lets go of it too
     log(`Night ${G.night}: rebuffed by ${who.name}; ${cow.name} is claimed.`, "bad");
   }
 }
 function verbDisplace(G){
   const R = G.run, cow = R.board[R.enc.cowIdx], who = whoAt(G, cow);
-  const cls = who.kind === "mate" ? "mate" : who.cls;
-  const p = BAT.displaceWin[cls];
+  const base = encOdds(G, cow).displace;
+  /* P37: the wing-off's shift (set by the scene just before this pick; none = the shown odds) */
+  const wo = R.enc.wo || null; delete R.enc.wo;
+  const p = wo ? clamp(base + wo.s, 0.02, 0.95) : base;
   const r = roll(), ok = r < p;
-  R.enc.last = {verb:"displace", p, r, ok};
+  R.enc.last = {verb:"displace", p, base, r, ok, wo};
+  if(wo) R.wo = {t: wo.t, s: wo.s};
   G.ledger.dispTries++;
   if(who.kind === "mate"){
     const m = G.partners[who.pid];
@@ -1977,7 +2017,9 @@ function verbDisplace(G){
     rollBite(G, {openWound:true, waited:false, cofed:false});
   } else {
     cow.locked = true;
-    log(`Night ${G.night}: ${who.name} held the wound; ${cow.name} is claimed.`, "bad");
+    if(G.sel === cow.id) G.sel = null;
+    G.ticks = Math.max(0, G.ticks - 1);   // P37: a fight takes time; at 0 the flight home is the normal unfed path
+    log(`Night ${G.night}: ${who.name} held the wound; ${cow.name} is claimed and the hour is gone.`, "bad");
   }
 }
 function verbWait(G){
@@ -1990,6 +2032,7 @@ function verbWait(G){
     rollBite(G, {openWound:true, waited:true, cofed:false});
   } else log(`Night ${G.night}: waited an hour at ${cow.name}; still claimed.`);
 }
+/* "Pick another animal" (the old LEAVE): back to the herd, no extra hour; at 0 hours, home */
 function verbLeave(G){
   const R = G.run;
   R.enc.last = {verb:"leave"};
@@ -2001,10 +2044,98 @@ const VERBS = [
   {id:"wait",     sel:".wyd-verb.wait",     apply: verbWait,     goto: G=> G.run.enc.last.ok ? "bite" : "encounter"},
   {id:"leave",    sel:".wyd-verb.leave",    apply: verbLeave,    goto: G=> afterMiss(G)},
 ];
+const VERB_DISPLACE = VERBS[1];
+/* the verbs on offer: share only with a roost-mate, wait only with an hour left */
+function encVerbs(G){
+  const R = G.run, who = whoAt(G, R.board[R.enc.cowIdx]);
+  return VERBS.filter(v=> (v.id !== "join" || who.kind === "mate") && (v.id !== "wait" || G.ticks > 0));
+}
+
+/* ── P37 the wing-off ──
+   wingoffShift() is the whole rule, pure: the zone is centred on the bar, its half-width
+   (zoneBase + zoneSlope x base)/2; a tap inside adds bonusMax x (1 - d/h), a tap outside takes
+   penaltyMax x min(1, (d - h)/falloff); no tap (null) moves nothing. WO is the live face-off
+   (tests may set WO.hold to park the marker). The sweep's start phase is Math.random: it is
+   visual, and the one roll() of the shove stays in verbDisplace. */
+function wingoffHalf(base){ const W = BAT.wingoff; return (W.zoneBase + W.zoneSlope * base) / 2; }
+function wingoffShift(base, tapAt){
+  if(tapAt === null || tapAt === undefined) return 0;
+  const W = BAT.wingoff, h = wingoffHalf(base), d = Math.abs(tapAt - 0.5);
+  return d <= h ? W.bonusMax * (1 - d / h) : -W.penaltyMax * Math.min(1, (d - h) / W.falloff);
+}
+/* the line that says what the tap did: "In the green: +12." / "Outside the green: -7." */
+function woLine(wo){
+  if(!wo) return "";
+  if(wo.rm) return COPY.woStill;
+  if(!wo.t) return COPY.woNone;
+  const n = Math.round(wo.s * 100);
+  return wo.in ? fill(COPY.woIn, {n}) : fill(COPY.woOut, {n});
+}
+function stopWingoff(){
+  const wo = WO; if(!wo) return;
+  wo.done = true;
+  if(wo.timer){ clearTimeout(wo.timer); wo.timer = 0; }
+  if(wo.hold2){ clearTimeout(wo.hold2); wo.hold2 = 0; }
+  (wo.off || []).forEach(f=>{ try{ f(); }catch(e){} });
+  wo.off = [];
+}
+function startWingoff(G, st, id){
+  if(WO && !WO.done) return;
+  const R = G.run, cow = R.board[R.enc.cowIdx];
+  const base = encOdds(G, cow).displace, W = BAT.wingoff, rm = reduceMotion();
+  const panel = $("#wyd-wingoff"), bar = $("#wyd-wobar"), mk = $("#wyd-womark"), out = $("#wyd-woout"), verbs = $("#wyd-verbs");
+  if(!panel || !bar || !mk){ pick(VERB_DISPLACE); return; }   // no bar on screen: roll the shown odds
+  const wo = WO = {base, rm, pos:0.5, hold:null, done:false, t0:performance.now(), phase:Math.random() * 2 * Math.PI,
+                   armed: Date.now() + 120, timer:0, hold2:0, off:[]};
+  if(verbs) verbs.classList.add("wyd-gone");
+  panel.hidden = false;
+  beat("wingoff");
+  sfx("pick");
+  if(st){ st.caption(COPY.capWingoff, "Your bat and the resident face each other, wings flared"); st.faceoff(id); }
+  try{ bar.focus({preventScroll:true}); }catch(e){}
+  fitStage();
+  const loop = ()=>{
+    if(wo.done || WO !== wo) return;
+    const t = performance.now() - wo.t0;
+    wo.pos = wo.hold !== null ? wo.hold : 0.5 + 0.5 * Math.sin(2 * Math.PI * t / W.sweepMs + wo.phase);
+    mk.style.left = (wo.pos * 100).toFixed(2) + "%";
+    raf(loop);
+  };
+  if(rm) mk.style.left = "50%"; else raf(loop);
+  const resolve = tapped=>{
+    if(wo.done || WO !== wo) return;
+    if(tapped && Date.now() < wo.armed) return;          // the press that opened the wing-off is not a tap
+    const tapAt = tapped ? (wo.hold !== null ? wo.hold : wo.pos) : null;
+    stopWingoff();
+    const s = tapped && !rm ? Math.round(wingoffShift(base, tapAt) * 100) / 100 : 0;
+    const inZone = tapped && !rm && Math.abs(tapAt - 0.5) <= wingoffHalf(base);
+    const res = {t: tapped ? 1 : 0, s, in: inZone ? 1 : 0, rm: rm ? 1 : 0};
+    const p = clamp(base + s, 0.02, 0.95);
+    if(tapped && !rm) mk.style.left = (tapAt * 100).toFixed(2) + "%";
+    panel.classList.add(s > 0 ? "wo-good" : s < 0 ? "wo-bad" : "wo-even");
+    if(out) out.textContent = woLine(res) + " " + fill(COPY.woOdds, {p: Math.round(p * 100)});
+    if(tapped) sfx(s > 0 ? "good" : s < 0 ? "bad" : "click");
+    if(st && tapped && !rm){ st.pulse(id); st.lunge(id); }
+    /* a short hold so the player reads what the tap did, then the one roll. Raw timer: cancelTimers()
+       (a scene change, Exit) runs stopWingoff, which clears it, so nothing rolls behind the player's back */
+    wo.hold2 = setTimeout(()=>{
+      wo.hold2 = 0;
+      if(WO !== wo || G.scene !== "encounter" || !panel.isConnected) return;
+      R.enc.wo = res;
+      WO = null;
+      pick(VERB_DISPLACE);
+    }, reduceMotion() ? 350 : 650);
+  };
+  const tap = e=>{ if(e && e.button > 0) return; if(e && e.cancelable) e.preventDefault(); resolve(true); };
+  const key = e=>{ if(e.key === " " || e.key === "Enter" || e.key === "Spacebar"){ e.preventDefault(); e.stopPropagation(); resolve(true); } };
+  const on = (el, t, f, o)=>{ if(!el) return; el.addEventListener(t, f, o); wo.off.push(()=> el.removeEventListener(t, f, o)); };
+  on(bar, "pointerdown", tap);
+  on($("#wyd-stagehost"), "pointerdown", tap);
+  on(document, "keydown", key, true);
+  wo.timer = setTimeout(()=> resolve(false), W.windowMs);
+}
+
 let ENC_SEEN = "";   // night:cow whose rear beat already played (the self-edge skips it)
-/* P25: how long the encounter waits before forcing its buttons visible. Comfortably past the
-   approach + confront animation (~2s), so it only ever fires when something has gone wrong. */
-const ENC_FAILSAFE_MS = 5000;
 const SCENE_ENCOUNTER = {
   label: G=> roundLabel(G, "the encounter"),
   mode: "night",
@@ -2012,122 +2143,105 @@ const SCENE_ENCOUNTER = {
   next: ["bite", "pasture", "encounter", "flightHome"],
   render(G){
     const R = G.run, cow = R.board[R.enc.cowIdx], who = whoAt(G, cow);
-    const mate = who.kind === "mate";
-    const head = mate ? fill(COPY.encHeadMate, {name: esc(who.name)}) : who.met ? fill(COPY.encHeadMet, {name: esc(who.name)}) : COPY.encHeadStranger;
-    const recog = mate ? fill(COPY.meetMate, {name: esc(who.name)})
-      : who.met ? fill(COPY.meetRivalMet, {name: esc(who.name), tell: who.tell}) : fill(COPY.meetRival, {tell: who.tell});
+    const mate = who.kind === "mate", odds = encOdds(G, cow), brief = onPhone();
+    const type = mate ? "" : rivalType(who.cls);
+    const name = esc(who.name), pct = p=> Math.round(p * 100);
+    const head = mate ? fill(COPY.encHeadMate, {name}) : who.met ? fill(COPY.encHeadMet, {name}) : fill(COPY.encHeadStranger, {type});
+    const recog = mate ? fill(COPY.meetMate, {name})
+      : who.met ? fill(COPY.meetRivalMet, {name, type, tell: who.tell}) : fill(COPY.meetRival, {tell: who.tell, type});
     const chips = mate ? `<div class="wyd-ptags"><span class="wyd-ptag good">bond ${who.trust.toFixed(2)}</span>${rankChips(G.partners[who.pid])}</div>`
-      : who.met ? `<div class="wyd-ptags">${rivalChip(who.key)}</div>` : "";
-    const bond = mate ? `<div class="wyd-bondbar"><b style="width:${(who.trust*100).toFixed(0)}%"></b></div>` : "";
+      : who.met ? `<div class="wyd-ptags"><span class="wyd-ptag">${type}</span>${rivalChip(who.key)}</div>` : "";
+    const bond = mate && !brief ? `<div class="wyd-bondbar"><b style="width:${(who.trust*100).toFixed(0)}%"></b></div>` : "";
     const still = R.enc.last && R.enc.last.verb === "wait" ? encOutcome(G) : "";
-    const pJoin = BAT.joinBase + BAT.joinSlope * who.trust;
-    /* P28: on a phone each verb is its label plus a small "N% success" (or "odds unknown"), which
-       is the only part of those sentences a decision turns on. The desktop keeps the prose. */
-    const brief = onPhone();
-    const pctJoin = Math.round(pJoin*100);
-    const joinSub = brief ? fill(COPY.verbOdds, {p: pctJoin})
-      : mate ? fill(COPY.joinSub, {p: pctJoin, subj: who.subj}) : fill(COPY.joinSubStranger, {p: pctJoin});
-    const dispSub = mate ? (brief ? fill(COPY.verbOddsCost, {p: Math.round(BAT.displaceWin.mate*100)}) : fill(COPY.displaceSubMate, {p: Math.round(BAT.displaceWin.mate*100)}))
-      : who.met ? (brief ? fill(COPY.verbOdds, {p: Math.round(BAT.displaceWin[who.cls]*100)}) : fill(COPY.displaceSub, {p: Math.round(BAT.displaceWin[who.cls]*100), subj: who.subj}))
-      : COPY.displaceSubUnknown;
-    const waitSub = brief ? fill(COPY.verbOdds, {p: Math.round(BAT.waitLeaveP*100)})
-      : fill(COPY.waitSub, {p: Math.round(BAT.waitLeaveP*100), subj: who.subj});
-    const leaveSub = G.ticks > 0 ? COPY.leaveSub : COPY.leaveSubNoHours;
+    /* a verb card: label, then the real chance (prose on a desktop, a number on a phone), then the
+       green bar of the chance of SUCCESS. Phones get a 2x2 grid of short labels. */
+    const card = (cls, label, short, long, p, cost, win)=> `<button class="btnx wyd-verb ${cls}"${p === null ? "" : ` data-p="${p.toFixed(4)}"`}><span class="lbl">${brief ? short : label}</span> <span class="sub">${p === null ? long : brief ? fill(cost ? COPY.verbOddsCost : COPY.verbOdds, {p: pct(p)}) : long}</span>${brief || p === null ? "" : winBar(p, win)}</button>`;
+    const cards = [];
+    if(mate) cards.push(card("join", COPY.joinLabel, COPY.joinShort, fill(COPY.joinSub, {p: pct(odds.join), subj: who.subj}), odds.join, false, COPY.winJoin));
+    cards.push(card("displace", COPY.displaceLabel, COPY.displaceShort,
+      mate ? fill(COPY.displaceSubMate, {p: pct(odds.displace)}) : fill(COPY.displaceSub, {p: pct(odds.displace), subj: who.subj}), odds.displace, mate, COPY.winShove));
+    if(G.ticks > 0) cards.push(card("wait", fill(COPY.waitLabel, {obj: who.obj}), COPY.waitShort, fill(COPY.waitSub, {p: pct(odds.wait), subj: who.subj}), odds.wait, false, COPY.winWait));
+    cards.push(card("leave", G.ticks > 0 ? COPY.leaveLabel : COPY.leaveLabelHome, G.ticks > 0 ? COPY.leaveShort : COPY.leaveShortHome,
+      brief ? (G.ticks > 0 ? COPY.leaveSubBrief : COPY.leaveSubBriefHome) : G.ticks > 0 ? COPY.leaveSub : COPY.leaveSubNoHours, null));
+    const h = wingoffHalf(odds.displace), rm = reduceMotion();
+    const wingoff = `<div class="wyd-wingoff${rm ? " wo-still" : ""}" id="wyd-wingoff" hidden>
+        <p class="wyd-wohead">${rm ? COPY.woHeadStill : COPY.woHead}</p>
+        <div class="wyd-wobar" id="wyd-wobar" role="button" tabindex="0" aria-label="${esc(COPY.woBarAria)}" aria-describedby="wyd-woout">
+          <div class="wyd-wozone" style="left:${((0.5 - h)*100).toFixed(1)}%;width:${(h*200).toFixed(1)}%"></div>
+          <div class="wyd-womark" id="wyd-womark" style="left:50%"></div>
+        </div>
+        <p class="wyd-woout" id="wyd-woout" aria-live="polite">${fill(rm ? COPY.woNoteStill : COPY.woBase, {p: pct(odds.displace)})}</p>
+      </div>`;
     return `<div class="wyd-round">${roundLabel(G, "the encounter")} <span class="wyd-ticksleft">${fill(COPY.ticksTag, {n:G.ticks})}</span></div>
-      <h3>${head}</h3>
-      <p class="wyd-story">${onPhone() ? COPY.encAsk : recog + ` <span class="wyd-ticksleft">${fill(COPY.ticksLeft, {n:G.ticks})}.</span>`}</p>
-      ${chips}${bond}${still}
-      <div class="wyd-verbs" id="wyd-verbs" ${reduceMotion() ? "" : "hidden"}>
-        <button class="btnx wyd-verb join">${COPY.joinLabel} <span class="sub">${joinSub}</span>${brief ? "" : riskBar(1 - clamp(pJoin, 0, 1), COPY.riskRefused)}</button>
-        <button class="btnx wyd-verb displace">${fill(COPY.displaceLabel, {obj: who.obj})} <span class="sub">${dispSub}</span>${brief || !(mate || who.met) ? "" : riskBar(1 - BAT.displaceWin[mate ? "mate" : who.cls], COPY.riskHolds)}</button>
-        ${G.ticks > 0 ? `<button class="btnx wyd-verb wait">${COPY.waitLabel} <span class="sub">${waitSub}</span>${brief ? "" : riskBar(1 - BAT.waitLeaveP, COPY.riskStill)}</button>` : ""}
-        <button class="btnx wyd-verb leave">${COPY.leaveLabel} <span class="sub">${leaveSub}</span></button>
-      </div>
-      <p class="wyd-story wyd-beathint" id="wyd-beathint" ${reduceMotion() ? "hidden" : ""}>${COPY.encSkipHint}</p>`;
+      <div class="wyd-enchead"><h3>${head}</h3>${brief ? chips : ""}</div>
+      ${brief ? "" : `<p class="wyd-story">${recog} <span class="wyd-ticksleft">${fill(COPY.ticksLeft, {n:G.ticks})}.</span></p>`}
+      ${brief ? "" : chips}${bond}${still}
+      <div class="wyd-verbs wyd-verbs--n${cards.length}" id="wyd-verbs">${cards.join("")}</div>
+      ${wingoff}`;
   },
-  choices: G=> G.ticks > 0 ? VERBS : VERBS.filter(v=> v.id !== "wait"),
+  choices: G=> encVerbs(G),
   wire(G){
     const R = G.run, cow = R.board[R.enc.cowIdx], id = cow.id;
     const st = ensureStage(G, {look:"herd", phase:"night"});
-    const verbs = $("#wyd-verbs"), hint = $("#wyd-beathint");
     const host = $("#wyd-stagehost"), sc = $("#wyd-scene");
-    let shown = false;
-    const b = beatToken();   // this wire's beat; a skip from an older wire bails on the mismatch
-    /* ── P25 (2026-09-04): THE ENCOUNTER MUST NEVER BE UNREACHABLE. ───────────────────────────
-       A cold-read playtest ended two games on the same frozen screen: the standoff prompt with
-       no JOIN / PUSH / WAIT / LEAVE buttons and an inert "tap anywhere to skip" line. Cause: the
-       buttons start hidden and are revealed only by showCards() at the END of the animation
-       chain below, every await of which bails on !live(b) WITHOUT revealing them; and the tap-to-
-       skip listeners are armed by at(80, ...), a timer cancelTimers() clears. So a single BEAT
-       bump or stage swap in that window killed both ways out at once and the run was over.
-       Two guards, and neither trusts BEAT:
-         rescue()  reveals the buttons whenever this wire's own markup is still on screen, and is
-                   called from every bail-out instead of returning silently.
-         failsafe  a RAW setTimeout, deliberately NOT in TIMERS so cancelTimers() cannot clear it,
-                   that reveals them anyway if something we did not think of goes wrong. It is set
-                   well past the longest animation, so on a healthy run it never fires. ── */
-    const stillMine = ()=> !!verbs && document.contains(verbs);
-    const rescue = ()=>{
-      if(!stillMine() || !verbs.hidden) return;
-      verbs.hidden = false;
-      if(hint) hint.hidden = true;
-      beat("cards");
-    };
-    let failsafe = setTimeout(rescue, ENC_FAILSAFE_MS);
-    const showCards = ()=>{
-      if(failsafe){ clearTimeout(failsafe); failsafe = null; }
-      if(shown) return; shown = true;
-      if(verbs) verbs.hidden = false;
-      if(hint) hint.hidden = true;
-      detachEncSkip();
-      beat("cards");
-    };
-    const skip = ()=>{
-      if(shown || b !== BEAT) return;
-      cancelTimers();
-      if(st){ st.cut(); st.commit(id); st.rival(id, "flare"); if(R.enc.last && R.enc.last.verb === "wait") st.slowDrips(id); }
-      STAGE_AT = id;
-      showCards();
-    };
     const key = G.night + ":" + id;
-    if(!st){ showCards(); return; }
+    let settled = false;
+    const b = beatToken();   // this wire's beat; a skip from an older wire bails on the mismatch
+    /* P37: the verbs are on screen and usable from the first frame (P25's stranding guards are gone
+       with the hidden buttons they guarded). The confrontation beat plays alongside them; a tap on
+       the stage, or any verb, ends it where it stands: the resident flared, your bat beside her. */
+    const settle = ()=>{
+      if(settled) return; settled = true;
+      detachEncSkip();
+      if(b === BEAT) cancelTimers();
+      if(st && !st.dead){
+        st.cut(); st.commit(id);
+        const c = st.cows[id];
+        if(c && STAGE_AT !== id) st.batTo(c.neck.x + WydStage.HOVER.dx, c.perch.y + WydStage.HOVER.dy, reduceMotion() ? 0 : 250);
+        st.pose("flap"); st.rival(id, "flare");
+        if(R.enc.last && R.enc.last.verb === "wait") st.slowDrips(id);
+      }
+      STAGE_AT = id; ENC_SEEN = key;
+      beat("cards");
+    };
+    const verbs = $("#wyd-verbs");
+    if(verbs) verbs.addEventListener("click", settle, true);   // capture: before the verb's own pick()
+    const shove = $(".wyd-verb.displace");
+    if(shove) shove.onclick = e=>{ if(e) e.stopPropagation(); settle(); startWingoff(G, st, id); };
+    if(!st){ settled = true; return; }
     st.choice(false);
     st.commit(id);
     st.you(youPanelHtml(G)); R.board.forEach(c=> st.info(c.id, ""));
     if(reduceMotion() || ENC_SEEN === key){
-      // the static frame, or the self-edge after a wait: the resident is up, cards at once
+      // the static frame, or the self-edge after a wait: the resident is up
       if(STAGE_AT !== id){ const hx = st.cows[id].neck.x + WydStage.HOVER.dx, hy = st.cows[id].perch.y + WydStage.HOVER.dy; st.batTo(hx, hy, 0); STAGE_AT = id; }
       st.pose("flap");
       st.rival(id, "flare");
       if(R.enc.last && R.enc.last.verb === "wait") st.slowDrips(id);
       st.caption(COPY.capStandoff, "A bat is already at the wound and faces you down");
-      showCards();
-      ENC_SEEN = key;
+      settled = true; ENC_SEEN = key; beat("cards");
       return;
     }
-    // armed a beat later: the tap that approached is still bubbling through #wyd-scene / the
-    // stage host when this wire runs, and it must not count as the skip
+    // tap-to-skip, armed a beat later: the tap that approached is still bubbling through
+    // #wyd-scene / the stage host when this wire runs, and it must not count as the skip
     at(80, ()=>{
-      if(shown || b !== BEAT) return;
+      if(settled || b !== BEAT) return;
       detachEncSkip();
-      if(host) host.addEventListener("click", skip);
-      if(sc) sc.addEventListener("click", skip);
-      ENC_SKIP = {host, sc, fn: skip};
+      if(host) host.addEventListener("click", settle);
+      if(sc) sc.addEventListener("click", settle);
+      ENC_SKIP = {host, sc, fn: settle};
     });
     (async ()=>{
       beat("approach");
       st.caption(COPY.capApproach, "Your bat drops toward the cow's back");
-      if(STAGE_AT !== id){ await st.approach(id); if(!live(b)){ rescue(); return; } STAGE_AT = id; }
+      if(STAGE_AT !== id){ await st.approach(id); if(!live(b)) return; STAGE_AT = id; }
       beat("meet");
       st.caption(COPY.capStandoff, "A bat is already at the wound and rears at you");
       await st.confront(id);
-      if(!live(b)){ rescue(); return; }
+      if(!live(b)) return;
       beat("rear");
       ENC_SEEN = key;
-      at(250, showCards);
-      /* at() is a cancellable timer, so back it with a raw one: this is the last step before the
-         buttons appear and it must not be the thing that strands the player */
-      setTimeout(rescue, 900);
+      at(250, ()=>{ if(!settled){ settled = true; detachEncSkip(); beat("cards"); } });
     })();
   },
 };
@@ -2223,8 +2337,11 @@ const SCENE_FLIGHTHOME = {
   render(G){
     const R = G.run;
     const txt = "";   // P28: the animation and the sound say whether it went well
+    /* P37: a lost shove (or a refused share) on the last dark hour comes straight here: say how it went */
+    const e = R.enc && R.enc.last;
+    const lost = e && !e.ok && (e.verb === "displace" || e.verb === "join") && !R.rolled ? encOutcome(G) : "";
     return `<div class="wyd-round">${roundLabel(G, "flight home")}</div>
-      <p class="wyd-story" id="wyd-flightstory">${txt}</p>
+      ${lost}<p class="wyd-story" id="wyd-flightstory">${txt}</p>
       <div class="wyd-choices"><button class="btnx" id="wyd-skip">${COPY.skip}</button></div>`;
   },
   wire(G){
@@ -2236,6 +2353,14 @@ const SCENE_FLIGHTHOME = {
     st.choice(false); st.select(null);
     (async ()=>{
       const b = beatToken();
+      /* P37: knocked back off the animal first, the way the pasture plays it, then home */
+      const R = G.run, e = R.enc && R.enc.last, cid = R.enc && R.board[R.enc.cowIdx] ? R.board[R.enc.cowIdx].id : null;
+      if(e && !e.ok && (e.verb === "displace" || e.verb === "join") && !e.rebuffShown && cid && STAGE_AT === cid){
+        e.rebuffShown = true; STAGE_AT = "grass";
+        beat("rebuff"); st.caption(COPY.capChased, "The resident screams and you are knocked back into the grass");
+        await st.rebuff(cid);
+        if(!live(b)) return;
+      }
       beat("home");
       st.setPhase("dawn");
       st.caption(COPY.capHome, G.run.fedTonight ? "Fed and heavy, your bat flies home to the roost" : "Empty, your bat flies home to the roost");
@@ -2396,8 +2521,9 @@ function biteRollLine(R){
    through under reduced motion, so this is the only place some players read it) */
 function encChip(G){
   const R = G.run, e = R.enc && R.enc.last;
-  if(!e || !e.ok || e.verb === "leave") return "";
+  if(!e || e.verb === "leave" || (!e.ok && e.verb !== "displace")) return "";
   const who = whoAt(G, R.board[R.enc.cowIdx]);
+  if(!e.ok) return e.verb === "displace" && !R.rolled ? chipEl(fill(COPY.chipShoveLost, {name: esc(who.name)}), "hot", stripTags(woLine(e.wo) + " " + fill(COPY.rollLine, {r: e.r.toFixed(2), p: fmtP(e.p), result: fill(COPY.rollHolds, {subj: who.subj})}))) : "";
   if(e.verb === "join") return chipEl(fill(R.cofedKind === "rival" ? COPY.chipCofedRival : COPY.chipCofedMate, {name: esc(who.name)}));
   if(e.verb === "displace") return chipEl(fill(COPY.chipDisplaced, {name: esc(who.name)}));
   return chipEl(COPY.chipWaitFree);
@@ -2424,6 +2550,7 @@ const SCENE_NIGHT = {
     } else {
       head = R.reason === "miss" ? COPY.missHead : COPY.emptyHead;
       C.push(chipEl(fill(R.far ? COPY.chipUnfedFar : COPY.chipUnfed, {burn: bp(R.burn)}), "hot"));
+      C.push(encChip(G));   // P37: a lost shove that took the last hour (reduced motion never sees the flight home)
       if(R.consolation) C.push(chipEl(fill(COPY.chipConsolation, {pts: R.consolation}), "good"));
     }
     // the night's own points, which the tester never saw named; only when you will live to bank them

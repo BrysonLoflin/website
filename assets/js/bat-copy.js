@@ -136,12 +136,14 @@ const COPY = {
   occKnown:      "a shape you know is already drinking here: {name}",   // {name}
   occStar:       "★ another bat is already feeding here, investigate?",   // P28: the small star on a picked animal that someone is already on
   occTag:        "· a bat is drinking",   // (test) the tag under an occupied animal on the stage
-  occDeal:       "You get past her first, which costs the hour, and a shared wound never pays the fed-alone bonus.",   // (test)
+  occDeal:       "You have to get past her first. Shove her off or wait her out and the fed-alone bonus is still yours; only sharing the wound gives it up.",   // (test) P37: the prime case, where the bonus exists
+  occDealPlain:  "You have to get past her first: share the wound, shove her off, or wait her out.",   // P37: an occupied calf or steer (no fed-alone bonus to talk about)
   occLocked:     "this cow is done with you tonight",   // (test) keep "done with you"
   approach:      "Approach {name}",   // (test) keep "Approach the"; {name}
   approachDefault:"Approach",
   approachSub:   "one dark hour · one bite a night, no second try",
-  occDealShort:  "You get past her first, and no fed-alone bonus.",   // P32 phones: the cost of an occupied animal, under the star
+  occDealShort:  "Only sharing the wound loses the fed-alone bonus.",   // P32 phones, P37 corrected: a won shove or a wait still pays it (prime only)
+  meterGetIn:    "get in {p}%",   // P37: the bar over an occupied animal, your best single try at getting to the wound; {p}
   approachNone:  "no dark hours left",
   flyHome:       "Fly home empty",
   flyHomeSub:    "an unfed night costs {burn} blood",   // (test) {burn}
@@ -152,32 +154,43 @@ const COPY = {
   /* ── The encounter (another bat is at the wound) ── */
   encHeadMate:   "{name}.",   // (test) {name}
   encHeadMet:    "{name}, again.",   // (test) {name}
-  encHeadStranger:"A stranger at the cow.",   // (test) keep "stranger"
+  encHeadStranger:"A stranger at the cow: {type}.",   // (test) keep "stranger"; {type} P37: named from her tell
+  clsYoung:      "a young bat", clsAdult:"an adult", clsDominant:"a big dominant female",   // P37: a rival's type, read from her tell
   encAsk:        "How do you respond?",   // P29: the encounter's whole prose on a phone
-  meetMate:      "Someone's already feeding. It's {name}, from your roost. How do you respond?",   // {name}
-  meetRival:     "Someone's already feeding, and you don't know this bat: {tell}. How do you respond?",   // {tell}
-  meetRivalMet:  "Someone's already feeding. You know this one. {name}: {tell}. How do you respond?",   // {name} {tell}
+  meetMate:      "Someone's already feeding. It's {name}, from your roost, so you could ask to share. How do you respond?",   // {name}
+  meetRival:     "Someone's already feeding, and you don't know this bat: {tell}. That's {type}, and a stranger won't share. How do you respond?",   // {tell} {type}
+  meetRivalMet:  "Someone's already feeding. You know this one: {name}, {type}, {tell}. How do you respond?",   // {name} {type} {tell}
   /* P28 (Bryson: the encounter buttons "are way too large. they should be condensed and can fit as
      just that text with a small X% Success for each or Odds unknown"). The long sentences are kept
      below because the desktop still has room for them; the phone gets these. */
   verbOdds:      "{p}% success",   // P28; {p}
-  verbOddsCost:  "{p}% success, costs bond",   // P28, the roost-mate case: pushing a friend off is not free; {p}
-  joinLabel:     "Join", joinSub:"about {p}% chance {subj} lets you in", joinSubStranger:"a stranger almost never lets you in: about {p}%",   // {p} {subj}
-  displaceLabel: "Push {obj} off", displaceSub:"about {p}% chance {subj} gives way", displaceSubUnknown:"odds unknown until you try", displaceSubMate:"about {p}% she gives way, and it costs your bond",   // (test) keep "costs" + "bond"; {obj}
-  waitLabel:     "Wait", waitSub:"about {p}% {subj} leaves each hour; the wound runs slower after",   // {p} {subj}
-  leaveLabel:    "Leave", leaveSub:"back to the herd; the hour is spent",
+  verbOddsCost:  "{p}%, costs bond",   // P28, the roost-mate case: pushing a friend off is not free; {p}
+  joinLabel:     "Share the wound", joinShort:"Share", joinSub:"about {p}% {subj} lets you in; if not, this cow is done with you",   // {p} {subj} P37: offered only with roost-mates
+  displaceLabel: "Shove", displaceShort:"Shove", displaceSub:"about {p}% {subj} gives way; lose and the fight takes the hour", displaceSubMate:"about {p}% she gives way; it costs your bond, and a loss takes the hour",   // (test) keep "costs" + "bond"
+  waitLabel:     "Wait {obj} out", waitShort:"Wait", waitSub:"about {p}% {subj} leaves each hour; the wound runs slower after",   // {obj} {p} {subj}
+  leaveLabel:    "Pick another animal", leaveShort:"Another", leaveSub:"back to the herd, no extra hour",
+  leaveLabelHome:"Fly home", leaveShortHome:"Home", leaveSubBrief:"no hour lost", leaveSubBriefHome:"unfed",   // P37: the same button when no dark hours are left
   leaveSubNoHours:"no dark hours left: home with an empty stomach",   // (test) keep "empty"
-  encSkipHint:   "tap anywhere to skip the standoff",
   joinTolerated: "{Subj} shifts along the wound and lets you in. Shoulder to shoulder, you both feed.",   // (test) keep "shoulder to shoulder"
   rebuff:        "A rattling scream right in your ear. The wound is claimed, and this cow is done with all of you tonight.",   // (test) keep "rattling scream"
   displaceWin:   "{Subj} gives up the wound and lifts away. Nobody gets hurt. That's how dominance usually works!",
-  displaceLose:  "{Subj} rears up, wings wide, and you're already airborne. No blood spilled, only yours to burn.",   // (test) keep "rears"
+  displaceLose:  "{Subj} rears up, wings wide, and knocks you back into the grass. No blood spilled, but the fight took the hour.",   // (test) keep "rears"
   waitSuccess:   "The drips slow and stop. {Subj} drops into the dark, full. Your turn!",
   waitStill:     "{Subj} is still there, still drinking. The wound runs on and your dark hours run out.",   // (test) keep "still there"
-  leave:         "You lift off and circle back over the herd. The dark hours keep ticking.",   // (test) keep "circle back"
+  leave:         "You lift off and circle back over the herd. No hour lost, but the night is not getting any longer.",   // (test) keep "circle back"
   rollLine:      "Roll {r} against {p}: {result}.",   // (test) {r} {p} {result}
   rollTolerated: "tolerated", rollRefused:"refused", rollYields:"{subj} gives way", rollHolds:"{subj} holds", rollLeaves:"{subj} leaves", rollStill:"still there",   // (test)
-  riskRefused:   "refused", riskHolds:"she holds", riskStill:"still there",   // labels on the little risk bars
+  winJoin:       "lets you in", winShove:"gives way", winWait:"leaves this hour",   // P37: labels on the green chance-of-success bars under each verb
+  /* P37 the wing-off (Bryson: "I like the tap one"): pressing Shove starts a two-second face-off */
+  woHead:        "Wing-off! Tap in the green.",
+  woHeadStill:   "Tap to shove.",   // reduced motion: the marker sits still
+  woBase:        "Your odds: {p}%. Green is wider when your odds are better.",   // {p}
+  woNoteStill:   "Reduced motion: the marker stays still and a tap rolls the shown odds, {p}%.",   // {p}
+  woBarAria:     "Wing-off bar: tap, or press Space, while the marker is in the green",
+  woIn:          "In the green: +{n}.", woOut:"Outside the green: {n}.", woNone:"No tap: the shown odds.", woStill:"The shown odds.",   // {n} points moved
+  woOdds:        "Your odds now: {p}%.",   // {p}
+  capWingoff:    "the wing-off",
+  chipShoveLost: "{name} held the wound; the fight took the hour",   // P37 night summary: a lost shove on the last dark hour; {name}
 
   /* ── The bite and the flight home ── */
   fed:           "You feed on the warm blood of the cow for twenty minutes. You fly home with a full belly.",   // the h3 above it already says Success!
