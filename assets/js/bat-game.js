@@ -2876,7 +2876,7 @@ function recipMods(G, p, pr){
   return pr;
 }
 /* what a groom of this size buys, in the words the player reads under the bar */
-const nfMetric = (label,value,sign)=> `<span class="nf-metric"><strong>${sign}${value}</strong><span>${label}</span></span>`;
+const nfMetric = (label,value,sign)=> `<span class="nf-metric"><strong>${+value === 0 ? "" : sign}${value}</strong><span>${label}</span></span>`;   // P37 A12: never "-0"
 function groomReadout(G, p, f){
   const wm = warmMult(G), gm = eventMult(p, false) * wm * mods(G).groomMult;
   const gain = groomGainAt(f) * gm * (1 - BAT.dimReturns * p.trust);
@@ -3114,6 +3114,7 @@ const SCENE_DAWN = {
       const out = $("#wyd-" + kind + "val"), sub = $("#wyd-" + kind + "sub"), go = $("#wyd-" + kind + "go");
       const host = r.parentNode;
       const paint = ()=>{
+        if(r.disabled) return;   // P37 A12: a closed bar keeps its reason; it is not a zero readout
         /* P28: the track runs the whole 0 to 100 so the scale is constant, so the cap is enforced
            here instead of by the element's own max. */
         const capPct = +(r.dataset.cap || 100);
