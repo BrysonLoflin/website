@@ -561,19 +561,27 @@ function go(id){
   else if(id === "death") sfx("hurt");
   else if(id === "dawn" && G.run && G.run.hazard && (G.run.hazard.hurt || G.run.hazard.sick)) sfx(G.run.hazard.hurt ? "hurt" : "bad");
   const auto = SCENES[id].auto && SCENES[id].auto(G);
-  if(auto){ pick(auto); return; }      // pass-through scene (never rendered, never saved)
+  if(auto){ pick(auto, true); return; }      // pass-through scene (never rendered, never saved); P37 A9: a nested pick is allowed
   if(SCENES[id].next.length) wydSaveRun(G);   // terminal scenes (end) are never worth resuming
   renderScene(id);
 }
-function pick(choice){
-  sfx("click");
-  const from = G.scene;
-  if(window.WydLog) WydLog.pick(from, choice, G);   // play-style log (bat-log.js), never throws
-  if(choice.apply) choice.apply(G);
-  const to = typeof choice.goto === "function" ? choice.goto(G) : choice.goto;
-  if(DEBUG_SCENES && SCENES[from] && !SCENES[from].next.includes(to))
-    console.warn(`[scenes] ${from} → ${to} is not a declared edge (choice ${choice.id || "?"})`);
-  go(to);
+/* P37 A9: a re-entrancy guard. A transition runs to completion before another may start: a second
+   pick that arrives while one is still applying (a handler firing twice in one turn) is dropped. Only
+   go()'s pass-through of an auto scene may nest, and it says so. */
+let PICK_DEPTH = 0;
+function pick(choice, nested){
+  if(PICK_DEPTH > 0 && !nested) return;
+  PICK_DEPTH++;
+  try{
+    sfx("click");
+    const from = G.scene;
+    if(window.WydLog) WydLog.pick(from, choice, G);   // play-style log (bat-log.js), never throws
+    if(choice.apply) choice.apply(G);
+    const to = typeof choice.goto === "function" ? choice.goto(G) : choice.goto;
+    if(DEBUG_SCENES && SCENES[from] && !SCENES[from].next.includes(to))
+      console.warn(`[scenes] ${from} → ${to} is not a declared edge (choice ${choice.id || "?"})`);
+    go(to);
+  } finally { PICK_DEPTH--; }
 }
 /* render one scene: pure render(G) → core scene(html, mode) → wire choices + hooks → wipe.
    Same-scene re-renders (the dawn panel, the intel panel) pass {wipe:false}. */
@@ -590,7 +598,10 @@ function renderScene(id, opts){
   const el = $("#wyd-scene");
   (sc.choices ? sc.choices(G) : []).forEach(c=>{
     const b = el.querySelector(c.sel || ("#"+c.id));
-    if(b) b.onclick = ()=>pick(c);
+    /* P37 A9: the second click of a double-click (event.detail 2) lands on whatever the first click
+       drew in the same spot: WAIT re-renders the standoff with a fresh WAIT button under the pointer,
+       and a double-click spent two hours. A double-click now counts once. Keyboard clicks are detail 0. */
+    if(b) b.onclick = e=>{ if(e && e.detail > 1) return; pick(c); };
   });
   if(sc.wire) sc.wire(G);
   fitStage();                             // P35: the stage takes whatever room the page has spare
@@ -1684,7 +1695,9 @@ const SCENE_PASTURE = {
     R.board.forEach(c=> st.info(c.id, c.id === G.sel ? meters(G, c, pFailOf(G, c, c.occupied)) : ""));
     mountMobInfo(G);   // P16: on phones the picked animal's card floats on the stage instead
     st.onCow(id=>{
-      if(id === G.sel && canApproach(G)){ pick(APPROACH); return; }
+      /* P37 A9: a second tap on the animal you already picked no longer spends the night's only bite;
+         only the Approach button does. It points you at the button instead. */
+      if(id === G.sel){ const ab = $("#wyd-approach"); if(ab && !ab.disabled){ try{ ab.focus({preventScroll:true}); }catch(e){} } return; }
       sfx("pick");
       G.sel = id;
       renderScene("pasture", {wipe:false});
