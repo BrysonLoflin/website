@@ -2171,17 +2171,13 @@ function rollRoostHazards(G){
   }
   r.visits++;
   hz.sickOver = G.sickOver; hz.hurtOver = G.hurtOver; G.sickOver = false; G.hurtOver = false;
-  /* P37 trades, after the hazard roll and before the dawn's stamina (as batsim9): the culvert clears a
-     fever and a wound; the outpost's exposed ridge costs a little blood by dawn */
+  /* P37 trade, after the hazard roll and before the dawn's stamina (as batsim9): the culvert clears a
+     fever and a wound */
   const TR = tradeOf(G, G.myRoost);
   if(TR.heal && G.myRoost !== 0 && (G.sick || G.hurt || G.pendingSick)){
     hz.healed = true; hz.sick = false; hz.hurt = false; hz.from = null; hz.sickOver = false; hz.hurtOver = false;
     G.sick = 0; G.hurt = 0; G.pendingSick = null;
     log(`Night ${G.night}: the cool of ${roostName(G.myRoost)} cleared your fever and wounds.`, "good");
-  }
-  if(TR.coldBurn && G.myRoost !== 0){
-    const before = G.energy; G.energy = Math.max(0, G.energy - TR.coldBurn); hz.cold = before - G.energy;
-    if(hz.cold > 0) log(`Night ${G.night}: a cold night at ${roostName(G.myRoost)}: -${bp(hz.cold)} blood.`, "bad");
   }
   R.hazard = hz;
 }
@@ -2200,6 +2196,13 @@ function flyHome(G){
   const K = BAT.roosts;
   G.stamina = Math.max(1, BAT.staminaPerNight - (G.energy <= BAT.staminaLowAt ? 1 : 0)
                           - (G.sick ? K.sickStamina : 0) - (G.hurt ? K.injuryStamina : 0));
+  /* P37 trade: the outpost's exposed ridge costs a little blood by dawn, after the stamina is set (as batsim9) */
+  const cold = tradeVal(G, G.myRoost, "coldBurn", 0);
+  if(cold && G.myRoost !== 0){
+    const before = G.energy; G.energy = Math.max(0, G.energy - cold);
+    if(G.run && G.run.hazard) G.run.hazard.cold = before - G.energy;
+    if(before > G.energy) log(`Night ${G.night}: a cold night at ${roostName(G.myRoost)}: -${bp(before - G.energy)} blood.`, "bad");
+  }
   G.selected = null; G.fx = null; G.lastAct = "";
   rollDawnEvent();
 }
