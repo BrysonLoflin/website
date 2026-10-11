@@ -315,23 +315,47 @@ const PASTURES = {
           yieldMult:1.3, occMult:0.5 },   // P12 (Bryson 2026-09-04: "extra benefit but higher risk"): fat, rarely bled cattle and few bats fly that far; tuned in sim/batsim4_2026-09-04_far.txt
   storm:{ label:"Near paddock (storm)", primeWeight:1, far:false, burnHard:true } };
 
-/* ── roost types (P5): the hollow is home; the others are drawn 2-3 per game. Fiction only;
-   the stage draws each `sil` from the approved snag or straight-edged primitives. `pasture`
-   is the linked pasture (the outpost scouts the far valley: BAT.scoutMod on a far bite). ── */
+/* ── roost types (P5): the hollow is home; the others are drawn 2-3 per game. The stage draws
+   each `sil` from the approved snag or straight-edged primitives. `pasture` is the linked pasture
+   (the outpost scouts the far valley).
+   P37 (Bryson: "make the big choices real"): each away roost carries one TRADE, an upside and a
+   downside, designed and priced in build_nightflight/p37/sim/roost_trades.md (batsim9, 20,000
+   seasons a cell). A key that is absent is the old rule. The engine reads them through tradeVal:
+     nearFail     bite term on a near-paddock hunt flown from here (the herd sleeps below you)
+     missBurn     the blood a calm near miss costs when you flew from here (no flight home)
+     aggroFloor   the roost's aggression is at least this at the dawn there
+     aggroMult    x the dawn wound chance there
+     sickMult     x the dawn sickness chance there
+     contactMult  x the per-contact contagion of a dawn spent there
+     heal         a fever and a wound clear at the dawn there (after the hazard roll)
+     warmMult     x the roost's warm-up (bond gains, and groom-backs through warmRecip)
+     welcome      no strangerRecip halving on a first dawn there
+     sizeFloor / sizeCap   clamp the roost's drawn size
+     scoutMod     replaces BAT.scoutMod on a far hunt flown from here
+     farMissBurn  the blood a far miss costs when you flew from here
+     coldBurn     blood lost by the dawn there (never below 0)
+   The hollow has none. With these, no away roost is dominant and each is fair in its niche
+   (reader lines: barn +1.5, culvert -2.5, mango +0.8, outpost -1.1 points, all loyal medians
+   within 0.4%). The far valley flown from the outpost is the best hunt in every state: that is
+   the trade working (you pay a night away for it). ── */
 const ROOST_TYPES = {
   hollow: { name:"the hollow",         sil:"snag",    pasture:"near",
             fiction:"the hollow tree above the near paddock, where you were born",
             cueSick:"the air is close and the floor is wet", cueAggro:"a scarred male hangs by the entrance" },
-  outpost:{ name:"the valley outpost", sil:"outpost", pasture:"far", trade:"scout",   // P37: the card's trade line (roostTrade): BAT.scoutMod on a far bite flown from here
+  outpost:{ name:"the valley outpost", sil:"outpost", pasture:"far",
+            trade:{scoutMod:-0.15, farMissBurn:0.75, coldBurn:0.1},   // P37: the far herd is yours tomorrow; the ridge is cold
             fiction:"a split snag on the ridge above the far valley; whoever dens here sees the far herd first",
             cueSick:"the crack smells of old guano", cueAggro:"two big males share the top of the split" },
   culvert:{ name:"the culvert",        sil:"culvert", pasture:"near",
+            trade:{heal:true, sickMult:0.3, contactMult:0.25, aggroMult:0, sizeCap:5},   // P37: cool and dry, you recover here; only a few bats
             fiction:"the pipe under the ranch road, dry at this season, cool and echoing",
             cueSick:"water stands at the low end and the walls sweat", cueAggro:"a heavy bat hangs alone at the mouth, facing in" },
   mango:  { name:"the mango hollow",   sil:"mango",   pasture:"near",
+            trade:{warmMult:1.5, welcome:true, sizeFloor:10, sickMult:2.0},   // P37: big and warm, newcomers welcome; damp, so more fever
             fiction:"the second tree, down by the river, older and wider than yours",
             cueSick:"the hollow is crowded and the floor is soft", cueAggro:"a scarred female drives the young ones to the edge" },
   barn:   { name:"the barn eaves",     sil:"barn",    pasture:"near",
+            trade:{nearFail:-0.08, missBurn:0.5, aggroFloor:0.6},   // P37: the herd right below you; the rafters are fought over
             fiction:"the rafters over the herd's own shed; the cattle sleep right beneath you",
             cueSick:"dust, and a cough somewhere in the dark", cueAggro:"the rafters are claimed beam by beam" } };
 const ROOST_DRAW = ["outpost","culvert","mango","barn"];   // the non-home types a game draws from (shuffled, 2-3 taken)
@@ -663,7 +687,11 @@ const META = {
   "YEARS.lean":     {model:true, why:"thin herds, more bats per wound (Greenhall 1972 re-attacks); values ours", cite:["greenhall1972"]},
   "BAT.outpostDraw": {model:true, why:"P5 draft key, unused by the P5 engine (row 28)", cite:["wilkinson1985a"]},
   "BAT.newcomerNights":{model:true, why:"P5 draft key, unused by the P5 engine (row 29)", cite:["wilkinson1985b"]},
-  "BAT.scoutMod":    {model:true, why:"foraging-area familiarity: the outpost sees the far herd first; value ours (row 30)", cite:["wilkinson1985a"]},
+  "ROOST_TYPES.barn.trade":    {model:true, why:"P37 roost trade (p37/sim/roost_trades.md): roosting over the cattle shortens the commute, so a near bite is easier (nearFail) and a near miss costs less (missBurn, no flight home); the rafters are contested (aggroFloor). Plausible, not sourced: a model trade-off, values tuned in batsim9"},
+  "ROOST_TYPES.mango.trade":   {model:true, why:"P37 roost trade: a big, warm hollow where bonds grow faster (warmMult) and newcomers are groomed back in full (welcome), never small (sizeFloor), but damp and crowded, so twice the fever (sickMult). Plausible, not sourced: a model trade-off, values tuned in batsim9"},
+  "ROOST_TYPES.culvert.trade": {model:true, why:"P37 roost trade: a cool, dry, quiet pipe where you recover (heal), fever is rarer (sickMult) and barely spreads (contactMult), and nobody fights (aggroMult 0), but only a few bats sleep there (sizeCap). Plausible, not sourced: a model trade-off, values tuned in batsim9"},
+  "ROOST_TYPES.outpost.trade": {model:true, why:"P37 roost trade: whoever dens over the far valley hunts it well the next night (scoutMod replaces BAT.scoutMod, farMissBurn: no long flight out), but the exposed ridge costs a small bat heat and blood by dawn (coldBurn). Plausible, not sourced: a model trade-off, values tuned in batsim9"},
+  "BAT.scoutMod":    {model:true, why:"foraging-area familiarity: the outpost sees the far herd first; value ours (row 30). P37: the default only; the outpost's trade (ROOST_TYPES.outpost.trade.scoutMod) replaces it, and the sim reads it the same way", cite:["wilkinson1985a"]},
   "BAT.contactCallTrust":{model:true, why:"P5 draft key; the engine reads roosts.contactCallTrust (row 31)", cite:["carter2016","carter2012"]},
   /* rows 32-34 rescue */
   "BAT.rescueBase":  {model:true, why:"v2 calibration of the donation curve (row 33); the beg pool is present, fed, living roost-mates rolled in trust order (row 32), while roost-mates' own background rescues stay global so no partner dies to a lottery the player never touched (row 34)", cite:["carter2013","wilkinson1984"]},

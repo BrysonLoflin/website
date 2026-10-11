@@ -172,8 +172,9 @@ and a meal taken there pays <span class="wyd-n" data-n="BAT.pts.farFed" data-f="
 points. Against that, your bite is <span class="wyd-n" data-n="BAT.farFail" data-f="spct">+10%</span>
 more likely to fail and a hungry night costs the
 <span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="n">1.5</span> blood flight. In the P37 sim the
-far valley still costs about 7 points on average, pays off on a nearly empty crop, and raises the
-ceiling and the death rate:
+far valley, flown from the hollow, still costs 4 to 6 points on average but pays off on a nearly empty
+crop or a rich night, and raises the ceiling and the death rate (flown from the outpost it is the better
+hunt, see the roosts below):
 several-kilometer excursions are routine (Wilkinson 1985a); every value is
 <span class="wyd-flag">model</span>. Sleeping at the valley outpost scouts the far herd (bite
 <span class="wyd-n" data-n="BAT.scoutMod" data-f="spct">−3%</span> there).</p>
@@ -262,8 +263,38 @@ are the stranger and 0 when a bat you trust at least
 <span class="wyd-n" data-n="BAT.roosts.injuryBlood" data-f="n">0.32</span> blood at once and
 <span class="wyd-n" data-n="BAT.roosts.injuryNights" data-f="w">two</span> dawns of a stiff wing
 (residents guard a roost against strangers, Wilkinson 1985b; rates <span class="wyd-flag">model</span>).
-Mites are a separate roll with a separate cure. The valley outpost overlooks the far valley and
-scouts it: bite <span class="wyd-n" data-n="BAT.scoutMod" data-f="spct">−3%</span> there.</p>
+Mites are a separate roll with a separate cure.</p>
+
+<p><strong>The other roosts.</strong> Each roost you can sleep at besides the hollow offers one trade, an
+upside paid for with a downside, and its card says so in these numbers. The <em>barn eaves</em> hang over
+the herd: the next night a near bite gets
+<span class="wyd-n" data-n="ROOST_TYPES.barn.trade.nearFail" data-f="spct">−8%</span> on its fail chance
+and a calm near miss costs
+<span class="wyd-n" data-n="ROOST_TYPES.barn.trade.missBurn" data-f="bl">17</span> blood instead of
+<span class="wyd-n" data-n="BAT.unfedBurn" data-f="bl">33</span>, but the rafters are fought over (aggression
+at least <span class="wyd-n" data-n="ROOST_TYPES.barn.trade.aggroFloor" data-f="f2">0.60</span>). The
+<em>mango hollow</em> is big and warm: never fewer than
+<span class="wyd-n" data-n="ROOST_TYPES.mango.trade.sizeFloor" data-f="n">10</span> bats, bonds grow
+×<span class="wyd-n" data-n="ROOST_TYPES.mango.trade.warmMult" data-f="n">1.5</span> as fast and newcomers
+are groomed back in full, but it is damp: the dawn fever chance is
+×<span class="wyd-n" data-n="ROOST_TYPES.mango.trade.sickMult" data-f="n">2</span>. The <em>culvert</em> is
+cool and quiet: a fever or a wound clears at the dawn there, the fever chance is
+×<span class="wyd-n" data-n="ROOST_TYPES.culvert.trade.sickMult" data-f="n">0.3</span>, catching it from a
+bat you touch ×<span class="wyd-n" data-n="ROOST_TYPES.culvert.trade.contactMult" data-f="n">0.25</span>, and
+nobody fights, but only
+<span class="wyd-n" data-n="ROOST_TYPES.culvert.trade.sizeCap" data-f="n">5</span> bats at most sleep there.
+The <em>valley outpost</em> overlooks the far valley: the next night a far bite gets
+<span class="wyd-n" data-n="ROOST_TYPES.outpost.trade.scoutMod" data-f="spct">−15%</span> on its fail chance
+and a far miss costs
+<span class="wyd-n" data-n="ROOST_TYPES.outpost.trade.farMissBurn" data-f="bl">25</span> blood instead of
+<span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="bl">50</span>, but the ridge is cold:
+<span class="wyd-n" data-n="ROOST_TYPES.outpost.trade.coldBurn" data-f="bl">3</span> blood gone by dawn.
+These are model trade-offs, plausible (damp, crowded roosts spread disease; a small bat loses heat on an
+exposed perch; roosting by the cattle shortens the commute) but not sourced; every value is
+<span class="wyd-flag">model</span>. Priced in the sim (20,000 seasons a cell): sleeping away for the right
+reason now costs about nothing (a card-reading bat ends within 2 points of one who never leaves), each roost
+pays off in its own situation and loses outside it, and from the outpost the far valley is the better hunt
+every time, which is what the cold night there buys.</p>
 
 <p><strong>The year.</strong> Two things have already happened to the colony when a season opens,
 and they hold all <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> nights: one that
@@ -360,9 +391,9 @@ flagged constants were tuned to get there; no cited number moved.</p>
 /* NIGHT FLIGHT P4: the hero and the notes above read their numbers from bat-data.js once the
    page has loaded, so this copy cannot drift from the constants the engine plays with. The
    static text is the fallback if a key is missing. Formats: pct 28% · spct +8% / −5% · pts 10
-   (unsigned points) · n 0.5 · d1 1.0 · f2 0.60 · sf2 −0.10 · sn +0.25 · w two · W Two. */
+   (unsigned points) · bl 17 (blood out of 100) · n 0.5 · d1 1.0 · f2 0.60 · sf2 −0.10 · sn +0.25 · w two · W Two. */
 document.addEventListener("DOMContentLoaded", function(){
-  var roots; try { roots = {BAT:BAT, COW_TABLE:COW_TABLE, PASTURES:PASTURES, YEARS:YEARS, EVENT_HIDDEN:EVENT_HIDDEN, YEAR_SLOTS:{n:YEAR_SLOTS}}; } catch(e){ return; }
+  var roots; try { roots = {BAT:BAT, COW_TABLE:COW_TABLE, PASTURES:PASTURES, ROOST_TYPES:ROOST_TYPES, YEARS:YEARS, EVENT_HIDDEN:EVENT_HIDDEN, YEAR_SLOTS:{n:YEAR_SLOTS}}; } catch(e){ return; }
   var B = roots.BAT;
   var derived = { storms: B.nights - B.stormStart + 1, doorNights: Math.ceil(B.energyStart / B.unfedBurn),
                   youngFrom: (B.youngNights || 0) + 1, giveKeepPts: Math.round(((B.slider && B.slider.giveKeep) || 0) / B.energyCap * 100),
@@ -383,6 +414,7 @@ document.addEventListener("DOMContentLoaded", function(){
     pct: function(v){ return pct(v) + "%"; },
     spct: function(v){ return sign(v) + pct(v) + "%"; },
     pts: function(v){ return String(pct(v)); },
+    bl: function(v){ return String(Math.round(v / B.energyCap * 100)); },   // P37: blood on the 0 to 100 scale the game shows
     n: function(v){ return String(v); },
     d1: function(v){ return v % 1 === 0 ? v.toFixed(1) : String(v); },
     f2: function(v){ return v.toFixed(2); },

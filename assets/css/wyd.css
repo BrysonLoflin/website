@@ -2144,5 +2144,13 @@ body:has(.theme-bat){ background:#0b1221; }
 .nf-spill.nf-bondcap{ color:var(--g-muted); }
 
 /* ---------- P37 choices C3/B4: the roost card's trade line ---------- */
+/* the long line on laptops, the short one on the phone's compact cards */
 .wyd-roostcard .rc-trade{ display:block; font-size:.76rem; line-height:1.3; color:var(--g-ink); margin-top:.15rem; }
-@media (max-width:600px){ .wyd-roostcards--all .wyd-roostcard .rc-trade{ font-size:.64rem; line-height:1.25; } }
+.wyd-roostcard .rc-trade-s{ display:none; }
+@media (max-width:600px){
+  .wyd-roostcards--all .wyd-roostcard .rc-trade{ display:none; }
+  .wyd-roostcards--all .wyd-roostcard .rc-trade-s{ display:block; font-size:.62rem; line-height:1.25; color:var(--g-ink); }
+}
+/* the trade line carries the roost's character now, so an unvisited roost's scenery line steps aside on
+   the pick (it stays on the locked single card and in the roost's details) */
+.wyd-roostcards--all .wyd-roostcard.unknown:has(.rc-trade) .rc-sub{ display:none; }

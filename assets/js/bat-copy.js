@@ -48,7 +48,7 @@ const COPY = {
   /* P29, Bryson's own wording: "Meals worth 1.3x, less bats, cows are 7% harder to bite, lose 50
      blood if you don't feed." The numbers stay filled from the data so the card cannot drift. */
   huntFarStats:  "+{pts} points a meal. Meals worth {farYield}x (your crop has room for {room} tonight), {farFree}% fewer bats. But cows are {farFail}% harder to bite, and you lose {burnHard} blood if you don't feed.",   // P37: Bryson's P29 line plus the points and the room; {pts} {farYield} {room} {farFree} {farFail} {burnHard}
-  huntFarStatsScouted:"+{pts} points a meal. Meals worth {farYield}x (your crop has room for {room} tonight), {farFree}% fewer bats. But cows are {scoutPct}% harder to bite (you scouted them), and you lose {burnHard} blood if you don't feed.",   // {pts} {farYield} {room} {farFree} {scoutPct} {burnHard}
+  huntFarStatsScouted:"+{pts} points a meal. Meals worth {farYield}x (your crop has room for {room} tonight), {farFree}% fewer bats. Cows are {odds} to bite (you scouted them from the outpost), and you lose {burnHard} blood if you don't feed.",   // {pts} {farYield} {room} {farFree} {odds} {burnHard}
   huntFarSub:    "fat animals nobody bleeds (meals x{farYield}) and about {farFree}% fewer bats at the wounds. The catch: your bite is {farFail}% more likely to fail out there, and a hungry night costs {burnHard} blood for the long flight",   // {farFail} {burnHard}
   huntFarScouted:"{n} fat animals (meals x{farYield}), about {farFree}% fewer bats at the wounds. You watched this herd from the outpost, so a bite there is only {scoutPct}% more likely to fail than at home, not {farFail}%; a hungry night still costs {burnHard} blood for the flight",   // {n} {scoutPct} {farFail} {burnHard} ({scout} = the signed form, unused now)
   huntStormSub:  "one to three animals huddled in the rain, {ticks} dark hours",   // {ticks}
@@ -93,9 +93,23 @@ const COPY = {
   roostFriends:  "your friends here: {names}",   // {names}
   roostSickHere: "you fell ill here",   // (test)
   roostHurtHere: "you were bitten here",   // (test)
-  tradeScout:    "Your far-valley bites from here fail less ({mod}).",   // P37: the outpost card's trade line; {mod}
-  tradeScoutSoon:"Overlooks the far valley: bites there fail less ({mod}) once it opens on night {n}.",   // P37; {mod} {n}
-  tradeNone:     "Nothing here helps you hunt. You come for the bats who sleep here.",   // P37: an away roost with no rule of its own
+  tradeNone:     "Nothing here helps you hunt. You come for the bats who sleep here.",   // P37: an away roost with no trade of its own
+  tradeNoneShort:"No hunting edge",
+  /* P37 roost trades: the card line (desktop) and its short form (the phone card). Every number is live. */
+  tradeBarn:     "Over the herd: tomorrow's bite +{near}%, a miss costs {burn} blood (not {usual}).",   // {near} {burn} {usual}
+  tradeBarnRisk: "Rafters fought over: at least {p}% wound risk.",   // {p}
+  tradeBarnSafe: "Rafters fought over, but a friend there keeps you safe.",
+  tradeBarnShort:"Bite +{near}%, miss {burn} 🩸, wound {p}%+",   // {near} {burn} {p}
+  tradeMango:    "Big and warm ({n}+ bats): bonds grow {warm}x as fast, newcomers groom you back. Damp: about {p}% fever risk.",   // {n} {warm} {p}
+  tradeMangoShort:"Bonds x{warm}, fever ~{p}%",   // {warm} {p}
+  tradeCulvert:  "Cool and dry: fever and wounds clear here, coughs spread {contact}% less, no fights. At most {cap} bats.",   // {contact} {cap}
+  tradeCulvertShort:"Heals you, max {cap} bats",   // {cap}
+  tradeOutpost:  "Tomorrow far bites are {s}% likelier to land, a far miss costs {burn} blood (not {usualFar}). Cold ridge: -{cold} blood by dawn.",   // {s} {burn} {usualFar} {cold}
+  tradeOutpostShort:"Far bite +{s}%, cold -{cold} 🩸",   // {s} {cold}
+  tradeOutpostSoon:"The far valley opens on night {n}.",   // {n}
+  tradeMoon:     "Moon: {moon}.",   // {moon}
+  moonWordDark:  "dark", moonWordDim:"half", moonWordBright:"bright",
+  farHarder:     "{n}% harder", farEasier:"{n}% easier",   // P37: the far button's bite odds, from the outpost they can be easier than at home; {n}
 
   /* ── The flight out ── */
   skip:          "Skip →",
@@ -112,7 +126,7 @@ const COPY = {
   intelEmpty:    "Tap an animal to size it up.",
   intelMeal:     "meal +{yield}",   // (test) {yield}
   termSkill:     "your skill", termMoon:"{moon} moon", termSquall:"squall", termStorm:"storm", termRich:"easy night",
-  termFar:       "far valley", termScout:"scouted", termCalf:"thin calf skin", termWound:"open wound", termDamper:"flying careful", termSick:"feverish",
+  termFar:       "far valley", termScout:"scouted", termHerd:"the herd is below you", termCalf:"thin calf skin", termWound:"open wound", termDamper:"flying careful", termSick:"feverish",
   termHungry:    "hungry",   // (test) P10: an empty crop makes you a worse hunter
   occUnknown:    "another bat is already drinking here, and you don't know her.",   // (test)
   occKnown:      "a shape you know is already drinking here: {name}",   // {name}
@@ -492,6 +506,8 @@ const COPY = {
   hzHeadSick:    "You wake up feverish.",
   hzHeadHurt:    "You wake up bleeding.",
   hzHeadBoth:    "You wake up feverish and bleeding.",
+  hzHeadHealed:  "You wake up well.",   // P37: the culvert
+  hzHealed:      "The cool, still air of the culvert did its work: no fever, no wound.",   // P37
   deKicker:      "Dawn · at the roost",   // (test) the header of a dawn-event popup (squabble, pup, newcomer)
   helpKicker:    "How it works",   // (test)
   helpDawnHead:  "The roost at dawn",

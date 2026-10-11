@@ -88,7 +88,13 @@ const roostName = r=> ROOST_TYPES[G.roosts[r].type].name;
 const presentBats = G=> G.partners.filter(p=> p.alive && p.present);
 const roostResidents = (G, r)=> G.partners.filter(p=> p.alive && p.homeRoost === r);
 /* how fast this roost warms to you: groom and share gains x (warmBase + warmSlope x bondQ) */
-const warmMult = G=>{ const K = BAT.roosts, r = G.roosts[G.myRoost]; return K.warmBase + K.warmSlope * r.bondQ + mods(G).warmAdd; };   // P9: + the year's warm-up bonus
+/* P37 roost trades (build_nightflight/p37/sim/roost_trades.md): each away roost type carries one
+   trade in ROOST_TYPES[type].trade; an absent key is the old rule. tradeVal reads one key for one
+   roost; wokeAt is the roost you slept at before tonight's hunt (the hunt's trades are read there). */
+const tradeOf = (G, id)=>{ const r = G.roosts && G.roosts[id]; return (r && ROOST_TYPES[r.type] && ROOST_TYPES[r.type].trade) || {}; };
+const tradeVal = (G, id, key, d)=>{ const v = tradeOf(G, id)[key]; return v === undefined ? d : v; };
+const wokeAt = G=> (G.run && typeof G.run.woke === "number") ? G.run.woke : G.myRoost;
+const warmMult = G=>{ const K = BAT.roosts, r = G.roosts[G.myRoost]; return (K.warmBase + K.warmSlope * r.bondQ + mods(G).warmAdd) * tradeVal(G, G.myRoost, "warmMult", 1); };   // P9: + the year's warm-up bonus; P37: x the mango hollow's warmth
 /* P6a: the season's rescue curve, P(a fed bat feeds you when you beg) = min(cap, base + slope x trust^K) */
 const rescueP = (G, trust)=>{ const yb = mods(G).rescueBase, base = (yb === null || yb === undefined) ? BAT.rescueBase : yb;   // P9: a year may pin the base
   return Math.min(BAT.rescueCap, base + BAT.rescueSlope * Math.pow(Math.max(0, trust), G.season ? G.season.rescueK : 1)); };
@@ -640,12 +646,13 @@ function hazardLines(G, hz){
   if(hz.sick && hz.from) lines.push(fill(COPY.caughtFrom, {name: hz.from, n: wordN(K.sickNights)}));
   else if(hz.sick) lines.push(fill(COPY.sickDawn, {n: wordN(K.sickNights)}));
   if(hz.hurt) lines.push(fill(COPY.hurtDawn, {blood: "-" + bp(K.injuryBlood), n: wordN(K.injuryNights)}));
+  if(hz.healed) lines.push(COPY.hzHealed);   // P37: the culvert
   return lines;
 }
 function hazardPopup(G, hz){
   const lines = hazardLines(G, hz);
   if(!lines.length) return;
-  popup({kind:"hazard", kicker: COPY.hzKicker, title: hz.sick && hz.hurt ? COPY.hzHeadBoth : hz.sick ? COPY.hzHeadSick : COPY.hzHeadHurt,
+  popup({kind:"hazard", kicker: COPY.hzKicker, title: hz.sick && hz.hurt ? COPY.hzHeadBoth : hz.sick ? COPY.hzHeadSick : hz.hurt ? COPY.hzHeadHurt : COPY.hzHeadHealed,
          body: `<p class="wyd-story wyd-hazard">${lines.map(esc).join(" ")}</p>`});
 }
 const DE_ICON = {squabble:"💢", pup:"🐣", stranger:"🦇", coldsnap:"❄"};
@@ -715,9 +722,10 @@ function genRoosts(years){
   const K = BAT.roosts, sm = yearSizeMult(years);   // P9: a quiet / crowded year scales every roost
   const count = roll() < K.countP4 ? 4 : 3;
   const types = ["hollow"].concat(shuffle(ROOST_DRAW.slice()).slice(0, count - 1));
+  const tr = t=> (ROOST_TYPES[t] && ROOST_TYPES[t].trade) || {};   // P37: the mango hollow is never small, the culvert never big
   return types.map((type, id)=> ({
     id, type,
-    size: Math.round(clamp(normal(K.sizeMean * sm, K.sizeSd), K.sizeMin, K.sizeMax * sm)),
+    size: Math.max(tr(type).sizeFloor || 0, Math.min(tr(type).sizeCap || Infinity, Math.round(clamp(normal(K.sizeMean * sm, K.sizeSd), K.sizeMin, K.sizeMax * sm)))),
     bondQ: roll(), disease: roll(), aggro: roll(),
     known: id === 0, visits: 0, sick:false, hurt:false, cues:null }));
 }
@@ -1158,7 +1166,7 @@ function commitDusk(G, key){
   const R = G.run;
   const storm = G.cond.key === "storm";
   const woke = G.myRoost;
-  R.roost = woke;
+  R.roost = woke; R.woke = woke;   // P37: the hunt's roost trades are read at the roost you woke at
   R.pasture = key; R.far = !!PASTURES[key].far;
   R.scouted = R.far && ROOST_TYPES[G.roosts[woke].type].pasture === "far";
   R.board = dealBoard(G, key);
@@ -1254,7 +1262,14 @@ function begAtRoost(G){
   R.begOutcome = "death";
   R.arrival = "begWait";
 }
-const unfedBurnFor = G=> (G.cond.key === "squall" || G.cond.key === "storm" || G.run.far) ? BAT.unfedBurnHard : BAT.unfedBurn;
+/* P37 trades: a far miss flown from the outpost burns its farMissBurn; a calm near miss from the barn
+   burns its missBurn (no flight home). Storms and squalls keep the hard burn. As batsim9 miss_burn. */
+const unfedBurnFor = G=>{
+  const hard = G.cond.key === "squall" || G.cond.key === "storm" || G.run.far, w = wokeAt(G);
+  if(hard && G.run.far){ const fm = tradeVal(G, w, "farMissBurn", null); if(fm !== null) return fm; }
+  if(hard) return BAT.unfedBurnHard;
+  return tradeVal(G, w, "missBurn", BAT.unfedBurn);
+};
 const damperOn = G=> G.missStreak >= BAT.damperAfter;
 const desperate = G=> G.energy <= BAT.desperateAt;
 
@@ -1266,8 +1281,8 @@ function farTrade(G, scouts){
   return {pts: BAT.pts.farFed, yield: PASTURES.far.yieldMult || 1,
     room: bp(Math.max(0, BAT.energyCap - G.energy)),
     free: Math.round((1 - (PASTURES.far.occMult || 1)) * 100),
-    fail: Math.round((BAT.farFail + (scouts ? BAT.scoutMod : 0)) * 100),
-    burn: bp(BAT.unfedBurnHard)};
+    fail: Math.round((BAT.farFail + (scouts ? tradeVal(G, G.myRoost, "scoutMod", BAT.scoutMod) : 0)) * 100),
+    burn: bp(tradeVal(G, G.myRoost, "farMissBurn", BAT.unfedBurnHard))};
 }
 /* ── scene: dusk (conditions + pasture choice) ── */
 const roundLabel = (G, tail)=> `${G.cond.icon} Night ${G.night} of ${BAT.nights} · ${tail}`;
@@ -1289,7 +1304,8 @@ const SCENE_DUSK = {
        crop the bigger meal is worth nothing), fewer bats, the bite penalty and the long flight's burn */
     const FT = farTrade(G, scouts);
     const farSub = fill(scouts ? COPY.huntFarStatsScouted : COPY.huntFarStats, {pts: FT.pts, farYield: fmtN(FT.yield), room: FT.room,
-      farFree: FT.free, farFail: Math.round(BAT.farFail*100), scoutPct: FT.fail, burnHard: FT.burn});
+      farFree: FT.free, farFail: Math.round(BAT.farFail*100), burnHard: FT.burn,
+      odds: fill(FT.fail > 0 ? COPY.farHarder : COPY.farEasier, {n: Math.abs(FT.fail)})});
     const farData = `data-pts="${FT.pts}" data-yield="${FT.yield}" data-room="${FT.room}" data-free="${FT.free}" data-fail="${FT.fail}" data-burn="${FT.burn}"`;
     let choices;
     if(G.night <= BAT.rampNights)
@@ -1363,7 +1379,7 @@ function roostCards(G){
       <span class="rc-name">${esc(cap(T.name))}</span>
       ${tags.length ? `<span class="rc-tags">${tags.map(t=> `<span class="wyd-ptag${t === COPY.roostUnknown ? "" : " good"}">${t}</span>`).join("")}</span>` : ""}
       <span class="rc-short">${esc(short)}</span>
-      ${trade ? `<span class="rc-trade">${trade.text}</span>` : ""}
+      ${trade ? `<span class="rc-trade">${trade.text}</span><span class="rc-trade-s">${trade.short}</span>` : ""}
       ${body}${guard ? `<span class="rc-guard">${COPY.roostGuard}</span>` : ""}
     </div>`;
   }).join("");
@@ -1377,11 +1393,34 @@ function roostCards(G){
    the other away roosts say plainly that nothing there helps you hunt. */
 function roostTrade(G, r){
   if(!r || r.id === 0) return null;
-  const T = ROOST_TYPES[r.type], key = (T && T.trade) || "none";
-  if(key === "scout") return {key, text: G.night + 1 >= BAT.farFrom
-    ? fill(COPY.tradeScout, {mod: fmtTerm(BAT.scoutMod)})
-    : fill(COPY.tradeScoutSoon, {mod: fmtTerm(BAT.scoutMod), n: BAT.farFrom})};
-  return {key: "none", text: COPY.tradeNone};
+  const T = ROOST_TYPES[r.type], t = (T && T.trade) || {}, K = BAT.roosts, first = !r.known;
+  const none = {key: "none", text: COPY.tradeNone, short: COPY.tradeNoneShort};
+  const v = {usual: bp(BAT.unfedBurn), usualFar: bp(BAT.unfedBurnHard)};
+  if(r.type === "barn" && t.missBurn !== undefined){
+    /* the wound chance at the trade's floor (the roost's own hidden score may be higher), so "at least" */
+    const ally = G.partners.some(p=> p.alive && p.tonightRoost === r.id && p.homeRoost === r.id && p.trust >= K.allyTrust);
+    Object.assign(v, {near: Math.round(-(t.nearFail || 0) * 100), burn: bp(t.missBurn), p: Math.round(roostHurtP(G, r, first, 0) * 100)});
+    if(ally) v.p = 0;
+    return {key: r.type, text: fill(COPY.tradeBarn, v) + " " + (ally ? COPY.tradeBarnSafe : fill(COPY.tradeBarnRisk, v)), short: fill(COPY.tradeBarnShort, v)};
+  }
+  if(r.type === "mango" && t.warmMult !== undefined){
+    /* the roost's disease score is hidden: the chance at its mean (0.5), so "about" */
+    Object.assign(v, {n: t.sizeFloor, warm: fmtN(t.warmMult), p: Math.round(roostSickP(G, r, first, 0.5) * 100)});
+    return {key: r.type, text: fill(COPY.tradeMango, v), short: fill(COPY.tradeMangoShort, v)};
+  }
+  if(r.type === "culvert" && t.heal){
+    Object.assign(v, {cap: t.sizeCap, contact: Math.round((1 - t.contactMult) * 100)});
+    return {key: r.type, text: fill(COPY.tradeCulvert, v), short: fill(COPY.tradeCulvertShort, v)};
+  }
+  if(r.type === "outpost"){
+    const tomorrow = G.night + 1, open = tomorrow >= BAT.farFrom && tomorrow <= BAT.farTo;
+    const mm = moonMod(tomorrow).moon;
+    Object.assign(v, {s: Math.round(-tradeVal(G, r.id, "scoutMod", BAT.scoutMod) * 100), burn: bp(tradeVal(G, r.id, "farMissBurn", BAT.unfedBurnHard)),
+      cold: bp(t.coldBurn || 0), n: BAT.farFrom, moon: COPY["moonWord" + cap(mm)] || mm});
+    const head = tomorrow < BAT.farFrom ? fill(COPY.tradeOutpostSoon, v) + " " : "";
+    return {key: r.type, text: head + fill(COPY.tradeOutpost, v) + (open ? " " + fill(COPY.tradeMoon, v) : ""), short: fill(COPY.tradeOutpostShort, v)};
+  }
+  return none;
 }
 /* P32: the roosts where the beg would find nobody tonight, when you are arriving with no blood. The rule is
    begAtRoost's: present, fed, and trusting you at least rescueMinTrust, or strangerShareTrust on a first night
@@ -1468,7 +1507,9 @@ function biteTerms(G, cow, openWound){
   if(c.key === "squall") add("squall", COPY.termSquall, BAT.squallMod, "BAT.squallMod");
   if(c.rich) add("rich", COPY.termRich, BAT.richMod, "BAT.richMod");
   if(G.run.far) add("far", COPY.termFar, BAT.farFail, "BAT.farFail");
-  if(G.run.scouted) add("scout", COPY.termScout, BAT.scoutMod, "BAT.scoutMod");
+  if(G.run.scouted) add("scout", COPY.termScout, tradeVal(G, wokeAt(G), "scoutMod", BAT.scoutMod), "ROOST_TYPES.outpost.trade");   // P37: the outpost's scouting
+  const nf = G.run.far ? 0 : tradeVal(G, wokeAt(G), "nearFail", 0);   // P37: the barn, the herd right below you
+  if(nf) add("herd", COPY.termHerd, nf, "ROOST_TYPES." + G.roosts[wokeAt(G)].type + ".trade");
   if(COW_TABLE[cow.tier].mod) add("tier", cow.tier === "calf" ? COPY.termCalf : COW_TABLE[cow.tier].label.toLowerCase(), COW_TABLE[cow.tier].mod, "COW_TABLE." + cow.tier);
   if(openWound) add("wound", COPY.termWound, BAT.openWoundMod, "BAT.openWoundMod");
   if(damperOn(G)) add("damper", COPY.termDamper, BAT.damperMod, "BAT.damperMod");
@@ -2101,8 +2142,7 @@ function rollRoostHazards(G){
   const K = BAT.roosts, R = G.run, r = G.roosts[G.myRoost], first = !r.known;
   const hz = {first, sick:false, hurt:false, cues:[], sickOver:false, hurtOver:false};
   // sickness: crowding and the roost's hidden disease score; newcomers meet new pathogens
-  let ps = K.sickBase + K.sickCrowd*(r.size/K.sizeMax) + K.sickRisk*r.disease;
-  if(first) ps *= K.sickFirst;
+  let ps = roostSickP(G, r, first, r.disease);   // P37: x the roost's sickMult
   if(G.myRoost === 0 && G.night > 1) ps *= K.sickHome;
   if(!G.sick && roll() < ps){ G.sick = K.sickNights; r.sick = true; hz.sick = true; G.ledger.sickDawns++;
     log(`Night ${G.night}: you fell ill at ${roostName(G.myRoost)}.`, "bad"); }
@@ -2112,7 +2152,7 @@ function rollRoostHazards(G){
   G.pendingSick = null;
   // aggression: a resident you trust at your side deters it; a stranger is fair game
   const ally = G.partners.some(p=> p.alive && p.present && !p.visitor && p.trust >= K.allyTrust);
-  const pa = ally ? 0 : (K.aggroBase + K.aggroRisk*Math.max(r.aggro, mods(G).aggroFloor)) * (first ? K.aggroFirst : 1);
+  const pa = ally ? 0 : roostHurtP(G, r, first, r.aggro);   // P37: the roost's aggroFloor and aggroMult
   if(!G.hurt && roll() < pa){
     G.hurt = K.injuryNights; r.hurt = true; hz.hurt = true; G.ledger.hurtDawns++;
     G.energy = Math.max(Math.min(G.energy, K.injuryFloor), G.energy - K.injuryBlood);   // P32: a bite never GIVES blood
@@ -2131,7 +2171,29 @@ function rollRoostHazards(G){
   }
   r.visits++;
   hz.sickOver = G.sickOver; hz.hurtOver = G.hurtOver; G.sickOver = false; G.hurtOver = false;
+  /* P37 trades, after the hazard roll and before the dawn's stamina (as batsim9): the culvert clears a
+     fever and a wound; the outpost's exposed ridge costs a little blood by dawn */
+  const TR = tradeOf(G, G.myRoost);
+  if(TR.heal && G.myRoost !== 0 && (G.sick || G.hurt || G.pendingSick)){
+    hz.healed = true; hz.sick = false; hz.hurt = false; hz.from = null; hz.sickOver = false; hz.hurtOver = false;
+    G.sick = 0; G.hurt = 0; G.pendingSick = null;
+    log(`Night ${G.night}: the cool of ${roostName(G.myRoost)} cleared your fever and wounds.`, "good");
+  }
+  if(TR.coldBurn && G.myRoost !== 0){
+    const before = G.energy; G.energy = Math.max(0, G.energy - TR.coldBurn); hz.cold = before - G.energy;
+    if(hz.cold > 0) log(`Night ${G.night}: a cold night at ${roostName(G.myRoost)}: -${bp(hz.cold)} blood.`, "bad");
+  }
   R.hazard = hz;
+}
+/* P37: the dawn hazards' two chances at a roost, shared by the roll and the roost card. disease and
+   aggro are the roost's hidden scores when rolling; the card passes the mean or the trade's floor. */
+function roostSickP(G, r, first, disease){
+  const K = BAT.roosts;
+  return (K.sickBase + K.sickCrowd*(r.size/K.sizeMax) + K.sickRisk*disease) * (first ? K.sickFirst : 1) * tradeVal(G, r.id, "sickMult", 1);
+}
+function roostHurtP(G, r, first, aggro){
+  const K = BAT.roosts;
+  return (K.aggroBase + K.aggroRisk*Math.max(aggro, mods(G).aggroFloor, tradeVal(G, r.id, "aggroFloor", 0))) * (first ? K.aggroFirst : 1) * tradeVal(G, r.id, "aggroMult", 1);
 }
 function flyHome(G){
   rollRoostHazards(G);
@@ -2677,7 +2739,7 @@ function reciprocate(p, pr){
   if(BAT.roosts.warmRecip) pr *= warmMult(G);
   if(G.sick) pr *= BAT.roosts.sickGroomBack;
   if(p.cough) pr *= BAT.season.coughGroomBack;   // P6a: a coughing bat grooms back less
-  if(G.run && G.run.newRoost && !mods(G).strangerEase) pr *= BAT.roosts.strangerRecip;   // P9: unless the year makes strangers welcome
+  if(G.run && G.run.newRoost && !mods(G).strangerEase && !tradeVal(G, G.myRoost, "welcome", false)) pr *= BAT.roosts.strangerRecip;   // P37: the mango hollow welcomes newcomers   // P9: unless the year makes strangers welcome
   if(roll() < Math.min(BAT.recipCap, pr)){
     G.hygiene = Math.min(1, G.hygiene + BAT.groomBackHyg);
     // P36 visual-only change in a logic function: the groom-back stream is green and round like every groom
@@ -2703,7 +2765,7 @@ function reciprocate(p, pr){
    are already ill (you cannot catch it twice) or the season carries nothing to catch. */
 function catchP(G, p){
   if(!G.season || G.sick || G.night < BAT.season.contagionFrom) return 0;   // P32: nothing to catch on the ramp nights
-  return Math.min(0.95, BAT.season.contactSick * G.season.contagion * (p.cough ? BAT.season.sickBatMult : 1));
+  return Math.min(0.95, BAT.season.contactSick * G.season.contagion * (p.cough ? BAT.season.sickBatMult : 1) * tradeVal(G, G.myRoost, "contactMult", 1));   // P37: the culvert
 }
 /* ── P26 the continuous give/groom bars ──
    Every curve here is BAT.slider, solved in bat-data.js from the quick groom, the long groom and
@@ -2846,7 +2908,7 @@ function recipMods(G, p, pr){
   if(BAT.roosts.warmRecip) pr *= warmMult(G);
   if(G.sick) pr *= BAT.roosts.sickGroomBack;
   if(p.cough) pr *= BAT.season.coughGroomBack;
-  if(G.run && G.run.newRoost && !mods(G).strangerEase) pr *= BAT.roosts.strangerRecip;
+  if(G.run && G.run.newRoost && !mods(G).strangerEase && !tradeVal(G, G.myRoost, "welcome", false)) pr *= BAT.roosts.strangerRecip;   // P37: the mango hollow welcomes newcomers
   return pr;
 }
 /* what a groom of this size buys, in the words the player reads under the bar */
@@ -3256,7 +3318,8 @@ function sleepApply(G){
   if(G.season && !G.sick && G.contacts && G.contacts.length && G.night >= BAT.season.contagionFrom){   // P32
     const S = BAT.season;
     let pNone = 1;
-    G.contacts.forEach(c=>{ pNone *= 1 - Math.min(0.95, S.contactSick * G.season.contagion * (c.cough ? S.sickBatMult : 1)); });
+    const cm = tradeVal(G, G.myRoost, "contactMult", 1);   // P37: coughs barely spread in the culvert
+    G.contacts.forEach(c=>{ pNone *= 1 - Math.min(0.95, S.contactSick * G.season.contagion * (c.cough ? S.sickBatMult : 1) * cm); });
     if(roll() < 1 - pNone){
       const worst = G.contacts.slice().sort((a,b)=> (b.cough?1:0) - (a.cough?1:0))[0];
       G.pendingSick = worst.name;
@@ -3467,7 +3530,7 @@ if(DEBUG_CITES){
     else if(Array.isArray(v)) v.forEach((x, i)=> walk(x, p + "[" + i + "]"));
     else if(v && typeof v === "object") Object.keys(v).forEach(k=> walk(v[k], p + "." + k));
   };
-  walk(BAT, "BAT"); walk(COW_TABLE, "COW_TABLE"); walk(PASTURES, "PASTURES"); walk(RIVALS, "RIVALS"); walk(EVENTS, "EVENTS"); walk(YEARS, "YEARS"); walk(YEAR_SLOTS, "YEAR_SLOTS");
+  walk(BAT, "BAT"); walk(COW_TABLE, "COW_TABLE"); walk(PASTURES, "PASTURES"); walk(ROOST_TYPES, "ROOST_TYPES");   // P37: the roost trades walk(RIVALS, "RIVALS"); walk(EVENTS, "EVENTS"); walk(YEARS, "YEARS"); walk(YEAR_SLOTS, "YEAR_SLOTS");
   window.WYD_CITES_REPORT = {noProv, missing, badCite};
   console.log("[cites] noProv", JSON.stringify(noProv), "missing", JSON.stringify(missing), "badCite", JSON.stringify(badCite));
 }
