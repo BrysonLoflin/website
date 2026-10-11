@@ -3075,7 +3075,7 @@ function netSeats(G, members, off, ring){
 function netLayout(G){
   const L = netList(G), key = netRingKey(G, L);
   const alive = L.filter(p=> p.alive).length, crowded = alive > NET.crowdAt;
-  let inner, outer, fresh = false;
+  let inner, outer;
   const byId = {}; L.forEach(p=> byId[p.id] = p);
   if(G.netRing && G.netRing.key === key && G.netRing.ang && G.netRing.inner.every(id=> byId[id]) && G.netRing.outer.every(id=> byId[id])){
     inner = G.netRing.inner.map(id=> byId[id]); outer = G.netRing.outer.map(id=> byId[id]);
@@ -3088,7 +3088,6 @@ function netLayout(G){
     const kept = p=> prior[p.id] && prior[p.id].r === "out" && Math.abs(prior[p.id].a - ang[p.id]) < 1e-3;
     const walk = outer.filter(kept).concat(outer.filter(p=> !kept(p))).map(p=> p.id);
     G.netRing = {key, inner: inner.map(p=> p.id), outer: outer.map(p=> p.id), ang, walk, lab:{}};
-    fresh = true;
   }
   const ANG = G.netRing.ang;
   const B = netBox();
@@ -3102,22 +3101,28 @@ function netLayout(G){
      any outer node around its ellipse until it clears everything already placed. This reads only
      the frozen angles, so it lands in the same place on every redraw of the dawn. */
   const clashes = (q, o)=> Math.hypot(q.x - o.x, q.y - o.y) < q.r + o.r + 6;
-  const placed = inner.map(p=> pos[p.id]);
-  (G.netRing.walk ? G.netRing.walk.map(id=> byId[id]).filter(Boolean) : outer).forEach(p=>{
-    const q = pos[p.id];
-    for(let t = 0; t < 36 && placed.some(o=> clashes(q, o)); t++){
-      q.a += Math.PI / 18;
-      q.x = B.cx + B.ox * Math.cos(q.a);
-      q.y = B.cy + B.oy * Math.sin(q.a);
-    }
-    placed.push(q);
-    /* P37: on the dawn's first layout a walked node keeps the walked angle as her seat, so the next
-       dawn starts her there (and this dawn's redraws need no walk at all) */
-    if(fresh && q.a !== ANG[p.id]){
-      ANG[p.id] = Math.round(normA(q.a) * 1e4) / 1e4;
-      const book = G.netSeat && G.netSeat[G.myRoost]; if(book) book[p.id] = {a: ANG[p.id], r: "out"};
-    }
-  });
+  /* P37: the walk runs once per dawn per box (phone or desktop) and its result is kept in
+     G.netRing.walked, so every later redraw of the dawn draws the same places without walking again;
+     the walked angle also becomes that dot's seat, so the next dawn starts her where she was drawn */
+  const kind = netPhone() ? "ph" : "dt";
+  G.netRing.walked = G.netRing.walked || {};
+  const W = G.netRing.walked[kind];
+  const putOut = (q, a)=>{ q.a = a; q.x = B.cx + B.ox * Math.cos(a); q.y = B.cy + B.oy * Math.sin(a); };
+  if(W){
+    outer.forEach(p=>{ if(typeof W[p.id] === "number") putOut(pos[p.id], W[p.id]); });
+  } else {
+    /* only the first box drawn this dawn writes seats, so a resize cannot move tomorrow's seats */
+    const W2 = {}, book = Object.keys(G.netRing.walked).length ? null : (G.netSeat && G.netSeat[G.myRoost]);
+    const placed = inner.map(p=> pos[p.id]);
+    (G.netRing.walk ? G.netRing.walk.map(id=> byId[id]).filter(Boolean) : outer).forEach(p=>{
+      const q = pos[p.id];
+      for(let t = 0; t < 36 && placed.some(o=> clashes(q, o)); t++) putOut(q, q.a + Math.PI / 18);
+      placed.push(q);
+      W2[p.id] = Math.round(normA(q.a) * 1e4) / 1e4;
+      if(book && W2[p.id] !== ANG[p.id]) book[p.id] = {a: W2[p.id], r: "out"};
+    });
+    G.netRing.walked[kind] = W2;
+  }
   return {list:L, inner, outer, pos, crowded};
 }
 const nodePos = pid=>{ const q = netLayout(G).pos[pid], B = netBox(); return q ? {x:q.x, y:q.y} : {x:B.cx, y:B.cy}; };
