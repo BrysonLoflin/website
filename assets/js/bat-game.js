@@ -872,7 +872,7 @@ function wydHud(){
   h.innerHTML = `<div class="wyd-ghud">
     <div class="gstat wyd-c-night" ${tip("night")}><span class="gl">${fill(onPhone() ? COPY.hudNightShort : COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})}</span><span class="gv">${G.night}<span class="wyd-of">/${BAT.nights}</span></span></div>
     <div class="gstat wyd-c-blood" data-pts="${bp(G.energy)}" ${tip("blood")}><span class="gl">${fill(COPY.hudBlood, {n: bp(G.energy)})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-bloodbar wyd-bar1">${cells}</div></div>
-    <div class="gstat wyd-c-stam" data-pct="${pctI(staminaFrac(G))}" ${tip("stamina")}><span class="gl">${fill(COPY.hudStamina, {n: pctI(staminaFrac(G))})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-pips wyd-stam wyd-bar1">${pips}</div></div>
+    <div class="gstat wyd-c-stam${G.scene === "dawn" ? "" : " wyd-stam-idle"}" data-pct="${pctI(staminaFrac(G))}" ${tip("stamina", G.scene === "dawn" ? "" : " " + COPY.tipStaminaNight)}><span class="gl">${fill(COPY.hudStamina, {n: pctI(staminaFrac(G))})}${onPhone() ? "" : `<span class="wyd-of">/${BLOOD_MAX}</span>`}</span><div class="wyd-pips wyd-stam wyd-bar1">${pips}</div></div>
     <div class="gstat wyd-c-mite" ${tip(G.parasites ? "mites" : "groomed")}><span class="gl">${G.parasites ? COPY.hudMites : fill(COPY.hudMiteRisk, {n: 100 - hygPct})}</span><div class="wyd-bloodbar wyd-hyg${G.parasites ? " bad" : (G.hygiene < BAT.infestBelow ? " warn" : "")}"><i><b style="transform:scaleX(${G.parasites ? 1 : (1 - (G.hygiene||0)).toFixed(2)})"></b></i></div></div>
     ${skillHud(G)}
     ${state ? `<div class="gstat wyd-hudstate" ${tip("state")}>${state}</div>` : ""}
@@ -1232,7 +1232,9 @@ function friendFeed(G){
 /* the arrival at the roost you picked: the beg (no blood left) or a friend's meal, then the dawn */
 function resolveArrival(G){
   const R = G.run;
-  if(R.fedTonight || G.energy > 0){
+  /* P37 A11: arriving with no blood means the beg, fed or not. A meal smaller than the mite drain used
+     to end a fed night at 0 with no beg (a free night at zero). Every other path rolls exactly as before. */
+  if(G.energy > 0){
     if(!R.fedTonight) friendFeed(G);
     R.arrival = "dawn";
     flyHome(G);
@@ -2418,9 +2420,9 @@ const SCENE_RESCUE = {
       <p class="wyd-story">${R.young ? fill(COPY.rescueYoung, {name: esc(R.savior), n: BAT.youngNights + 1}) : fill(COPY.rescueStory, {name: esc(R.savior)})}</p>
       <div class="wyd-reallife"><span class="rl-k">${COPY.realLife}</span><div>${COPY.rescueReal}</div>
       <span class="cite">${CITES.wilkinson1984} · ${CITES.carter2013}</span></div>
-      <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.nextDawn}</button></div>`;
+      <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.rescueBtn}</button></div>`;
   },
-  choices: ()=> [{id:"wyd-next", apply: flyHome, goto:"dawn"}],
+  choices: ()=> [{id:"wyd-next", apply: flyHome, goto:"dawn"}],   // P37 A11: the button no longer says "Fly home at dawn" (you begged at the roost)
 };
 
 /* ── scene: death (no blood left, no one came) ── */
@@ -3065,6 +3067,7 @@ const SCENE_DAWN = {
       if(/grooms you back/.test(G.lastAct)) setTimeout(()=> sfx("good"), 1300);
       G.fx = {pid: p.id, kind:"groom", n: Math.max(1, Math.min(3, Math.round(f / SL().quickAt)))};
       SLPOS = {pid:null, groom:null, give:null};
+      wydSaveRun(G);   // P37 A11: a reload at dawn keeps this groom (the dice are already spent)
       redrawDawn();
     };
     const doGive = (f)=>{
@@ -3103,6 +3106,7 @@ const SCENE_DAWN = {
       }
       G.fx = {pid: p.id, kind:"share", n: Math.max(1, Math.min(3, Math.round(blood / BAT.shares[0].blood)))};
       SLPOS = {pid:null, groom:null, give:null};
+      wydSaveRun(G);   // P37 A11: a reload at dawn keeps this gift
       redrawDawn();
     };
     ["groom", "give"].forEach(kind=>{

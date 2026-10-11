@@ -205,6 +205,7 @@ const COPY = {
 
   /* ── No blood left: saved, or not ── */
   rescueHead:    "Saved!",   // (test) keep "Saved"
+  rescueBtn:     "On to the dawn →",   // P37 A11: the rescue card's button (you begged at the roost, so "Fly home at dawn" was wrong)
   rescueYoung:   "You're young, and the colony knows it. {name} fed you tonight without being asked twice. From night {n} you have to earn it.",   // P32; {name} {n}
   deathBtn:      "See how it went →",   // P32: the death card's button (it used to say Fly home at dawn)
   /* P29 the beg, played out one bat at a time (Bryson asked for anticipation). */
@@ -562,6 +563,7 @@ const COPY = {
   condTagBright: "· full moon", condTagDim:"· half moon", condTagDark:"· no moon",   // (test) the word beside the night's icon
   tipBlood:      "The blood you are carrying, out of {cap}. An unfed night costs you {burn} of it, and at zero you have to beg. A meal never takes you past {cap}, so anything above the end of the bar is spilled.",   // {cap} {burn}
   tipTicks:      "Dark hours left tonight. Approaching an animal costs one, waiting costs one. At zero you fly home.",
+  tipStaminaNight:"Stamina is spent at dawn. What you see is what last dawn left; you get your new stamina when you land at a roost.",   // P37 A11: appended to the stamina tip during the night
   tipStamina:    "What you have left to spend on other bats this dawn, out of {full}. Grooming spends whatever you set the bar to, and bringing up blood spends the same again. You get the whole {full} back at the next dawn, so there is no saving it. You start short when you are hungry ({lowCost} less at {lowAt} blood or under), feverish ({sickCost} less) or carrying a wound ({hurtCost} less).",   // {full} {lowAt} {lowCost} {sickCost} {hurtCost}
   tipGroomed:    "Mite risk climbs the longer nobody grooms you. Past {thr}%, mites can move in and drain {drain} 🩸 every night. Being groomed BACK is the lever: groom a bat and she may return it, which brings your risk down.",   // {thr} {drain}
   tipMites:      "Mites are draining {drain} blood every night. Get a roost-mate to groom you to clear them.",   // {drain}  P37: read out of 100 like every other blood

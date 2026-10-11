@@ -2123,3 +2123,4 @@ body:has(.theme-bat){ background:#0b1221; }
 .wyd-intel .wyd-mealfits{ font-size:.72rem; color:var(--g-warm); margin:.05rem 0 0; }
 @media (max-width:600px){ .wyd-intel.wyd-partner[data-cow] .wyd-mealfits{ display:none; } }   /* phones read it on the floating card's meal bar */
 .wyd-saved{ border-left:3px solid var(--g-good); padding-left:.7rem; }   /* P37 A10: a roost-mate saved while you slept */
+.wyd-ghud .gstat.wyd-c-stam.wyd-stam-idle .wyd-pips{ opacity:.4; }   /* P37 A11: stamina is a dawn quantity; during the night it rests */
