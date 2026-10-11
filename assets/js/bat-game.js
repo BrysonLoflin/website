@@ -479,7 +479,7 @@ function stageOff(){
   if(STAGE){ STAGE.destroy(); STAGE = null; }
   STAGE_KEY = ""; STAGE_AT = null; STAGE_DECOR = false;
   const h = $("#wyd-stagehost");
-  if(h){ h.hidden = true; delete h.dataset.beat; delete h.dataset.outcome; }
+  if(h){ h.hidden = true; delete h.dataset.beat; delete h.dataset.outcome; delete h.dataset.decor; }
 }
 stageHost();
 /* P37 (cross-browser): the play state mirrored onto <html> as classes, so layout rules that matter
@@ -535,7 +535,17 @@ function decorStage(G, id){
   }
   if(!st) return null;
   STAGE_DECOR = true;
-  try{ st.choice(false); st.select(null); st.look("roost", 0); }catch(e){}
+  const host = $("#wyd-stagehost"); if(host) host.dataset.decor = "1";   // tests tell a decorative stage from a play one
+  try{
+    st.choice(false); st.select(null); st.look("roost", 0);
+    /* the night summary: the bat is home. Under reduced motion (or a skipped flight) the flight home
+       never played, so the live stage still has her at the herd: put her home now, without a flight */
+    if(id === "night"){
+      st.setPhase("dawn");
+      st.caption(COPY.capHome, G.run && G.run.fedTonight ? "Fed and heavy, your bat is home at the roost" : "Your bat is home at the roost");
+      if(STAGE_AT !== null){ st.home(3, !!(G.run && G.run.fedTonight)).then(()=>{ try{ st.settle(); }catch(e){} }); STAGE_AT = null; }   // 3ms: a jump, not a flight
+    }
+  }catch(e){}
   return st;
 }
 /* P35 (Bryson, 2026-09-09: "the cattle in the feeding period look way too small, well everything in
