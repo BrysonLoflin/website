@@ -2426,7 +2426,8 @@ body:has(.theme-bat){ background:#0b1221; }
 /* 8. A maximised browser on a 1366x768 laptop is 657px tall: the stage's floor gives a little more there
    (fitStage still grows it into any room the scene leaves) */
 @media (min-width:601px) and (max-height:700px){
-  .wyd-stage{ height:clamp(120px, 19vh, 200px); }
+  .wyd-stage{ height:clamp(104px, 16vh, 200px); }
+  .wyd-scene .wyd-intel{ max-height:calc(100vh - 480px); }
   .gpage.wyd-playing .g-main{ padding-top:.45rem; padding-bottom:.45rem; }
   .wyd-scene{ padding-top:.6rem; padding-bottom:.6rem; }
   .wyd-approachbtn{ padding:.6rem 1rem; }
