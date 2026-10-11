@@ -221,7 +221,8 @@ function yearVars(k){
   return {occ: fmtN(Y.occMult || 1), mult: fmtN(Y.yieldMult || 1), groom: fmtN(Y.groomMult || 1),
           size: fmtN(Y.sizeMult || 1), free: Y.freeBondsAdd || 0, cough: fmtN(Y.coughMult || 1),
           max: Y.maxCows || 0, switch: Math.round((Y.switchP != null ? Y.switchP : S.switchLo) * 100),
-          rescue: fmtN(Y.rescueK != null ? Y.rescueK : 1)};
+          rescue: fmtN(Y.rescueK != null ? Y.rescueK : 1),
+          bite: Math.round((BAT.roosts.aggroBase + BAT.roosts.aggroRisk * (Y.aggroFloor || 0)) * 100)};   // P37 A8: the rough year's dawn bite, at least
 }
 function yearCard(k){
   const Y = YEARS[k], K = cap(k), v = yearVars(k);
@@ -268,10 +269,19 @@ function activeMods(G){
   return m;
 }
 const mods = G=> G.mods || (G.mods = activeMods(G));
+/* P37 A8: numbers some event texts quote, computed from bat-data so the card says what the engine does:
+   {bite} the dawn bite chance a dominant bat brings (aggroBase + aggroRisk x her aggression), {save} how
+   much less stamina a cold-snap groom costs (it scales every groom by longCost / groomLong.cost) */
+function eventExtraVars(k){
+  const E = EVENTS[k], K = BAT.roosts;
+  if(k === "dominant") return {bite: Math.round((K.aggroBase + K.aggroRisk * E.aggro) * 100)};
+  if(k === "coldsnap") return {save: Math.round((1 - E.longCost / BAT.groomLong.cost) * 100)};
+  return {};
+}
 /* the HUD's line under each badge: the drawn amount in words */
 function eventHud(ev){
   const E = EVENTS[ev.key], P = ev.p, k = ev.key, K = k.charAt(0).toUpperCase() + k.slice(1);
-  const v = {n: P.nights, nights: P.nights, pct: P.frac ? Math.round(P.frac*100) : "", mult: E.yieldMult, max: E.maxCows, cost: E.longCost};
+  const v = Object.assign({n: P.nights, nights: P.nights, pct: P.frac ? Math.round(P.frac*100) : "", mult: E.yieldMult, max: E.maxCows, cost: E.longCost}, eventExtraVars(k));
   if(k === "drive") v.n = E.extra;
   if(k === "newcomers") v.n = P.per;
   if(k === "mites") v.mult = E.decayMult;
@@ -328,7 +338,7 @@ function fireEvents(G){
     } else {
       ev.left = P.nights;
       if(k === "plague"){ G.partners.forEach(p=>{ if(p.alive) p.cough = P.nights; }); G.sick = Math.max(G.sick, P.nights); }
-      const v = {n: P.nights, nights: P.nights, mult: E.yieldMult, max: E.maxCows, cost: E.longCost};
+      const v = Object.assign({n: P.nights, nights: P.nights, mult: E.yieldMult, max: E.maxCows, cost: E.longCost}, eventExtraVars(k));
       if(k === "drive") v.n = E.extra;
       text = fill(COPY["ev" + K + "Text"], v);
       log(`Night ${G.night}: ${COPY["ev" + K + "Title"]}`);
@@ -656,10 +666,18 @@ function eventPopup(G, ev, again){
 }
 function hiddenEventPopup(){ popup({kind:"event", kicker: COPY.evHiddenHead, title: COPY.evHiddenTitle, body: `<p class="wyd-story">${COPY.evHiddenSub}</p>`}); }
 /* the dawn hazards (the sound already played on entering the dawn) */
+/* P37 A8: what a fever does, in the numbers the engine uses (sickStamina of staminaPerNight, the
+   groom-back factor, the bite term, no sharing), for the fever popup */
+function feverVars(){
+  const K = BAT.roosts;
+  return {n: wordN(K.sickNights), stam: Math.round(K.sickStamina * 100 / BAT.staminaPerNight),
+          back: Math.round(K.sickGroomBack * 100), bite: Math.round(K.sickMod * 100)};
+}
 function hazardLines(G, hz){
   const K = BAT.roosts, s = n=> n === 1 ? "" : "s", lines = [];
-  if(hz.sick && hz.from) lines.push(fill(COPY.caughtFrom, {name: hz.from, n: wordN(K.sickNights)}));
-  else if(hz.sick) lines.push(fill(COPY.sickDawn, {n: wordN(K.sickNights)}));
+  const fv = feverVars();   // P37 A8: the popup names every effect of a fever, from bat-data
+  if(hz.sick && hz.from) lines.push(fill(COPY.caughtFrom, Object.assign({name: hz.from}, fv)));
+  else if(hz.sick) lines.push(fill(COPY.sickDawn, fv));
   if(hz.hurt) lines.push(fill(COPY.hurtDawn, {blood: "-" + bp(K.injuryBlood), n: wordN(K.injuryNights)}));
   return lines;
 }
@@ -838,7 +856,7 @@ function wydHud(){
       lowCost: Math.round(100 / BAT.staminaPerNight),
       sickCost: Math.round(BAT.roosts.sickStamina * 100 / BAT.staminaPerNight),
       hurtCost: Math.round(BAT.roosts.injuryStamina * 100 / BAT.staminaPerNight)}),
-    groomed: fill(COPY.tipGroomed, {thr: Math.round(BAT.infestBelow*100), drain: bp(BAT.parasiteDrain)}), mites:COPY.tipMites, roost:COPY.tipRoost, score:COPY.tipScore, state:COPY.tipState, sound:COPY.tipSound};
+    groomed: fill(COPY.tipGroomed, {thr: Math.round(BAT.infestBelow*100), drain: bp(BAT.parasiteDrain)}), mites:fill(COPY.tipMites, {drain: bp(BAT.parasiteDrain)}), roost:COPY.tipRoost, score:COPY.tipScore, state:COPY.tipState, sound:COPY.tipSound};
   const tip = (k, extra)=> `data-tip="${esc(T[k] + (extra || ""))}" title="${esc(T[k] + (extra || ""))}" tabindex="0"`;
   h.innerHTML = `<div class="wyd-ghud">
     <div class="gstat wyd-c-night" ${tip("night")}><span class="gl">${fill(onPhone() ? COPY.hudNightShort : COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})}</span><span class="gv">${G.night}<span class="wyd-of">/${BAT.nights}</span></span></div>
@@ -1028,6 +1046,7 @@ const condTag = G=> (G.cond && COPY["condTag" + cap(G.cond.key)]) || "";
 /* the resting "tap any bar" nudge: night 1 only, and never on the dawn, whose phone layout is
    built to a few pixels of spare height (P23/P24). */
 const restOn = G=> !!G && G.night <= 1 && G.scene !== "dawn";
+const droughtOn = G=> (G.events || []).some(ev=> ev.key === "drought" && ev.fired && ev.left > 0);
 function rollConditions(night){
   const m = moonMod(night);
   const vars = {burnHard: bp(BAT.unfedBurnHard), burn: bp(BAT.unfedBurn), stormTicks: BAT.stormTicks, ticks: BAT.ticks};
@@ -1038,7 +1057,9 @@ function rollConditions(night){
     return mk("storm", m.mod + BAT.stormMod, true, false, night === BAT.nights ? COPY.condStormLast : COPY.condStormMore);
   if(night > BAT.rampNights && night < BAT.stormStart && roll() < BAT.squallP)
     return mk("squall", m.mod + BAT.squallMod, true, false);
-  if(m.mod === 0 && roll() < BAT.richP)
+  /* P37 A8: no "the herd moved into the near valley" while a drought thins the herds. The roll is still
+     made and its result ignored, so a drought changes nothing else in the night's dice. */
+  if(m.mod === 0 && roll() < BAT.richP && !droughtOn(G))
     return mk("rich", BAT.richMod, false, true);
   return mk(m.moon, m.mod, false, false);
 }
@@ -2178,7 +2199,7 @@ const SCENE_NIGHT = {
     }
     if(R.mitesNew) C.push(chipEl(fill(COPY.chipMitesIn, {drain: bp(BAT.parasiteDrain)}), "hot"));
     else if(R.mitesCost) C.push(chipEl(fill(COPY.chipMitesCost, {drain: bp(BAT.parasiteDrain)}), "hot"));
-    if(!R.fed && G.energy <= BAT.desperateAt && G.energy > 0) C.push(chipEl(COPY.chipHungry, "hot"));
+    if(!R.fed && G.energy <= BAT.desperateAt && G.energy > 0 && G.night < BAT.nights) C.push(chipEl(COPY.chipHungry, "hot"));   // P37 A8: there is no next night after the last
     if(damperOn(G)) C.push(chipEl(COPY.chipDamper, "", fill(COPY.damperNote, {n: G.missStreak, mod: fmtTerm(BAT.damperMod)})));
     return `<div class="wyd-round">${roundLabel(G, "foraging")}</div>
       <h3>${head}</h3>
@@ -2953,7 +2974,7 @@ const SCENE_DAWN = {
     const away = roostResidents(G, G.myRoost).filter(p=> !p.present && p.trust >= K.knownTrust);
     const visitors = present.filter(p=> p.visitor);
     const roostLine = `<p class="wyd-story wyd-roostline"><strong>${fill(COPY.dawnAt, {roost: esc(roostName(G.myRoost))})}</strong>${
-        hz.first && G.myRoost !== 0 ? " " + COPY.dawnNew : ""}${
+        hz.first && G.myRoost !== 0 ? " " + (mods(G).strangerEase ? COPY.dawnNewEase : COPY.dawnNew) : ""}${
         hz.first && hz.cues && hz.cues.length ? " " + fill(COPY.dawnCues, {cues: esc(hz.cues.join("; "))}) : ""}${
         away.length ? " " + fill(COPY.dawnAway, {names: away.map(p=> esc(p.name)).join(", "), isare: away.length > 1 ? "They are" : "She is", they: away.length > 1 ? "they" : "she"}) : ""}${
         visitors.length ? " " + fill(COPY.dawnVisitors, {names: visitors.map(p=> esc(p.name)).join(", ")}) : ""}${

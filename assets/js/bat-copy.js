@@ -235,7 +235,8 @@ const COPY = {
   /* ── Dawn: the roost ── */
   dawnHead:      "Dawn. Who do you look after?",
   dawnAt:        "You hang at {roost}.",   // (test) keep "You hang at"; {roost}
-  dawnNew:       "Your first dawn here. The residents give you room, not warmth: strangers get groomed back half as often, and nobody here feeds a beggar they barely know.",   // (test) keep "Your first dawn here"
+  dawnNew:       "Your first dawn here. The residents give you room, not warmth: this dawn they groom a stranger back half as often.",   // (test) keep "Your first dawn here"; P37 A8: the stranger beg rule has already passed by the time you read this
+  dawnNewEase:   "Your first dawn here. It is a restless year, so nobody minds a stranger.",   // P37 A8: the same line in a restless year
   dawnCues:      "You notice: {cues}.",   // {cues}
   dawnAway:      "Away tonight: {names}. {isare} sleeping at another roost, so {they} cannot feed you if you run out.",   // (test) {names} {isare} {they}
   dawnVisitors:  "Visiting tonight: {names}.",   // (test) {names}
@@ -258,11 +259,11 @@ const COPY = {
   warnRefuse:    "{n} begging bat{s} will remember being refused (bond -{cost}{owe}).",   // {n} {s} {cost} {owe}
   warnRefuseShort:"{n} begging bat{s} will remember this (bond -{cost}).",   // P28 phones: the long one wrapped and clipped; {n} {s} {cost}
   warnOwe:       ", -{cost} for a bat who once saved you",   // {cost}
-  sickDawn:      "You wake up feverish. Something in this roost has you. For {n} dawns you groom less and get groomed less.",   // (test) keep "feverish"; {n}
+  sickDawn:      "You wake up feverish. Something in this roost has you. For {n} dawns: {stam} less stamina, bats groom you back {back}% as often, your bite is {bite}% likelier to fail, and you can't bring up blood for anyone.",   // (test) keep "feverish"; P37 A8: every effect; {n} {stam} {back} {bite}
   sickOver:      "The fever breaks. You wake up clear.",
   hurtDawn:      "A scarred bat drives you off the warm cluster in the dark. You bleed, and you remember: {blood} blood, and {n} dawns of a stiff wing.",   // (test) keep "drives you off"; {blood} {n}
   hurtOver:      "The wound has closed.",
-  caughtFrom:    "You caught it from {name}: for {n} dawns you groom less and get groomed less.",   // (test) keep "caught it from"; {name} {n}
+  caughtFrom:    "You caught it from {name}. For {n} dawns: {stam} less stamina, bats groom you back {back}% as often, your bite is {bite}% likelier to fail, and you can't bring up blood for anyone.",   // (test) keep "caught it from"; P37 A8; {name} {n} {stam} {back} {bite}
   hudSick:       "Sick", hudHurt:"Wounded",   // (test) HUD chips
 
   /* ── Dawn: the partner panel ── */
@@ -435,10 +436,10 @@ const COPY = {
   evCattleText:  "All the cattle are sick. Their blood is only worth <strong>{mult}</strong> as much as before, for the next {n} nights.",   // {mult} {n}
   evPlagueTitle: "Plague!",
   evPlagueHud:   "everyone sick for {n} nights",   // {n}
-  evPlagueText:  "A sickness sweeps the colony. Every bat is coughing, you included, for {n} dawns: fewer actions, fewer groom-backs, and nobody can share.",   // {n}
+  evPlagueText:  "A sickness sweeps the colony. Every bat is coughing, you included, for {n} dawns: less stamina, fewer groom-backs, a worse bite, and you can't share blood.",   // {n}  P37 A8: only you are stopped from sharing
   evDominantTitle:"Dominant bats move in!",
   evDominantHud: "angry bats everywhere, {n} nights",   // {n}
-  evDominantText:"A dominant group has infiltrated the colony. Every roost now has at least one angry bat who will probably hurt you, for {n} nights, unless a bat you trust hangs beside you.",   // {n}
+  evDominantText:"A dominant group has infiltrated the colony. For {n} nights every roost has an angry bat, and each dawn there is about a {bite}% chance she bites you, unless a bat you trust hangs beside you.",   // {n} {bite}  P37 A8: was "will probably hurt you" (it is about one dawn in ten)
   evDeafTitle:   "Injured ears!",
   evDeafHud:     "half your calls miss, {n} nights",   // {n}
   evDeafText:    "A loud noise has left you half deaf for the next {n} nights. Bats find each other by their calls, so half the time the bat you reach for at dawn turns out to be somebody else.",   // {n}
@@ -448,7 +449,7 @@ const COPY = {
   evDriveText:   "A rancher moved a new herd into the valley. For {nights} nights there are {n} more animals within reach, and the big ones are twice as common.",   // {n} {nights}
   evDroughtTitle:"Drought!",
   evDroughtHud:  "thin herds, {n} nights",   // {n}
-  evDroughtText: "A dry spell. The far valley is empty and the herds nearby are thin: no more than {max} animals within reach for {n} nights. Expect company at every wound.",   // {max} {n}
+  evDroughtText: "A dry spell. The far valley is empty and the herds nearby are thin: no more than {max} animals within reach for {n} nights.",   // {max} {n}  P37 A8: no "company at every wound" (the wounds are no busier)
   evNewcomersTitle:"Newcomers!",
   evNewcomersHud:"+{n} strangers per roost",   // {n}
   evNewcomersText:"A wave of strangers has joined the colony: {n} new bats in every roost. They don't know you yet, but every one of them could become a friend.",   // {n}
@@ -459,8 +460,8 @@ const COPY = {
   evMoonHud:     "full moon for {n} nights",   // {n}
   evMoonText:    "Clear skies and a full moon for {n} nights running. The cattle can see you coming, and so can everything that eats bats.",   // {n}
   evColdsnapTitle:"Cold snap!",
-  evColdsnapHud: "long grooms cost {cost}, {n} nights",   // {cost} {n}
-  evColdsnapText:"A cold front settles in for {n} nights. Everyone huddles tight, which makes long grooming easy: it costs only {cost} stamina.",   // {cost} {n}
+  evColdsnapHud: "grooming costs {save}% less, {n} nights",   // {save} {n}
+  evColdsnapText:"A cold front settles in for {n} nights. Everyone huddles tight, which makes grooming easy: every groom costs {save}% less stamina.",   // {save} {n}  P37 A8: there is no long groom any more
 
   /* ── The year (P9, 2026-09-03 evening): two permanent changes drawn at the start, read once in the
         first-dusk popup, then icons top right of the status bar for the whole season ── */
@@ -470,7 +471,7 @@ const COPY = {
   yrAgain:       "This one holds all season. Tap its icon in the status bar to read it again.",   // (test) the note under a year popup
   yrHudHead:     "This year",   // (test) the header in a year icon's hover text
   yrRoughTitle:  "A rough year", yrRoughHud:"angry bats in every roost; animals x{occ} as likely to be taken",
-  yrRoughText:   "Angry bats in every roost bite anyone without a trusted friend beside them, but the cattle are less crowded: any animal is x{occ} as likely to have a bat on it.",   // {occ}
+  yrRoughText:   "Angry bats in every roost: without a trusted friend beside you, at least {bite}% of dawns end in a bite. But the cattle are less crowded: any animal is x{occ} as likely to have a bat on it.",   // {occ} {bite}  P37 A8: the real odds
   yrStingyTitle: "A stingy year", yrStingyHud:"only close friends feed you when you run out; grooming builds bonds {groom} times faster",
   yrStingyText:  "Only close friends will feed you when you run out, but every grooming builds a bond {groom} times faster.",   // {groom}
   yrSicklyTitle: "A sickly year", yrSicklyHud:"a cough that never leaves ({cough} times as many coughing bats); meals x{mult}",
@@ -480,7 +481,7 @@ const COPY = {
   yrGenerousTitle:"A generous year", yrGenerousHud:"any bat who knows you may feed you; meals x{mult}",
   yrGenerousText:"Even a half friend will feed you when you run out, but the cattle are thin: every meal is worth x{mult}.",   // {mult}
   yrRestlessTitle:"A restless year", yrRestlessHud:"{switch}% of bats change roost each night; nobody minds a stranger",
-  yrRestlessText:"Friends won't stay where you left them, about {switch}% of the colony moves each night, but a new roost costs you nothing on your first night.",   // {switch}
+  yrRestlessText:"Friends won't stay where you left them, about {switch}% of the colony moves each night, but nobody minds a stranger: on your first night at a new roost the bats there groom you back as readily as anyone, and any bat who knows you a little may feed you.",   // {switch}  P37 A8: sickness and bites still find a newcomer
   yrCrowdedTitle:"A crowded year", yrCrowdedHud:"roosts {size} the usual size; {free} more bonds you can look after",
   yrCrowdedText: "Roosts are {size} times the usual size: more bats to know and {free} more bonds you can look after, but sickness spreads faster.",   // {size} {free}
   yrLeanTitle:   "A lean year", yrLeanHud:"never more than {max} animals, x{occ} as likely to be taken; meals x{mult}",
@@ -562,7 +563,7 @@ const COPY = {
   tipTicks:      "Dark hours left tonight. Approaching an animal costs one, waiting costs one. At zero you fly home.",
   tipStamina:    "What you have left to spend on other bats this dawn, out of {full}. Grooming spends whatever you set the bar to, and bringing up blood spends the same again. You get the whole {full} back at the next dawn, so there is no saving it. You start short when you are hungry ({lowCost} less at {lowAt} blood or under), feverish ({sickCost} less) or carrying a wound ({hurtCost} less).",   // {full} {lowAt} {lowCost} {sickCost} {hurtCost}
   tipGroomed:    "Mite risk climbs the longer nobody grooms you. Past {thr}%, mites can move in and drain {drain} 🩸 every night. Being groomed BACK is the lever: groom a bat and she may return it, which brings your risk down.",   // {thr} {drain}
-  tipMites:      "Mites are draining half a blood every night. Get a roost-mate to groom you to clear them.",
+  tipMites:      "Mites are draining {drain} blood every night. Get a roost-mate to groom you to clear them.",   // {drain}  P37: read out of 100 like every other blood
   tipRoost:      "How many bats are hanging with you tonight, and where. Only bats present can feed you or be fed.",
   tipScore:      "Your score: nights survived, meals, shared wounds, lives saved, the blood you still carry and the bonds you hold at the end.",
   tipState:      "Sick: two dawns of fewer actions, fewer groom-backs, no sharing, and a worse bite. Wounded: two dawns of one less action.",
