@@ -2113,3 +2113,66 @@ body:has(.theme-bat){ background:#0b1221; }
 @media (max-width:760px){ .theme-bat .wyd-stage:has(.wst-mobinfo) .wst-cap{ top:auto; bottom:8px; } }
 .theme-bat .wst-mobinfo{ background:rgba(16,27,47,.94); border:1px solid rgba(233,176,106,.55); border-radius:4px; box-shadow:0 3px 0 rgba(2,5,12,.55); }
 .theme-bat .wst-mobinfo .wst-mobname{ font-family:var(--f-disp); font-weight:500; }
+
+/* ═══ P37 THE FIGHT (2026-10-11; Bryson: "Rebuild the fight. I like the tap one.") ═══════════════
+   The standoff's verbs (two to four, every one usable from the first frame, each with its chance of
+   SUCCESS as a green bar on a desktop and as a number on a phone) and the wing-off panel that takes
+   their place when you shove: a bar with a green zone in the middle and a sweeping marker. The panel
+   is no taller than the verbs it replaces, so the scene never grows when the fight starts. */
+.wyd-gone{ display:none !important; }
+.wyd-verbs--n2{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+.wyd-verbs--n3{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+.gpage .wyd-verb .lbl{ display:block; }
+.wyd-verb .wyd-meter-win{ display:flex; flex-direction:column; align-items:flex-start; }
+.wyd-verb .wyd-meter-win .gl{ color:var(--g-good); }
+.wyd-winbar b{ background:var(--g-good); }
+.wyd-meter-getin .gl{ color:var(--g-good); }
+.wyd-wingoff{ margin-top:.7rem; }
+.wyd-wingoff[hidden]{ display:none; }
+.wyd-wohead{ margin:0 0 .35rem; font:700 .78rem/1.2 var(--f-num, "Archivo Narrow"), sans-serif; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--g-warm); }
+.wyd-wobar{ position:relative; height:46px; border-radius:4px; background:var(--g-card2); border:1px solid var(--g-line2);
+  overflow:hidden; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent; box-shadow:inset 0 2px 6px rgba(2,5,12,.45); }
+.wyd-wobar:focus-visible{ outline:2px solid var(--g-warm); outline-offset:2px; }
+.wyd-wozone{ position:absolute; top:0; bottom:0; background:rgba(115,199,163,.30); border-left:2px solid var(--g-good); border-right:2px solid var(--g-good); }
+.wyd-womark{ position:absolute; top:4px; bottom:4px; width:6px; margin-left:-3px; border-radius:3px; background:var(--g-ink);
+  box-shadow:0 0 0 2px var(--g-bg); }
+.wyd-woout{ margin:.35rem 0 0; font-size:.84rem; line-height:1.35; color:var(--g-muted); min-height:1.35em; }
+.wyd-wingoff.wo-good .wyd-woout{ color:var(--g-good); font-weight:700; }
+.wyd-wingoff.wo-bad .wyd-woout{ color:var(--g-warm); font-weight:700; }
+.wyd-wingoff.wo-even .wyd-woout{ color:var(--g-ink); font-weight:700; }
+.wyd-wingoff.wo-good .wyd-womark{ background:var(--g-good); }
+.wyd-wingoff.wo-bad .wyd-womark{ background:var(--g-warm); }
+@media (min-width:601px) and (max-height:820px){
+  .wyd-wingoff{ margin-top:.55rem; }
+  .wyd-wobar{ height:40px; }
+}
+/* phones: a compact 2x2 grid of short labels with the chance as a number; the panel carries no prose */
+@media (max-width:600px){
+  .wyd-verbs, .wyd-verbs--n2, .wyd-verbs--n3{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:.4rem; margin-top:.55rem; }
+  .wyd-verbs .btnx{ padding:.45rem .6rem; min-height:44px; }
+  .gpage .wyd-verb .lbl{ font-size:.82rem; }
+  .wyd-wingoff{ margin-top:.5rem; }
+  .wyd-wohead{ margin-bottom:.25rem; font-size:.72rem; }
+  .wyd-wobar{ height:44px; }
+  .wyd-woout{ font-size:.76rem; margin-top:.25rem; }
+  .wyd-scene .wyd-encout .wyd-story{ display:none; }   /* the roll line says it; the stage shows it */
+  .wyd-scene .wyd-encout{ margin-top:.3rem; padding-top:.3rem; }
+  .wyd-scene .wyd-encout .wyd-roll{ font-size:.72rem; line-height:1.3; }
+  /* one line per verb: the short label left, the chance right */
+  .gpage .wyd-verbs .wyd-verb{ flex-direction:row; align-items:center; justify-content:space-between; gap:.4rem; min-height:42px; }
+  .gpage .wyd-verbs .wyd-verb .sub{ margin:0; text-align:right; white-space:nowrap; }
+  .gpage .wyd-verbs .wyd-verb .lbl{ white-space:nowrap; letter-spacing:.05em; }
+  .gpage .wyd-verbs .wyd-verb .sub{ font-size:.6rem; letter-spacing:0; }
+  /* the name and the bond chip share one line */
+  .wyd-enchead{ display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .6rem; }
+  .wyd-enchead h3{ margin:0; }
+  .wyd-enchead .wyd-ptags{ margin:0; }
+}
+/* short phones (Safari's visible 629 to 740 px): the standoff's stage gives up sky, never the herd,
+   so the verbs and the wing-off fit under it (fitStage still grows it into any room left over) */
+@media (max-width:600px) and (max-height:760px){
+  .gpage:has(#wyd-verbs) .wyd-stage, .gpage:has(#wyd-scene .wyd-encout) .wyd-stage{ height:136px; }
+}
+@media (prefers-reduced-motion: reduce){ .wyd-womark{ transition:none; } }

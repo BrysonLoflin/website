@@ -180,14 +180,26 @@ const BAT = {
 
   /* the encounter (rows 18, 20-25) */
   openWoundMod:-0.05,         // bite bonus at any contested or waited wound (reopening is near-instant)
-  joinBase:0.05,              // P(tolerated) = joinBase + joinSlope x trust (a stranger: joinBase only)
+  joinBase:0.05,              // P(tolerated) = joinBase + joinSlope x trust; P37: offered only with roost-mates (a stranger never shares)
   joinSlope:0.50,
   cofeedBond:0.05,            // tolerated join: bond +0.05 both sides
   displaceWin:{young:0.50, adult:0.30, dominant:0.15, mate:0.30},   // P(the resident yields) by class; a roost-mate rolls as an adult
-  displaceMateBond:-0.10,     // shoving a roost-mate costs this bond, win or lose, and is remembered
+  displaceMateBond:-0.10,     // shoving a roost-mate costs this bond, win or lose, and is remembered; P37: a LOST shove also costs the dark hour
   waitLeaveP:0.5,             // WAIT: the resident leaves with this P per dark hour
   waitDrain:0.5,              // a waited wound yields waitDrain less ...
   waitFloor:0.5,              // ... but never less than this
+  /* P37 (Bryson: "Rebuild the fight. I like the tap one."): the wing-off. A shove is a two-second
+     face-off with a timing bar; a marker sweeps across it and a green zone sits in the middle, wider
+     the better your odds. One tap moves the shove odds around the displaceWin value, which stays the
+     centre: no tap, or a tap under reduced motion, rolls exactly the shown odds. Still ONE roll. */
+  wingoff:{
+    bonusMax:0.15,            // a tap dead centre adds this to the shove odds, falling to 0 at the zone's edge
+    penaltyMax:0.10,          // a tap outside the zone costs up to this ...
+    falloff:0.30,             // ... reached this far (in bar widths) past the zone's edge
+    zoneBase:0.15,            // zone width = zoneBase + zoneSlope x the shown odds (bar widths), centred on the bar
+    zoneSlope:0.50,
+    sweepMs:1150,             // one full swing of the marker (a sine, left to right and back)
+    windowMs:2600 },          // no tap by then: the shown odds are rolled
 
   /* framing (row 40) and badges (bible section 5) */
   desperateAt:1,              // blood <= this: the "desperate hours" tint AND (P10 lever 2b) the hungry bite term
@@ -335,7 +347,8 @@ const ROOST_TYPES = {
             cueSick:"dust, and a cough somewhere in the dark", cueAggro:"the rafters are claimed beam by beam" } };
 const ROOST_DRAW = ["outpost","culvert","mango","barn"];   // the non-home types a game draws from (shuffled, 2-3 taken)
 
-/* ── the rival cast (stranger occupants; class hidden until you JOIN or DISPLACE, tell always shown) ── */
+/* ── the rival cast (stranger occupants). P37: the class is named from the tell at the first meeting
+   (a young bat, an adult, a big dominant female) and the shove odds are always shown ── */
 /* subj / Subj / obj fill the {subj} {Subj} {obj} placeholders in COPY (roost-mates are she / She / her) */
 const RIVALS = {
   bramble:{ name:"Bramble", cls:"dominant", subj:"she", Subj:"She", obj:"her", tell:"she does not pause her feeding as you circle" },
@@ -534,7 +547,7 @@ const META = {
   "BAT.mateOccupantP":{model:true, why:"bonded bats rendezvous on the same cattle; the split is ours (row 19)", cite:["ripperger2021"]},
   "BAT.mateOccupantFedWeight":{model:true, why:"a roost-mate who fed tonight is the likelier shape on a cow (row 19)", cite:["ripperger2021"]},
   /* rows 20-22 join */
-  "BAT.joinBase":    {model:true, why:"simultaneous feedings are rare: 5 in 36.6 h across 65 bats, mostly mother and young (row 20); a refusal is a feeding-place confrontation call, no injury, cow locked (row 21, captive study cited as such)", cite:["wilkinson1985a","sailler1978"]},
+  "BAT.joinBase":    {model:true, why:"P37: sharing is offered only with roost-mates; simultaneous feedings are rare: 5 in 36.6 h across 65 bats, mostly mother and young (row 20); a refusal is a feeding-place confrontation call, no injury, cow locked (row 21, captive study cited as such)", cite:["wilkinson1985a","sailler1978"]},
   "BAT.joinSlope":   {model:true, why:"bond predicts foraging association; slope flattened (row 20)", cite:["ripperger2021"]},
   "BAT.cofeedBond":  {model:true, why:"co-feeding builds the bond; magnitude ours (row 22)", cite:["ripperger2021","carter2020"]},
   /* rows 23-24 displace */
@@ -542,6 +555,7 @@ const META = {
   "BAT.displaceMateBond":{model:true, why:"feeding-site aggression has a social price in a reciprocity economy (row 24)", cite:["wilkinson1984","greenhall1972"]},
   /* row 25 wait */
   "BAT.waitLeaveP":  {model:true, why:"bouts run 9-40 min, so a mid-bout arrival resolves in about one dark hour half the time; sequential feeding observed (row 25)", cite:["greenhall1972","wilkinson1985a"]},
+  "BAT.wingoff":     {model:true, why:"P37 wing-off: a timing tap that moves the shove odds by at most +0.15 / -0.10 around BAT.displaceWin, which stays the centre (no tap rolls it exactly). Feel, not biology: priced by the P37 sim (an ordinary tap averages zero; a good tapper wins about 41% of shoves instead of 33%, about +8 points a season)"},
   "BAT.waitDrain":   {model:true, why:"a drained wound yields less; value ours (row 25)", cite:["greenhall1972"]},
   "BAT.waitFloor":   {model:true, why:"a waited wound still feeds (row 25)"},
   /* row 27 far valley */
@@ -715,4 +729,4 @@ const META = {
   "BAT.pts.endBlood":{model:true, why:"blood left in the crop at the end is a real asset (a bat's reserve is hours of life, McNab 1973), so a surplus is never free to give away (P10 lever 2a)", cite:["mcnab1973"]},
   "BAT.pts":         {model:true, why:"outcome-based point economy (bible section 5); pts.unfed is the consolation on any unfed night ending with blood > 0; P6a: grooming pays 0 per action and endBond values each real bond as trust ^ the season's rescue exponent (row 41)"},
   "BAT.badges":      {model:true, why:"badge thresholds (bible section 5); the Connector at 2.5 over real bonds (trust >= 0.3) is about five warm partners, the survivors' p80 in batsim4 (P5)"},
-  "RIVALS":          {model:true, why:"the rival cast: names and tells are fiction; classes map to BAT.displaceWin; a stranger's class stays hidden until you join or displace, mirroring how feeder displacements reveal rank, and no female roost rank exists so rank is feeder-scoped only (bible section 4, row 26)", cite:["wilkinson1985a","crisp2021"]} };
+  "RIVALS":          {model:true, why:"the rival cast: names and tells are fiction; classes map to BAT.displaceWin; P37: the class is read from the tell (size and behaviour at the wound) from the first meeting, as a size-based displacement would be judged, and no female roost rank exists so rank is feeder-scoped only (bible section 4, row 26)", cite:["wilkinson1985a","crisp2021"]} };
