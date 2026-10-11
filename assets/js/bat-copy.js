@@ -271,10 +271,9 @@ const COPY = {
   panelWarmSlow: " The bats here are slow to take to you.",
   panelStarvWarn:" <strong class=\"wyd-warnink\">A starving bat dies at dusk unless somebody, maybe you, feeds her.</strong>",
   panelSpread:   "Spread thin: you are looking after {n} bonds and you can manage about {free}. Every one of them is fading {extra} faster.",   // (test) keep "Spread thin: you are looking after {n} bonds" + "manage about {free}"
-  panelRescue:   "if you run out of blood tonight, she feeds you about {p}% of the time",   // (test) keep "about {p}%"; {p}
-  panelRescueYoung:"if you run out of blood tonight she feeds you: the colony looks after a youngster on the first {n} nights",   // P32; {n}
+  panelRescue:   "next time you come home empty, if she has eaten, she feeds you about {p}% of the time",   // (test) keep "about {p}%"; P37 A6: a forecast; {p}
+  panelRescueYoung:"next time you come home empty, if she has eaten, she feeds you: the colony looks after a youngster on the first {n} nights",   // P32; P37 A6: only while the next night is a young one; {n}
   panelRescueFar:"not close enough to ask yet: you would need a bond of {t} for her to feed you",   // P32: bats below the beg pool's floor; {t}
-  panelRescueUnfed:"if you run out of blood tonight she has nothing to give you: she went hungry too",
   bondLabel:     "Bond {trust}",   // {trust}
   chipStarving:  "☠ starving: dies at dusk unless fed",
   chipBegging:   "she came home empty",

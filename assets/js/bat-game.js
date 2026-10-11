@@ -2765,16 +2765,21 @@ function partnerPanel(){
   const canGroom = !p.groomed && gCap >= SL().step;
   const canShare = canShareBase && vCap >= SL().giveFloor;
   // P6a: what this bond is worth tonight under the season's rescue curve, and the contact risk
-  const begMin = (G.run && G.run.newRoost && !mods(G).strangerEase) ? BAT.roosts.strangerShareTrust : BAT.roosts.rescueMinTrust;   // P32: the same floor begAtRoost uses
-  const rescueLine = !p.fed ? COPY.panelRescueUnfed
-    : p.trust < begMin ? fill(COPY.panelRescueFar, {t: begMin.toFixed(2)})
-    : G.night <= BAT.youngNights ? fill(COPY.panelRescueYoung, {n: BAT.youngNights})
-    : fill(COPY.panelRescue, {p: Math.round(rescueP(G, p.trust)*100)});
+  /* P37 A6: the line is a FORECAST for the next time you come home empty (the beg after the next hunt),
+     so it is conditional on her eating that night, it uses the floor for a roost you have now slept in
+     (rescueMinTrust: the stranger floor only ever applies to a first night), and the youngster rule
+     only while the NEXT night is still a young one (the dawn after night youngNights must not promise it). */
+  const begMin = BAT.roosts.rescueMinTrust;
+  const nextYoung = G.night + 1 <= BAT.youngNights;
+  const rescuePr = p.trust < begMin ? 0 : nextYoung ? 1 : rescueP(G, p.trust);
+  const rescueLine = p.trust < begMin ? fill(COPY.panelRescueFar, {t: begMin.toFixed(2)})
+    : nextYoung ? fill(COPY.panelRescueYoung, {n: BAT.youngNights})
+    : fill(COPY.panelRescue, {p: Math.round(rescuePr*100)});
   const gainQ = (BAT.groomQuick.gain*gm*(1-BAT.dimReturns*p.trust)).toFixed(2);
   const gainL = (BAT.groomLong.gain*gm*(1-BAT.dimReturns*p.trust)).toFixed(2);
   if(DAWN_VIEW.pid !== p.id){ DAWN_VIEW.pid = p.id; DAWN_VIEW.kind = "groom"; }
   const risk = Math.round(catchP(G,p)*100);
-  const facts = `<p>${rescueLine}</p>${''}${traitHintLine(p)}`;
+  const facts = `<p data-rescue="1" data-p="${rescuePr.toFixed(4)}">${rescueLine}</p>${''}${traitHintLine(p)}`;   // P37 A12: data-p is the test hook (the line lives in a template since P33)
   return `<div class="wyd-partner nf-partner">
     <div class="nf-person"><div><h4>${esc(p.name)}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
       <button type="button" class="nf-about" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${COPY.nfAbout}</button></div>
