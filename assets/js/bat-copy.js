@@ -461,9 +461,9 @@ const COPY = {
 
   /* ── The year (P9, 2026-09-03 evening): two permanent changes drawn at the start, read once in the
         first-dusk popup, then icons top right of the status bar for the whole season ── */
-  yrKicker:      "Night 1 · the season ahead",   // (test) the popup header at the first dusk
-  yrHead:        "Welcome to bat world!",   // (test) Bryson's words, 2026-09-04
-  yrLead:        "Before you get started, there are always two special qualities for your season. Let's see what you got:",   // (test)
+  yrKicker:      "The season ahead",   // (test) P37: the header of the year briefing, on the night-2 dusk now
+  yrHead:        "Welcome to bat world!",   // (test) Bryson's words, 2026-09-04; P37: the night-1 flight's headline
+  yrLead:        "These hold all season. Tap one for the numbers.",   // (test) P37: shortened for the night-2 dusk
   yrAgain:       "This one holds all season. Tap its icon in the status bar to read it again.",   // (test) the note under a year popup
   yrHudHead:     "This year",   // (test) the header in a year icon's hover text
   yrRoughTitle:  "A rough year", yrRoughHud:"angry bats in every roost; animals x{occ} as likely to be taken",
@@ -482,6 +482,31 @@ const COPY = {
   yrCrowdedText: "Roosts are {size} times the usual size: more bats to know and {free} more bonds you can look after, but sickness spreads faster.",   // {size} {free}
   yrLeanTitle:   "A lean year", yrLeanHud:"never more than {max} animals, x{occ} as likely to be taken; meals x{mult}",
   yrLeanText:    "Never more than {max} animals in reach and each one x{occ} as likely to be taken already, but the ones left are fat: meals x{mult}.",   // {max} {occ} {mult}
+  /* P37 (B1): one sentence per year for the night-2 briefing, no numbers (the numbers are one tap away) */
+  yrRoughShort:  "Angry bats in every roost, but the cattle are less crowded.",
+  yrStingyShort: "Only close friends feed you when you run out, but grooming works faster.",
+  yrSicklyShort: "A cough goes around all year, but the herds are fat.",
+  yrQuietShort:  "Small roosts, and the bats in them warm to you quickly.",
+  yrGenerousShort:"Any bat who knows you may feed you, but the cattle are thin.",
+  yrRestlessShort:"Bats change roosts often, and nobody minds a stranger.",
+  yrCrowdedShort:"Big roosts: more friends to make, and sickness spreads faster.",
+  yrLeanShort:   "Few animals and more bats on each, but every meal is fat.",
+  yrTapMore:     "tap for the numbers",   // read out (not shown) on each year row that opens its popup
+
+  /* ── P37 coach lines: the first two nights as a quick tutorial (one line each, shown only with tips on) ── */
+  tipsToggle:    "Show tips for the first two nights",   // the switch under the Begin button
+  coachHide:     "hide tips",   // the small control at the end of every coach line
+  coachHideAria: "Hide the tips for the first two nights",
+  coachFlight:   "You're a young vampire bat, and tonight you need a meal. Follow the colony out.",
+  coachPasture:  "Tap an animal to size it up: calves are easy, prime cows are big.",
+  coachApproach: "Like those odds? Tap Approach. You get one bite a night, so choose well.",
+  coachNight:    "Blood is your fuel: it lasts {n} empty night{s}, then you must beg.",   // {n} {s}
+  coachNightEmpty:"You're out of blood, so you have to beg a roost-mate to feed you.",
+  coachDawnGive: "{name} came home empty. Bring some up for her: bats remember who fed them.",   // {name}
+  coachDawnGroom:"Tap a bat to groom her: bonds are what feed you when you run dry.",
+  coachDawnSleep:"That's how friends are made. Spend what you like, then sleep until dusk.",
+  coachRoost:    "Home is where your friends are. Only they can feed you.",
+  coachDawn2:    "Friends feed you in the storms on nights {a} and {b}. Grooming builds a bond; giving blood builds it faster.",   // {a} {b}
 
   /* ── Popups (P9): the OK button, the dawn hazard popup, the dawn-event popup, the help popups ── */
   popOk:         "OK →",   // (test) every popup's button

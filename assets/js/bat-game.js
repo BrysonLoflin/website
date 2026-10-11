@@ -613,15 +613,9 @@ function clearPopups(){ POPQ = []; closePopup(); }
 const stripTags = s=> String(s).replace(/<[^>]+>/g, "");
 const evCard = (icon, title, text, compact)=> `<div class="wyd-evcard${compact ? " wyd-evcard--row" : ""}"><span class="wyd-evcard__icon" aria-hidden="true">${icon}</span><div>${title ? `<h4>${title}</h4>` : ""}<p>${text}</p></div></div>`;
 const cuesList = G=> G.season && G.season.cues && G.season.cues.length ? `<ul class="wyd-cues">${G.season.cues.map(c=> `<li>${esc(c)}</li>`).join("")}</ul>` : "";
-/* the first dusk: the two years and the season's cues in one briefing */
-function briefingPopup(G){
-  // P10b: one compact row per year (icon, title, one sentence), then the four season bars with a sentence each
-  const cards = (G.years || []).map(k=>{ const c = yearCard(k); return evCard(c.icon, c.title, c.text, true); }).join("");
-  // P10c (Bryson): the season (sickness, how tight blood is, attention, roost shuffling) is drawn per game but
-  // NEVER shown: no bars, no cues. Players read it from what happens. seasonHud / seasonPopup stay for ?debug use.
-  popup({kind:"brief", kicker: COPY.yrKicker, title: COPY.yrHead, sound:"event",
-    body: `<p class="wyd-story">${COPY.yrLead}</p>` + cards});
-}
+/* P37 (B1): the first-dusk briefing popup is retired; the years are briefed on the night-2 dusk (yearBrief).
+   P10c (Bryson) still holds: the season (sickness, how tight blood is, attention, roost shuffling) is drawn
+   per game but NEVER shown. seasonHud / seasonPopup stay for ?debug use. */
 function yearPopup(k){ const c = yearCard(k);
   popup({kind:"year", kicker: COPY.yrHudHead, title: c.title,
          body: `${evCard(c.icon, "", c.text, true)}<p class="wyd-story wyd-modal__note">${COPY.yrAgain}</p>`}); }
@@ -675,6 +669,82 @@ const markHelp = k=>{ try{ localStorage.setItem(HELP_LS + k, "1"); }catch(e){} }
 function helpPopup(kind){
   if(kind === "dawn") popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpDawnHead, body: `<p class="wyd-story">${fill(COPY.panelPickText, {decay: BAT.decay.toFixed(2)})}</p><p class="wyd-story wyd-modal__note">${COPY.netLegend}</p>`});   // P14: the legend lives here on phones
   else popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpNightHead, body: `<p class="wyd-story">${COPY.helpNightText}</p>`});
+}
+/* ── P37 the tutor (Bryson: "teach them in the first two nights. It should almost be like a tutorial. But it
+   should also be quick if someone does know how to play the game"). A COACH LINE is one short line above a
+   scene's main buttons on nights 1 and 2: never a popup, never a click. The choice lives in localStorage
+   wyd-tips ("on" / "off", the switch under Begin); with no choice made, tips are on until a run gets past the
+   teaching nights. G.tips is fixed when a run starts and travels in the save. With tips on the coach lines
+   replace the one-time dawn and roost help popups (the ❔ still opens them); turning tips off marks them seen. */
+const TIPS_LS = "wyd-tips";
+function tipsPref(){
+  try{ const v = localStorage.getItem(TIPS_LS); if(v === "off") return false; if(v === "on") return true; }catch(e){}
+  return true;
+}
+function syncTipsToggle(){ const t = document.getElementById("wyd-tips"); if(t) t.checked = tipsPref(); }
+function setTipsPref(on){
+  try{ localStorage.setItem(TIPS_LS, on ? "on" : "off"); }catch(e){}
+  if(!on){ markHelp("dawn"); markHelp("roost"); }
+  syncTipsToggle();
+}
+/* a run that got past the teaching nights turns the default off (an explicit "on" stays on) */
+function tipsGraduate(){
+  try{ if(localStorage.getItem(TIPS_LS) === null) localStorage.setItem(TIPS_LS, "off"); }catch(e){}
+  syncTipsToggle();
+}
+const coachOn = G=> !!(G && G.tips) && G.night <= BAT.rampNights;
+const coachLine = (G, key, text)=> coachOn(G)
+  ? `<p class="wyd-coach" data-coach="${key}" role="note"><span class="wyd-coach__t">${text}</span> <button type="button" class="wyd-coach-x" aria-label="${esc(COPY.coachHideAria)}">${COPY.coachHide}</button></p>` : "";
+function hideTips(){
+  if(G) G.tips = false;
+  setTipsPref(false);
+  $$(".wyd-coach").forEach(e=> e.remove());
+  fitStage();
+}
+document.addEventListener("click", e=>{
+  const b = e.target && e.target.closest && e.target.closest(".wyd-coach-x");
+  if(b){ e.preventDefault(); e.stopPropagation(); sfx("click"); hideTips(); }
+});
+(function(){
+  const t = document.getElementById("wyd-tips");
+  if(!t) return;
+  t.checked = tipsPref();
+  const l = document.getElementById("wyd-tips-label"); if(l && COPY.tipsToggle) l.textContent = COPY.tipsToggle;
+  t.addEventListener("change", ()=> setTipsPref(t.checked));
+})();
+/* dawn 1, tips on: the bat who came home empty is picked for you with the Give tab open, once (B3) */
+function coachPreselect(G){
+  const R = G.run;
+  if(!coachOn(G) || G.night !== 1 || R.coachPre) return null;
+  R.coachPre = true;
+  if(!canGiveTonight(G) || !canDonate(G) || giveCapPct(G) < SL().giveFloor || G.stamina <= 0) return null;
+  // never a coughing one: the first lesson must not be that helping made you sick (B2)
+  const beg = presentBats(G).filter(p=> p.hungry && !p.shared && !p.cough).sort((a, b)=> (b.starving - a.starving) || (b.trust - a.trust));
+  if(!beg.length) return null;
+  const p = beg[0];
+  G.selected = p.id; G.lastAct = "";
+  DAWN_VIEW.pid = p.id; DAWN_VIEW.kind = "give";
+  R.coachPid = p.id;
+  return p;
+}
+/* the dawn's coach line: feed the beggar (dawn 1), or groom, then sleep; dawn 2 says why it matters */
+function dawnCoach(G){
+  if(!coachOn(G)) return "";
+  if(G.night >= 2) return coachLine(G, "dawn2", fill(COPY.coachDawn2, {a: BAT.stormStart, b: BAT.nights}));
+  const acted = presentBats(G).some(p=> p.groomed || p.shared);
+  if(acted) return coachLine(G, "sleep", COPY.coachDawnSleep);
+  const p = G.run.coachPid != null ? G.partners[G.run.coachPid] : null;
+  if(p && p.hungry && !p.shared) return coachLine(G, "give", fill(COPY.coachDawnGive, {name: esc(p.name)}));
+  return coachLine(G, "groom", COPY.coachDawnGroom);
+}
+/* B1: the year briefing on the night-2 dusk, one sentence a year, the numbers one tap away (yearPopup) */
+const BRIEF_NIGHT = 2;
+function yearBrief(G){
+  const rows = (G.years || []).map(k=>{
+    const Y = YEARS[k], K = cap(k), t = COPY["yr" + K + "Title"], s = COPY["yr" + K + "Short"];
+    return `<button type="button" class="wyd-yrrow" data-year="${k}" aria-label="${esc(t + ". " + s + " " + COPY.yrTapMore)}"><span class="wyd-yrrow__icon" aria-hidden="true">${Y.icon}</span><span class="wyd-yrrow__t"><strong>${t}.</strong> ${s}</span><span class="wyd-yrrow__more" aria-hidden="true">›</span></button>`;
+  }).join("");
+  return rows ? `<div class="wyd-yrbrief"><p class="wyd-yrbrief__k">${COPY.yrKicker}</p><p class="wyd-story wyd-yrbrief__lead">${COPY.yrLead}</p>${rows}</div>` : "";
 }
 const exitBtn = $("#wyd-exit");
 if(exitBtn) exitBtn.addEventListener("click", ()=>{ cancelTimers(); stageOff(); if(window.WydLog && G) WydLog.exit(G); });
@@ -742,6 +812,7 @@ function wydStart(){
        roosts, myRoost:0, roostSel:0, sick:0, hurt:0, sickOver:false, hurtOver:false,
        season: genSeason(years), pendingSick:null, contacts:[], achNew:[], stormFedN:0,
        events: genEvents(), years, pops:{}, mods:null, evBanner:"", deafNote:"",
+       tips: tipsPref(),                 // P37: the coach lines on nights 1-2 (the switch under Begin)
        rivals: Object.keys(RIVALS).reduce((a,k)=>{ a[k] = {met:false, lastOutcome:null, night:0}; return a; }, {}),
        partners};
   const n = G.partners.length, K = BAT.roosts;
@@ -780,6 +851,8 @@ function wydResumeRun(g){
     return;
   }
   G = g; G.selected = null; G.lastAct = ""; G.fx = null;
+  G.tips = !!G.tips && tipsPref();   // P37: "hide tips" mid-scene is not in the save; the stored choice wins
+  if(G.run) G.run.coachPre = false;  // P37: a resumed dawn 1 picks the beggar again (the selection is not restored)
   if(window.WydLog) WydLog.resume(G);
   $("#wyd-play").style.display = "block";
   $("#wyd-log").innerHTML = "";
@@ -1005,7 +1078,7 @@ const COND_ICON = {storm:"⛈", squall:"🌧", rich:"✨", bright:"🌕", dim:"�
 const condTag = G=> (G.cond && COPY["condTag" + cap(G.cond.key)]) || "";
 /* the resting "tap any bar" nudge: night 1 only, and never on the dawn, whose phone layout is
    built to a few pixels of spare height (P23/P24). */
-const restOn = G=> !!G && G.night <= 1 && G.scene !== "dawn";
+const restOn = G=> !!G && G.night <= 1 && G.scene !== "dawn" && !coachOn(G);   // P37: with tips on the coach lines do the teaching, and the strip's line is room they need
 function rollConditions(night){
   const m = moonMod(night);
   const vars = {burnHard: bp(BAT.unfedBurnHard), burn: bp(BAT.unfedBurn), stormTicks: BAT.stormTicks, ticks: BAT.ticks};
@@ -1229,10 +1302,15 @@ const desperate = G=> G.energy <= BAT.desperateAt;
 
 /* ── scene: dusk (conditions + pasture choice) ── */
 const roundLabel = (G, tail)=> `${G.cond.icon} Night ${G.night} of ${BAT.nights} · ${tail}`;
+/* P37 (D1): night 1's dusk had one button and nothing to decide, so it is passed through: the hunt is
+   committed at once and the night opens on the flight out (or the pasture under reduced motion). The id is
+   the button's, so the play log reads the same. A surprise landing tonight keeps the card (never on night 1). */
+const DUSK_PASS = {id:"wyd-hunt-near", apply: G=> commitDusk(G, "near"), goto:"flightOut"};
 const SCENE_DUSK = {
   label: G=> roundLabel(G, "dusk"),
   mode: "night",
   next: ["flightOut"],
+  auto: G=> (G.night === 1 && !G.cond.stormy && !(G.events || []).some(ev=> ev.fired && ev.night === G.night)) ? DUSK_PASS : null,
   render(G){
     const grief = G.deaths.length && G.deathsFresh
       ? `<p class="wyd-story wyd-grief">${fill(COPY.grief, {names: esc(G.deathsFresh)})}</p>` : "";
@@ -1258,18 +1336,23 @@ const SCENE_DUSK = {
     // P9: the season cues and tonight's event live in popups + HUD icons now (pops below), not in the scene
     return `<div class="wyd-round">${roundLabel(G, "dusk")}</div>
       <h3>${G.cond.head}</h3>
-      <p class="wyd-story">${G.cond.text}</p>
+      <p class="wyd-story${G.night === BRIEF_NIGHT ? " wyd-condtext--brief" : ""}">${G.cond.text}</p>
       ${grief}${stormNear}${damper}
+      ${G.night === BRIEF_NIGHT ? yearBrief(G) : ""}
       <div class="wyd-choices">${choices}</div>`;
   },
   choices: ()=> [
     {id:"wyd-hunt-near", apply: G=> commitDusk(G, G.cond.key === "storm" ? "storm" : "near"), goto:"flightOut"},
     {id:"wyd-hunt-far",  apply: G=> commitDusk(G, "far"), goto:"flightOut"},
   ],
-  /* P9: the first dusk's briefing (years + season cues), then any surprise that landed tonight */
+  /* P37 (B1): the year rows on the night-2 dusk open the year's popup, numbers and all */
+  wire(G){
+    $$("#wyd-scene .wyd-yrrow[data-year]").forEach(b=>{ b.onclick = ()=>{ sfx("click"); yearPopup(b.dataset.year); }; });
+  },
+  /* P9: any surprise that landed tonight. P37 (B1): the night-1 briefing popup is gone; the years are read
+     on the night-2 dusk (yearBrief) and from their HUD icons from night 1 */
   pops(G){
     G.pops = G.pops || {};
-    if(G.night === 1 && !G.pops.brief){ G.pops.brief = true; briefingPopup(G); }
     (G.events || []).forEach(ev=>{
       const k = "ev:" + ev.key + ":" + ev.night;
       if(ev.fired && ev.night === G.night && ev.text && !G.pops[k]){ G.pops[k] = true; eventPopup(G, ev, false); }
@@ -1362,18 +1445,24 @@ const SCENE_FLIGHTOUT = {
   next: ["pasture"],
   auto: ()=> reduceMotion() ? FLIGHT_LAND : null,
   render(G){
+    /* P37 (D1): night 1 opens here (its dusk is passed through), so the flight carries Bryson's welcome and
+       the night's sky, or with tips on the first coach line */
+    const first = G.night === 1;
+    const story = !first || coachOn(G) ? "" : G.cond.text;
     return `<div class="wyd-round">${roundLabel(G, "flight out")}</div>
-      <p class="wyd-story" id="wyd-flightstory"></p>
-
+      ${first ? `<h3>${COPY.yrHead}</h3>` : ""}
+      <p class="wyd-story" id="wyd-flightstory">${story}</p>
+      ${first ? coachLine(G, "flight", COPY.coachFlight) : ""}
       <div class="wyd-choices"><button class="btnx" id="wyd-skip">${COPY.skip}</button></div>`;
   },
   wire(G){
     let done = false;
     const land = ()=>{ if(done) return; done = true; pick(FLIGHT_LAND); };
     $("#wyd-skip").onclick = land;
+    if(G.night === 1) G.run.flightSeen = true;   // P37: the pasture's coach line skips the welcome it already read
     stageOff();
     const st = ensureStage(G, {look:"roost", phase:"dusk"});
-    const k = G.night === 1 ? 1.4 : 1;
+    const k = G.night === 1 ? (coachOn(G) ? 1.9 : 1.4) : 1;   // P37: a little longer to read the first coach line
     (async ()=>{
       if(!st) return;
       const b = beatToken();
@@ -1587,10 +1676,15 @@ const SCENE_PASTURE = {
     const ok = canApproach(G);
     const burn = unfedBurnFor(G);
     const last = R.enc && R.enc.last && ["join","displace","leave"].includes(R.enc.last.verb) ? encOutcome(G) : "";
+    /* P37: on night 1 with tips on, the coach line takes the story's place (no extra height): size up an
+       animal, then the one-bite rule once one is picked. Under reduced motion the flight never showed, so
+       the welcome rides on the first line. */
+    const coach = G.night === 1 ? coachLine(G, cow ? "approach" : "pasture",
+      cow ? COPY.coachApproach : (R.flightSeen ? "" : COPY.yrHead + " ") + COPY.coachPasture) : "";
     return `<div class="wyd-round">${roundLabel(G, "the pasture")} <span class="wyd-ticksleft">${fill(COPY.ticksTag, {n:G.ticks})}</span></div>
       <div class="wyd-cols">
         <div>
-          <p class="wyd-story">${story}${damperOn(G) ? ` <strong>${COPY.damper}</strong>` : ""}</p>
+          ${coach || `<p class="wyd-story">${story}${damperOn(G) ? ` <strong>${COPY.damper}</strong>` : ""}</p>`}
           ${last}
         </div>
         <div>
@@ -2108,6 +2202,8 @@ function encChip(G){
   if(e.verb === "displace") return chipEl(fill(COPY.chipDisplaced, {name: esc(who.name)}));
   return chipEl(COPY.chipWaitFree);
 }
+/* the nights with no sleep choice: night 1 (born in the hollow) and the storms (everyone shelters at home) */
+const sleepLocked = G=> G.night === 1 || G.cond.key === "storm";
 const SCENE_NIGHT = {
   label: G=> roundLabel(G, "foraging"),
   mode: "night",
@@ -2140,17 +2236,24 @@ const SCENE_NIGHT = {
     else if(R.mitesCost) C.push(chipEl(fill(COPY.chipMitesCost, {drain: bp(BAT.parasiteDrain)}), "hot"));
     if(!R.fed && G.energy <= BAT.desperateAt && G.energy > 0) C.push(chipEl(COPY.chipHungry, "hot"));
     if(damperOn(G)) C.push(chipEl(COPY.chipDamper, "", fill(COPY.damperNote, {n: G.missStreak, mod: fmtTerm(BAT.damperMod)})));
+    /* P37: night 1 with tips on, what blood is for; a storm night says where you sleep (its pick screen is gone) */
+    const fuel = Math.ceil(G.energy / BAT.unfedBurn - 1e-9);
+    const coach = G.night === 1 ? coachLine(G, "fuel", fuel > 0 ? fill(COPY.coachNight, {n: wordN(fuel), s: fuel === 1 ? "" : "s"}) : COPY.coachNightEmpty) : "";
+    const stormHome = sleepLocked(G) && G.night > 1 ? `<p class="wyd-story wyd-stormhome">${COPY.stormDusk}</p>` : "";
     return `<div class="wyd-round">${roundLabel(G, "foraging")}</div>
       <h3>${head}</h3>
       ${chipRow(C)}
+      ${stormHome}${coach}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.nextDawn}</button></div>`;
   },
   /* P22 (Bryson: "the user should not be asked where to sleep the first night because there isn't a
      choice anyway"): night 1 is locked to the hollow, so skip the roostPick scene and settle at home
      on the way past. Storm nights keep theirs, because the storm itself is the thing worth reading. */
+  /* P37 (D1): the storm nights are locked to the hollow as well, so their one-button pick screen is skipped
+     the same way (the line above says why) */
   choices: ()=> [{id:"wyd-next",
-    apply: G=>{ if(G.night === 1){ commitRoost(G, G.myRoost); resolveArrival(G); } },
-    goto: G=> G.night === 1 ? G.run.arrival : "roostPick"}],
+    apply: G=>{ if(sleepLocked(G)){ commitRoost(G, G.myRoost); resolveArrival(G); } },
+    goto: G=> sleepLocked(G) ? G.run.arrival : "roostPick"}],
 };
 
 /* ── scene: roostPick (P10 addendum B, Bryson: "you should choose where to roost each night when
@@ -2166,8 +2269,10 @@ const SCENE_ROOSTPICK = {
     const locked = G.cond.key === "storm", picked = locked || (G.run && G.run.roostPicked);   // P22: night 1 never reaches this scene
     // P18 (Bryson): on a pick night the scene is the stage + one card per roost + the button; the explanation
     // is a one-time popup (pops below). Locked nights keep their one-line reason.
+    /* P37: on the night-2 pick with tips on, the coach line answers the question in the question's place */
+    const coach = locked ? "" : coachLine(G, "roost", COPY.coachRoost);
     return `<div class="wyd-round">${roundLabel(G, "flying home")}</div>
-      <h3>${COPY.roostPickHead}</h3>
+      ${coach || `<h3>${COPY.roostPickHead}</h3>`}
       ${locked ? `<div class="wyd-cols"><div>${roostIntro(G)}</div><div>${roostCards(G)}
           <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-sleepat">${COPY.roostPickBtn}</button></div></div></div>`
         : `${roostCards(G)}
@@ -2175,6 +2280,7 @@ const SCENE_ROOSTPICK = {
   },
   pops(G){
     const locked = G.cond.key === "storm";
+    if(!locked && coachOn(G)){ markHelp("roost"); return; }   // P37: the coach line teaches it; the popup would cover the stage
     if(!locked && !helpSeen("roost")){ markHelp("roost"); popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpRoostHead, body: `<p class="wyd-story">${COPY.helpRoostText}</p>`}); }
   },
   choices: ()=> [{id:"wyd-sleepat", apply: G=>{
@@ -2707,8 +2813,11 @@ function partnerPanel(){
     const warm = warmMult(G);
     const nReal = realBondsOf(G).length, extra = breadthExtra(G);
     const spread = extra > 0 ? `<p class="wyd-feedback wyd-spread"><strong>${fill(COPY.panelSpread, {n: nReal, free: G.season.freeBonds, extra: "-" + fmtN(extra)})}</strong></p>` : "";
-    return `<div class="wyd-partner"><h4>${COPY.panelPickHead}</h4>${spread}
-      <p class="wyd-story" style="font-size:.9rem">${COPY.panelPickShort}${G.roosts[G.myRoost].known && G.roosts[G.myRoost].visits > 1 && Math.abs(warm - 1) > 0.15 ? (warm > 1 ? COPY.panelWarmFast : COPY.panelWarmSlow) : ""}${starv.length ? COPY.panelStarvWarn : ""}</p>
+    /* P37: on a tips-on dawn the coach line takes the place of the "tap a bat" sentence (same height budget) */
+    const coach = dawnCoach(G);
+    const extras = `${G.roosts[G.myRoost].known && G.roosts[G.myRoost].visits > 1 && Math.abs(warm - 1) > 0.15 ? (warm > 1 ? COPY.panelWarmFast : COPY.panelWarmSlow) : ""}${starv.length ? COPY.panelStarvWarn : ""}`;
+    return `<div class="wyd-partner"><h4>${COPY.panelPickHead}</h4>${spread}${coach}
+      ${coach && !extras ? "" : `<p class="wyd-story" style="font-size:.9rem">${coach ? "" : COPY.panelPickShort}${extras}</p>`}
       ${G.lastAct ? `<p class="wyd-feedback">${G.lastAct}</p>`:""}</div>`;
   }
   const p = G.partners[G.selected];
@@ -2737,18 +2846,22 @@ function partnerPanel(){
   if(DAWN_VIEW.pid !== p.id){ DAWN_VIEW.pid = p.id; DAWN_VIEW.kind = "groom"; }
   const risk = Math.round(catchP(G,p)*100);
   const facts = `<p>${rescueLine}</p>${''}${traitHintLine(p)}`;
+  /* P37: on a tips-on dawn the coach line stands where her status line was (the coach names it, and the web
+     and "Her story" still show it); a bat with an illness risk keeps the line and the coach sits above it */
+  const coach = dawnCoach(G);
+  const status = `<div class="nf-risk"><span>${p.shared ? COPY.chipShared : p.starving ? COPY.chipStarving : p.hungry ? COPY.chipBegging : COPY.chipFed}</span>
+      ${risk ? `<span class="nf-caution">${fill(COPY.nfRisk,{p:risk})}</span>` : ""}</div>`;
   return `<div class="wyd-partner nf-partner">
     <div class="nf-person"><div><h4>${esc(p.name)}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
       <button type="button" class="nf-about" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${COPY.nfAbout}</button></div>
-    <div class="nf-risk"><span>${p.shared ? COPY.chipShared : p.starving ? COPY.chipStarving : p.hungry ? COPY.chipBegging : COPY.chipFed}</span>
-      ${risk ? `<span class="nf-caution">${fill(COPY.nfRisk,{p:risk})}</span>` : ""}</div>
+    ${coach && !risk ? coach : coach + status}
     <div class="nf-tabs" role="tablist" aria-label="${esc(COPY.nfChoose)}">
       <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom">${COPY.slGroomLab}<small>${COPY.nfGroomPurpose}</small></button>
       <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : "disabled"}>${COPY.slGiveGo}<small>${!canShare ? (p.shared ? COPY.chipShared : shareWhy) : p.starving ? COPY.slGiveGoSave : COPY.nfGivePurpose}</small></button>
     </div>
     <div id="nf-panel-groom" role="tabpanel" aria-labelledby="nf-tab-groom">${sliderRow(G,p,"groom",pos.groom,gCap,canGroom,p.groomed ? COPY.chipGroomed : COPY.slNone)}</div>
     <div id="nf-panel-give" role="tabpanel" aria-labelledby="nf-tab-give">${sliderRow(G,p,"give",pos.give,vCap,canShare,p.shared ? COPY.chipShared : shareWhy)}
-      <p class="nf-rule">${fill(COPY.nfDonation,{n:Math.max(0,BAT.sharesPerDawn-(G.run.dons||0))})}</p></div>
+      ${coach ? "" : `<p class="nf-rule">${fill(COPY.nfDonation,{n:Math.max(0,BAT.sharesPerDawn-(G.run.dons||0))})}</p>`}</div>
     ${G.lastAct ? `<p class="nf-feedback" role="status" tabindex="-1">${G.lastAct}</p>` : ""}
     <template id="nf-facts">${facts}    <div class="wyd-ptags">
       ${p.shared ? "" : p.starving ? `<span class="wyd-ptag hot"><span class="c-l">${COPY.chipStarving}</span><span class="c-s">${COPY.chipStarvingShort}</span></span>`
@@ -2882,6 +2995,7 @@ const SCENE_DAWN = {
   mode: "day",
   next: ["dusk", "end"],
   render(G){
+    coachPreselect(G);   // P37 (B3): dawn 1 with tips on, once: the beggar is picked with the Give tab open
     const present = presentBats(G);
     const owed = present.filter(p=> p.hungry && !p.shared);
     const starving = owed.filter(p=>p.starving);
@@ -2936,7 +3050,8 @@ const SCENE_DAWN = {
      that landed this dawn, the roost event of the day */
   pops(G){
     G.pops = G.pops || {};
-    if(!helpSeen("dawn")){ markHelp("dawn"); helpPopup("dawn"); }
+    if(coachOn(G)) markHelp("dawn");   // P37: with tips on the coach line teaches the dawn; the ❔ keeps the primer
+    else if(!helpSeen("dawn")){ markHelp("dawn"); helpPopup("dawn"); }
     const hz = G.run && G.run.hazard, hk = "hz:" + G.night;
     if(hz && (hz.sick || hz.hurt) && !G.pops[hk]){ G.pops[hk] = true; hazardPopup(G, hz); }
     const dk = "de:" + G.night;
@@ -3233,6 +3348,7 @@ function badgesFor(G){
 }
 function batEnd(){
   let score = Math.round(G.score), verdict;
+  if(G.night > BAT.rampNights) tipsGraduate();   // P37: past the teaching nights, the next run starts without tips
   const alive = realBonds(G);
   const bonds = alive.reduce((a,p)=>a+p.trust,0);
   const saved = G.partners.filter(p=>p.youSaved).map(p=>p.name);

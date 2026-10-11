@@ -26,6 +26,7 @@ you save. Survive <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> 
 <button class="g-start" id="wyd-start">🦇 Begin the first night</button>
 <a class="g-learnlink" href="learn-bat.html">Learn the real science →</a>
 </div>
+<label class="g-tips"><input type="checkbox" id="wyd-tips" checked> <span id="wyd-tips-label">Show tips for the first two nights</span></label>
 <p class="g-foot">Every run is recorded anonymously: your choices, never your name. The logs describe how people play and will one day let the other bats hunt with real players' strategies.</p>
 </div>
 </section>

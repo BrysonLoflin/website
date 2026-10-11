@@ -2113,3 +2113,42 @@ body:has(.theme-bat){ background:#0b1221; }
 @media (max-width:760px){ .theme-bat .wyd-stage:has(.wst-mobinfo) .wst-cap{ top:auto; bottom:8px; } }
 .theme-bat .wst-mobinfo{ background:rgba(16,27,47,.94); border:1px solid rgba(233,176,106,.55); border-radius:4px; box-shadow:0 3px 0 rgba(2,5,12,.55); }
 .theme-bat .wst-mobinfo .wst-mobname{ font-family:var(--f-disp); font-weight:500; }
+
+/* ============================================================
+   P37 TUTOR (2026-10-11): the coach line on nights 1 and 2, the tips switch under Begin, the
+   night-2 year briefing. A coach line is a pencilled note on the paper: moon ink, a moonlit rule,
+   no new colour meaning (green = grooming, crimson = blood, amber = warning stay as they are).
+   ============================================================ */
+.wyd-coach{ margin:.35rem 0 .5rem; padding:.32rem .55rem .32rem .65rem; border-left:3px solid #cfd8ea;
+  background:rgba(207,216,234,.07); color:var(--g-ink); font-size:.95rem; line-height:1.35; border-radius:0 3px 3px 0; }
+.theme-bat .wyd-coach{ font-family:var(--f-disp); }
+.wyd-coach__t{ margin-right:.2rem; }
+.wyd-coach-x{ display:inline; padding:0 .1rem; margin:0; background:none; border:0; color:var(--g-dim);
+  font:inherit; font-family:var(--f-ui, inherit); font-size:.72rem; text-decoration:underline; text-underline-offset:2px; cursor:pointer; white-space:nowrap; }
+.wyd-coach-x:hover{ color:var(--g-ink); }
+.wyd-coach-x:focus-visible{ outline:2px solid var(--g-warm); outline-offset:2px; }
+.nf-action .wyd-coach{ margin:0 0 .4rem; }
+.g-tips{ display:flex; align-items:center; gap:.5rem; margin:.8rem 0 0; font-size:.9rem; color:var(--g-muted); cursor:pointer; width:max-content; max-width:100%; }
+.g-tips input{ width:1.05rem; height:1.05rem; margin:0; accent-color:var(--g-good); cursor:pointer; }
+.theme-bat .g-hero .g-tips{ color:#d3dbe8; }
+/* the year briefing on the night-2 dusk: one row a year, the numbers behind a tap */
+.wyd-yrbrief{ margin:.4rem 0 .6rem; }
+.wyd-yrbrief__k{ margin:0 0 .15rem; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--g-warm); }
+.theme-bat .wyd-yrbrief__k{ font-family:var(--f-num); }
+.wyd-yrbrief__lead{ margin:0 0 .35rem; font-size:.9rem; }
+.wyd-yrrow{ display:flex; align-items:center; gap:.6rem; width:100%; margin:0 0 .3rem; padding:.4rem .6rem; text-align:left;
+  background:var(--g-card2); border:1px solid var(--g-line2); border-radius:3px; color:var(--g-ink); font:inherit; font-size:.92rem; line-height:1.3; cursor:pointer; }
+.wyd-yrrow:hover{ border-color:var(--g-dim); }
+.wyd-yrrow:focus-visible{ outline:2px solid var(--g-warm); outline-offset:2px; }
+.wyd-yrrow__icon{ font-size:1.25rem; flex:none; }
+.wyd-yrrow__t{ flex:1; min-width:0; }
+.wyd-yrrow__more{ flex:none; font-size:1.3rem; line-height:1; color:var(--g-dim); }
+.wyd-stormhome{ margin:.4rem 0 .2rem; font-size:.92rem; }
+@media (max-width:600px){
+  .wyd-coach{ font-size:.84rem; line-height:1.28; padding:.2rem .4rem .2rem .5rem; margin:.2rem 0 .3rem; }
+  .wyd-coach-x{ font-size:.66rem; }
+  .wyd-yrrow{ font-size:.85rem; padding:.32rem .5rem; }
+  .wyd-yrbrief__lead{ font-size:.84rem; }
+  .wyd-condtext--brief{ display:none; }   /* the night-2 briefing needs the room; the h3 and the HUD still name the sky */
+  .wyd-round + .wyd-coach{ margin-top:.1rem; }
+}
