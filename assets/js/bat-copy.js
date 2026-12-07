@@ -147,8 +147,9 @@ const COPY = {
   approachNone:  "no dark hours left",
   flyHome:       "Fly home empty",
   flyHomeSub:    "an unfed night costs {burn} blood",   // (test) {burn}
-  ticksTag:      "· {n} dark hours",   // P29: the hours as a tag on the round label, since the sentence went and P17 removed the HUD box; {n}
+  ticksTag:      "· {n} dark hours", ticksTagOne: "· {n} dark hour",   // P29: the hours as a tag on the round label, since the sentence went and P17 removed the HUD box; {n}
   ticksLeft:     "{n} dark hours left, and one bite in them",   // {n}
+  ticksLeftOne:  "{n} dark hour left, and one bite in it",   // {n}; the same line when exactly one hour is left
   tickExhausted: "The sky is getting light. You're out of dark hours, so you head home with an empty stomach.",
 
   /* ── The encounter (another bat is at the wound) ── */

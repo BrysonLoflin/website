@@ -1994,7 +1994,7 @@ const SCENE_PASTURE = {
        the welcome rides on the first line. */
     const coach = G.night === 1 ? coachLine(G, cow ? "approach" : "pasture",
       cow ? COPY.coachApproach : (R.flightSeen ? "" : COPY.yrHead + " ") + COPY.coachPasture) : "";
-    return `<div class="wyd-round">${roundLabel(G, "the pasture")} <span class="wyd-ticksleft">${fill(COPY.ticksTag, {n:G.ticks})}</span></div>
+    return `<div class="wyd-round">${roundLabel(G, "the pasture")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
       <div class="wyd-cols">
         <div>
           ${coach || `<p class="wyd-story">${story}${damperOn(G) ? ` <strong>${COPY.damper}</strong>` : ""}</p>`}
@@ -2283,9 +2283,9 @@ const SCENE_ENCOUNTER = {
         </div>
         <p class="wyd-woout" id="wyd-woout" aria-live="polite">${fill(rm ? COPY.woNoteStill : COPY.woBase, {p: pct(odds.displace)})}</p>
       </div>`;
-    return `<div class="wyd-round">${roundLabel(G, "the encounter")} <span class="wyd-ticksleft">${fill(COPY.ticksTag, {n:G.ticks})}</span></div>
+    return `<div class="wyd-round">${roundLabel(G, "the encounter")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
       <div class="wyd-enchead"><h3>${head}</h3>${brief ? chips : ""}</div>
-      ${brief ? "" : `<p class="wyd-story">${recog} <span class="wyd-ticksleft">${fill(COPY.ticksLeft, {n:G.ticks})}.</span></p>`}
+      ${brief ? "" : `<p class="wyd-story">${recog} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksLeftOne : COPY.ticksLeft, {n:G.ticks})}.</span></p>`}
       ${brief ? "" : chips}${bond}${still}
       <div class="wyd-verbs wyd-verbs--n${cards.length}" id="wyd-verbs">${cards.join("")}</div>
       ${wingoff}`;
@@ -2574,7 +2574,7 @@ function rollRoostHazards(G){
   if(first){
     const T = ROOST_TYPES[r.type];
     if(r.disease >= 0.6) hz.cues.push(T.cueSick);
-    if(r.aggro >= 0.6) hz.cues.push(T.cueAggro);
+    if(r.aggro >= 0.6 && tradeVal(G, r.id, "aggroMult", 1) !== 0) hz.cues.push(T.cueAggro);   // no bite can happen where aggroMult is 0 (the culvert), so no cue promises one
     r.known = true; r.cues = hz.cues.slice();
     G.ledger.roostsSlept++;
   }
