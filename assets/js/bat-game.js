@@ -2226,7 +2226,7 @@ function startWingoff(G, st, id){
     panel.classList.add(s > 0 ? "wo-good" : s < 0 ? "wo-bad" : "wo-even");
     if(out) out.textContent = woLine(res) + " " + fill(COPY.woOdds, {p: Math.round(p * 100)});
     if(tapped) sfx(s > 0 ? "good" : s < 0 ? "bad" : "click");
-    if(st && tapped && !rm){ st.pulse(id); st.lunge(id); }
+    if(st && tapped && !rm){ st.pulse(id); st.lunge(id, inZone ? "in" : "out"); }   // P38: the tap's impact says where it landed
     /* a short hold so the player reads what the tap did, then the one roll. Raw timer: cancelTimers()
        (a scene change, Exit) runs stopWingoff, which clears it, so nothing rolls behind the player's back */
     wo.hold2 = setTimeout(()=>{
@@ -2426,7 +2426,7 @@ const SCENE_BITE = {
         if(story) story.innerHTML = `<strong>${COPY.miss}</strong>`;
         sfx("kick");   // P10c: the kick has its own sound
         sfx("moo");    // P26 (Bryson): she wakes under you and lows about it. The thud reads first, the low swells over the tumble
-        st.kick(id); st.shake();
+        st.kick(id);   // P38: the shake moved to the landing frame (st.flung)
         await st.flung(c.x - 110, c.y + 2, 150);
         if(!live(b)) return;
         STAGE_AT = "grass";

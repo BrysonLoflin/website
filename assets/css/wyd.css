@@ -723,6 +723,14 @@ body:has(.gpage.wyd-playing) .nav-footer{ display:none; }
 .wst-camera.wst-shake{ animation:wst-shake .38s var(--e-act) 1; }
 @keyframes wst-shake{ 0%,100%{ transform:translate(0,0) } 25%{ transform:translate(-5px,2px) }
   55%{ transform:translate(4px,-2px) } 80%{ transform:translate(-2px,1px) } }
+/* P38: the real bat (sheets baked from the full 3D model) replaces the drawn rig once loaded */
+.wst-spr{ display:none; }
+.wyd-stage.wst-sprites .wst-spr{ display:inline; }
+.wst-spr .wst-cell{ overflow:hidden; }
+.wyd-stage.wst-sprites .wst-bat .wst-wing, .wyd-stage.wst-sprites .wst-bat .wst-body,
+.wyd-stage.wst-sprites .wst-bat .wst-ear, .wyd-stage.wst-sprites .wst-bat .wst-eye{ display:none; }
+/* P38: the wing-off close-up (bat-stage.js zooms the camera): the cow tags would read huge, so they fade */
+.wyd-stage.wst-zoomed .wst-cow .wst-tag, .wyd-stage.wst-zoomed .wst-roostpick .wst-tag{ opacity:0 !important; transition:opacity .25s ease; }
 
 /* blood reveal (+ drips while feeding) */
 .wst-blood{ transform-box:fill-box; transform-origin:50% 0%; transform:scale(0); }

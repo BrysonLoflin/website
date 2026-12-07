@@ -24,7 +24,10 @@
       (choice on: root role=group + the front svg exposed, so the cow buttons reach the a11y tree)
      st.commit(cowId) st.approach(cowId) st.confront(cowId) st.rebuff(cowId) st.yield(cowId)
      st.shuffle(cowId) st.slowDrips(cowId) st.visibleX() → [x0, x1]
-     P37 the wing-off: st.faceoff(cowId) st.lunge(cowId)
+     P37 the wing-off: st.faceoff(cowId) st.lunge(cowId, "in"|"out")
+     P38 effects + camera: st.hit(x, y, "small"|"medium"|"big", o) st.zoomTo(x, y, z, ms) st.zoomOut(ms)
+      st.trail(ms) st.zoomed; st.shake(amp, ms) is now a noise shake. faceoff() punches the camera in,
+      yield() / rebuff() after a wing-off are the big beats and release it (see the P38 block in mount)
    batTo's `lead` (ms) resolves the promise that many ms BEFORE the move ends, so a chained
    leg starts while this one is still easing out (no stop at the seam; the CSS transition
    re-targets from the current position). Without a lead it resolves 40 ms after the move.
@@ -80,6 +83,108 @@ function bezier(p1x, p1y, p2x, p2y){
   };
 }
 const easeDrift = bezier(.37,.1,.63,.9);
+/* P38 (2026-11-09): the effects layer's maths (ported from build_nightflight/anim_proposal_1109/fxkit.js).
+   Every effect is a pure function of the ms since its cue, so a dropped frame never stutters a burst. */
+const outExpo = t=> t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+const ioCubic = t=> t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const outCubic = t=> 1 - Math.pow(1 - t, 3);
+const clamp01 = v=> v < 0 ? 0 : v > 1 ? 1 : v;
+function hash(i){
+  let h = Math.imul((i | 0) ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+const rand = (seed, i, salt)=> hash(seed * 7919 + i * 104729 + (salt || 0) * 15485863);
+function noise1(x, seed){                     // smooth value noise, -1..1
+  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
+  return (hash(i + seed * 131) * (1 - u) + hash(i + 1 + seed * 131) * u) * 2 - 1;
+}
+/* a soft round dot, tinted once per colour (dust, motes) */
+const DOTS = {};
+function softDot(color){
+  if(DOTS[color]) return DOTS[color];
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.5, "rgba(255,255,255,.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(0, 0, 64, 64);
+  return (DOTS[color] = c);
+}
+/* impact sizes (land units, ms). The restraint rule (PLAN.md): big = a won or lost shove only (the one
+   flash a scene); medium = the tap in the green, kicked off; small = everything else. */
+const HIT = {
+  small:  {ring:16, ringLife:380, ringW:2,   n:0,  shake:2.4, shakeMs:260, punch:0},
+  medium: {ring:30, ringLife:440, ringW:3,   n:16, life:540, speed:.20, w:.7, shake:4.5, shakeMs:340, punch:.035},
+  big:    {ring:54, ringLife:560, ringW:4.5, n:28, life:720, speed:.28, w:.85, shake:8,  shakeMs:440, punch:.06, flash:.28},
+};
+const PAPER = "#ece6d6", GOLD = "#f2c46d", GREEN = "#67c09b", CRIMSON = "#c6303c", DUST = "#8ea0bf";
+
+/* ── P38 (2026-11-10, Bryson: "make sure that you're using the full bat model"): the stage bats are the real
+   3D bat, "Bat" by Dzimge (Sketchfab, CC BY 4.0), baked from the FULL model (not the thinned web copy) by
+   build_nightflight/anim_proposal_1109/tools/stagebake.html into small sheets in assets/img/bat/.
+   Recipe:
+   1. Four poses, front view like the drawn rig they replace: fly (the model's own 16-frame flap cycle), flare (4
+      frames of the wings rising: the wing display), crouch (wings folded by shortening the forearm and finger
+      bones: on an animal, in the grass) and hang (the crouch upside down: at the roost).
+   2. Every pose is baked at one scale (PPU sheet px per stage unit) and anchored on the torso bone, so a pose
+      swap never jumps; the drawn rig's (0, 0) is its body, so the sprite sits where the rig did.
+   3. Each bat's .wst-bob group holds two nested svgs (a moonlit rim copy nudged toward the moon, then the bat)
+      whose viewBox picks the frame: a frame change is one attribute, no layout, no image decode.
+   4. The pose is read off the rig's own classes (wst-flap / flare / tuck / wobble), so every choreography
+      written for the drawn bat drives the real one unchanged; the existing bob and wobble CSS still apply.
+   5. Silhouettes are tinted once at load (ink, rim, crimson rival). Until the sheets are in, or with
+      ?bats=drawn (remembered on the device), the drawn rig shows. ?bats=ink = the 3D rim-lit look. */
+const SPR = {"ppu":3,"poses":{"sil_fly":{"file":"bat_sil_fly.webp","n":16,"cols":8,"rows":2,"cw":415,"ch":346,"w":138.33,"h":115.33,"ax":69.07,"ay":62.12},"sil_flare":{"file":"bat_sil_flare.webp","n":4,"cols":4,"rows":1,"cw":378,"ch":190,"w":126,"h":63.33,"ax":62.85,"ay":55.66},"sil_crouch":{"file":"bat_sil_crouch.webp","n":1,"cols":1,"rows":1,"cw":105,"ch":66,"w":35,"h":22,"ax":17.43,"ay":6.5},"sil_hang":{"file":"bat_sil_hang.webp","n":1,"cols":1,"rows":1,"cw":104,"ch":81,"w":34.67,"h":27,"ax":17.26,"ay":14.94},"ink_fly":{"file":"bat_ink_fly.webp","n":16,"cols":8,"rows":2,"cw":415,"ch":346,"w":138.33,"h":115.33,"ax":69.07,"ay":62.12},"ink_flare":{"file":"bat_ink_flare.webp","n":4,"cols":4,"rows":1,"cw":378,"ch":190,"w":126,"h":63.33,"ax":62.85,"ay":55.66},"ink_crouch":{"file":"bat_ink_crouch.webp","n":1,"cols":1,"rows":1,"cw":105,"ch":66,"w":35,"h":22,"ax":17.43,"ay":6.5},"ink_hang":{"file":"bat_ink_hang.webp","n":1,"cols":1,"rows":1,"cw":104,"ch":81,"w":34.67,"h":27,"ax":17.26,"ay":14.94}},"clipSeconds":0.43333};
+const SPR_POSES = ["fly", "flare", "crouch", "hang"];
+/* the real bat's body is small next to its wings; the folded poses are drawn larger so they still read */
+const SPR_SCALE = {fly:1, flare:1, crouch:1.5, hang:1.5};
+/* the crouch's folded wings hang below the torso: lifted so it sits ON an animal's back, not in it */
+const SPR_DY = {fly:0, flare:0, crouch:-10, hang:0};
+const SPR_DY_YOU = {fly:0, flare:0, crouch:-3, hang:0};   // your bat's perch point already sits higher on the back
+const SPR_CYCLE = 0.5;                       // seconds per wingbeat on the stage (the clip's own 0.43 s, eased)
+const SPR_RIM = {dx:.9, dy:-1.1};            // the rim copy's nudge toward the moon (up and right), stage units
+const SPR_SRC = (()=>{
+  const s = (document.currentScript && document.currentScript.src) || "";
+  const v = /[?&]v=([\w.]+)/.exec(s);
+  return {base: s ? s.replace(/js\/bat-stage\.js.*$/, "img/bat/") : "assets/img/bat/", v: v ? "?v=" + v[1] : ""};
+})();
+const BAT_LOOK = (()=>{
+  let v = null;
+  try{
+    v = new URLSearchParams(location.search).get("bats");
+    if(v) localStorage.setItem("wyd-bats", v); else v = localStorage.getItem("wyd-bats");
+  }catch(e){}
+  return v === "ink" || v === "drawn" ? v : "sil";
+})();
+/* the tinted sheets, made once per page: {"fly:ink": objectURL, ...}; null until ready, false if it failed */
+let SPR_URLS = null, SPR_LOADING = null;
+function sprLoad(rimColor){
+  if(BAT_LOOK === "drawn") return Promise.resolve(false);
+  if(SPR_LOADING) return SPR_LOADING;
+  const img = file=> new Promise((ok, bad)=>{ const i = new Image(); i.onload = ()=> ok(i); i.onerror = bad; i.src = SPR_SRC.base + file + SPR_SRC.v; });
+  const tint = (im, color)=> new Promise(ok=>{
+    const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+    if(color){ g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); }
+    c.toBlob(b=> ok(b ? URL.createObjectURL(b) : c.toDataURL()), "image/png");
+  });
+  SPR_LOADING = (async ()=>{
+    const out = {};
+    for(const p of SPR_POSES){
+      const sil = await img(SPR.poses["sil_" + p].file);
+      if(BAT_LOOK === "ink"){
+        const ink = await img(SPR.poses["ink_" + p].file);
+        out[p + ":ink"] = ink.src; out[p + ":rival"] = await tint(sil, "#2c0910");
+      } else {
+        out[p + ":ink"] = await tint(sil, SIL); out[p + ":rival"] = await tint(sil, "#2c0910");
+        out[p + ":rim"] = await tint(sil, rimColor);
+      }
+      out[p + ":rimRival"] = await tint(sil, "#c2475a");
+    }
+    return (SPR_URLS = out);
+  })().catch(()=> (SPR_URLS = false));
+  return SPR_LOADING;
+}
 const SIL = "#070b13";      // the cut-paper ink: a hair lifted from black, so the moonlit rim reads
 
 /* ── P36 paper assets ──
@@ -174,6 +279,9 @@ const RIG =
     '<path class="wst-ear" d="' + EAR_L + '"/>' +
     '<path class="wst-ear" d="' + EAR_R + '"/>' +
     '<circle class="wst-eye" cx="-2.4" cy="-14" r=".95"/><circle class="wst-eye" cx="2.4" cy="-14" r=".95"/>' +
+    /* P38: the real bat (shown once the sheets are in; the drawn parts above then hide) */
+    '<g class="wst-spr"><svg class="wst-cell wst-cell-rim" preserveAspectRatio="none"><image/></svg>' +
+    '<svg class="wst-cell wst-cell-bat" preserveAspectRatio="none"><image/></svg></g>' +
   '</g>';
 /* the three cow tiers. COW_K x the prototype's tier scale keeps the herd's spacing (five primes
    140 apart only touch at the nose). Every landmark is read off the drawing: perch = the bat on
@@ -336,7 +444,8 @@ function mount(host, opts){
         <stop offset="1"  stop-color="rgba(240,235,215,0)"/>
       </radialGradient>
     </defs>
-    <rect x="-1400" y="0" width="3760" height="${VH}" fill="url(#wst-sky-${u})"/>
+    <g class="wst-zoom">
+    <rect x="-1400" y="-400" width="3760" height="${VH + 800}" fill="url(#wst-sky-${u})"/>
     <g class="wst-pan wst-pan-back">
     <g class="wst-stars">${stars}</g>
     <circle class="wst-halo" cx="790" cy="120" r="150" fill="url(#wst-moonglow-${u})" opacity="${haloOp}"/>
@@ -344,6 +453,7 @@ function mount(host, opts){
     ${clouds}
     <g class="wst-land" transform="translate(0,${DY})">
       ${planes(storm)}
+    </g>
     </g>
     </g>`;
 
@@ -389,6 +499,7 @@ function mount(host, opts){
         <stop offset="1"  stop-color="rgba(2,5,10,.5)"/>
       </radialGradient>
     </defs>
+    <g class="wst-zoom">
     <g class="wst-camera">
     <g class="wst-pan wst-pan-front">
       <g class="wst-land" transform="translate(0,${DY})">
@@ -413,6 +524,7 @@ function mount(host, opts){
       </g>
     </g>
     </g>
+    </g>
     <rect class="wst-vig" x="0" y="0" width="${VW}" height="${VH}" fill="url(#wst-vig-${u})" pointer-events="none" aria-hidden="true"/>`;
 
   const cap = document.createElement("div");
@@ -421,13 +533,18 @@ function mount(host, opts){
   /* P6d: the player's own bars in the stage corner (engine-owned HTML, mirrors the HUD) */
   const you = document.createElement("div");
   you.className = "wst-you"; you.hidden = true; you.setAttribute("aria-hidden", "true");
-  root.appendChild(back); root.appendChild(atmo); root.appendChild(front); root.appendChild(cap); root.appendChild(you);
+  /* P38: the effects layer, above the front layer; drawn only while an effect is alive */
+  const fx = document.createElement("canvas");
+  fx.className = "wst-fx";
+  fx.setAttribute("aria-hidden", "true");
+  root.appendChild(back); root.appendChild(atmo); root.appendChild(front); root.appendChild(fx); root.appendChild(cap); root.appendChild(you);
   host.appendChild(root);
 
   /* element handles, looked up once (never per frame) */
   const move = front.querySelector(".wst-move");
   const bat = move.querySelector(".wst-bat");
   const camera = front.querySelector(".wst-camera");
+  const zoomF = front.querySelector(".wst-zoom"), zoomB = back.querySelector(".wst-zoom");
   const panFront = front.querySelector(".wst-pan-front");
   const panBack = back.querySelector(".wst-pan-back");
   const bloodG = front.querySelector(".wst-bloodg");
@@ -494,6 +611,7 @@ function mount(host, opts){
     const r = rivalEls[id]; if(!r) return;
     ["wst-tuck", "wst-flare", "wst-flap"].forEach(k=> r.classList.remove(k));
     if(state) r.classList.add("wst-" + state);
+    if(reduced) syncSprites(performance.now());   // no loop under reduced motion: the real bat follows here
   }
   function syncTag(id){
     const c = cows[id], el = cowEls[id]; if(!c || !el) return;
@@ -525,6 +643,10 @@ function mount(host, opts){
     dpr = Math.min(2, window.devicePixelRatio || 1);
     cw = w; ch = h;
     atmo.width = Math.round(w*dpr); atmo.height = Math.round(h*dpr);
+    fx.width = atmo.width; fx.height = atmo.height; fxDirty = false;
+    meetNow = meet; camNow = -1;
+    /* the engine's fitStage() resizes the stage right after faceoff(): the punch-in re-sizes to the new box */
+    if(fightId !== null && zm.z1 > 1.001){ const z = faceoffZ(); if(zm.ms) zm.z1 = z; else { zm.z0 = zm.z1 = z; } }
     scale = meet ? Math.min(w/W, h/VH) : Math.max(w/W, h/VH);
     ox = (w - W*scale)/2 - vx*scale; oy = meet ? (h - VH*scale)/2 : h - VH*scale;
     vbX = vx; vbW = W;
@@ -648,7 +770,8 @@ function mount(host, opts){
   function draw(now, dt){
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0, 0, atmo.width, atmo.height);
-    ctx.setTransform(dpr*scale, 0, 0, dpr*scale, dpr*ox, dpr*oy);
+    const C = cam(now);   // P38: the fog and fireflies ride the camera's zoom and shake with the paper
+    ctx.setTransform(dpr*scale*C.a, 0, 0, dpr*scale*C.a, dpr*(ox + scale*C.e), dpr*(oy + scale*C.f));
     const t = now/1000;
     // the camera pan (slice hosts): fog and fireflies ride with the front layer
     ctx.save(); ctx.translate(currentPan(now), 0);
@@ -708,12 +831,321 @@ function mount(host, opts){
     if(dead || paused) return;
     const dt = last ? Math.min(.05, (now-last)/1000) : 0;
     last = now;
+    const t0 = DEBUG ? performance.now() : 0;
     draw(now, dt);
-    frames++; if(DEBUG) window.__wstFrames = frames;
+    fxStep(now);
+    syncSprites(now);
+    frames++; if(DEBUG){ window.__wstFrames = frames; (window.__wstTickMs = window.__wstTickMs || []).push(performance.now() - t0); }
     raf = requestAnimationFrame(tick);
   }
   function start(){ if(dead || raf || reduced) return; last = 0; raf = requestAnimationFrame(tick); }
   function stop(){ if(raf){ cancelAnimationFrame(raf); raf = 0; } }
+
+  /* ── P38 (2026-11-09): the effects layer and the camera ──
+     The TV-intro tricks (build_nightflight/anim_proposal_1109/PLAN.md, items 1, 2, 4, 5) on the live stage.
+     1. canvas.wst-fx above the front layer draws only while an effect is alive (idle cost: one length check).
+     2. Every effect is a closed-form function of the ms since its cue (drag and gravity solved
+        analytically): a dropped frame never stutters a burst, nothing is stored per particle.
+     3. The camera is one matrix on a .wst-zoom group in each svg, and the same matrix on both canvases:
+        the wing-off punch-in, the noise shake (each hit adds noise whose amplitude falls with the square of
+        the time left) and the damped scale punch. A zoomed view is always a part of the frame the player
+        already sees, so a zoom or a shake never shows the edge of the paper.
+     4. It all runs inside the stage's own rAF loop, so it pauses with a hidden tab and does not exist
+        under reduced motion (no loop): the existing static frames stand. */
+  const fxc = fx.getContext("2d");
+  const FXL = [];                        // live effects, land units: {kind, at, life, ...}
+  const SHK = [];                        // shakes: {at, amp, dur, s}
+  let punchAt = -1e9, punchAmt = 0, fxDirty = false, camKey = "", meetNow = true;
+  /* zoom: from / to as (z, the land point to centre; null = the frame's own centre). Kept in land
+     units so a stage that changes height mid-fight (the pasture card is taller) stays on the pair. */
+  let zm = {z0:1, q0:null, z1:1, q1:null, t0:0, ms:0, out:false};
+  /* the wing-off holds the camera in from faceoff() until its result (yield or rebuff) releases it;
+     zoomHold is a time, so a fight that never resolves (an abandoned beat) still lets go */
+  let zoomHold = 0, fightId = null;
+  let camNow = -1, CAM = {a:1, e:0, f:0};
+  /* the visible frame in viewBox units: centre and half sizes (slice hosts are bottom-anchored) */
+  function frameBox(){
+    const visW = Math.min(vbW, cw / scale), visH = Math.min(VH, ch / scale);
+    return {cx: vbX + vbW/2, cy: meetNow ? VH/2 : VH - visH/2, hw: visW/2, hh: visH/2};
+  }
+  /* a land point's offset from the frame centre (viewBox units) */
+  const offOf = (q, F, now)=> q ? {x: q.x + currentPan(now) - F.cx, y: q.y + DY - F.cy} : {x:0, y:0};
+  function zoomState(now, F){
+    F = F || frameBox();
+    const b = offOf(zm.q1, F, now);
+    if(!zm.ms) return {z:zm.z1, x:b.x, y:b.y};
+    let p = Math.min(1, (now - zm.t0) / zm.ms);
+    if(p >= 1){ zm.ms = 0; return {z:zm.z1, x:b.x, y:b.y}; }
+    p = zm.out ? ioCubic(p) : outExpo(p);
+    const a = offOf(zm.q0, F, now);
+    return {z: zm.z0 + (zm.z1 - zm.z0)*p, x: a.x + (b.x - a.x)*p, y: a.y + (b.y - a.y)*p};
+  }
+  const zoomed = ()=> zm.z1 > 1.001;
+  function cam(now){
+    if(now === camNow) return CAM;
+    camNow = now;
+    const live = zoomed() || zm.ms || SHK.length || now - punchAt < 900;
+    if(!live || reduced || !scale){ CAM = {a:1, e:0, f:0}; return CAM; }
+    const F = frameBox(), Z = zoomState(now, F);
+    let sx = 0, sy = 0;
+    for(let i = SHK.length - 1; i >= 0; i--){
+      const h = SHK[i], d = now - h.at;
+      if(d > h.dur){ SHK.splice(i, 1); continue; }
+      if(d < 0) continue;
+      const k = h.amp * Math.pow(1 - d / h.dur, 2);
+      sx += noise1(d * 0.027 + h.s, 3) * k; sy += noise1(d * 0.027 + h.s, 11) * k;
+    }
+    const pd = now - punchAt;
+    const punch = pd >= 0 && pd < 900 ? 1 + punchAmt * Math.exp(-pd / 110) * (0.5 + 0.5 * Math.cos(pd * 0.051)) : 1;
+    let s = Z.z * punch;
+    // a shake needs a hair of zoom to cover its own offset
+    if(sx || sy) s = Math.max(s, 1 + Math.abs(sx) / F.hw + Math.abs(sy) / F.hh);
+    // the view centre (zoom target minus the shake) stays inside the frame the player already sees
+    const mx = F.hw - F.hw / s, my = F.hh - F.hh / s;
+    const ux = Math.max(-mx, Math.min(mx, Z.x - sx / s)), uy = Math.max(-my, Math.min(my, Z.y - sy / s));
+    CAM = {a:s, e: F.cx - s * (F.cx + ux), f: F.cy - s * (F.cy + uy)};
+    return CAM;
+  }
+  function applyCam(now){
+    /* a hold that runs out lets go by itself (a fight whose result never played: an abandoned beat), and a
+       release asked for during the hold happens then */
+    if(zoomHold && now >= zoomHold){
+      zoomHold = 0; fightId = null;
+      if(zoomed()) zoomOut(pendingOut !== null ? pendingOut : 700, true);
+      pendingOut = null;
+    } else if(pendingOut !== null && now >= zoomHold) zoomOut(pendingOut);
+    const c = cam(now);
+    const id = c.a === 1 && Math.abs(c.e) < 1e-3 && Math.abs(c.f) < 1e-3;
+    const key = id ? "" : `matrix(${c.a.toFixed(4)},0,0,${c.a.toFixed(4)},${c.e.toFixed(2)},${c.f.toFixed(2)})`;
+    if(key === camKey) return;
+    camKey = key;
+    [zoomF, zoomB].forEach(g=>{ if(key) g.setAttribute("transform", key); else g.removeAttribute("transform"); });
+    // the cow tags would read huge in a close-up: they fade while the camera is in
+    root.classList.toggle("wst-zoomed", c.a > 1.08);
+  }
+  /* the effect painters (land units; t = ms since the cue) */
+  const PAINT = {
+    ring(o, d){
+      const p = outExpo(d / o.life), R = (o.r0 || 4) + p * o.maxR, a = 1 - d / o.life;
+      fxc.save(); fxc.globalCompositeOperation = "lighter"; fxc.strokeStyle = o.color;
+      if(o.squash){ fxc.translate(o.x, o.y); fxc.scale(1, o.squash); fxc.translate(-o.x, -o.y); }
+      fxc.globalAlpha = a * .25; fxc.lineWidth = o.width * (1 - p) * 2.4 + 1.5;
+      fxc.beginPath(); fxc.arc(o.x, o.y, R, 0, 6.2832); fxc.stroke();
+      fxc.globalAlpha = a; fxc.lineWidth = o.width * (1 - p) + .6;
+      fxc.beginPath(); fxc.arc(o.x, o.y, R, 0, 6.2832); fxc.stroke();
+      fxc.restore();
+    },
+    /* flecks of moonlit paper: streaks with drag and gravity (fight sparks are never blood; the
+       game's own line says nobody gets hurt) */
+    sparks(o, d){
+      const k = .0045, G = o.gravity, sp = o.spread || [0, 6.2832];
+      fxc.save(); fxc.globalCompositeOperation = "lighter"; fxc.lineCap = "round";
+      for(let pass = 0; pass < 2; pass++){
+        for(let i = 0; i < o.n; i++){
+          const r = s=> rand(o.seed, i, s);
+          const myLife = o.life * (.5 + r(3) * .5); if(d > myLife) continue;
+          const ang = sp[0] + r(1) * (sp[1] - sp[0]), v = o.speed * (.35 + r(2) * .9), e = Math.exp(-k * d);
+          const dist = v * (1 - e) / k;
+          const px = o.x + Math.cos(ang) * dist, py = o.y + Math.sin(ang) * dist + .5 * G * d * d;
+          const vx = Math.cos(ang) * v * e, vy = Math.sin(ang) * v * e + G * d;
+          const a = 1 - d / myLife, w = o.width * (.7 + r(4) * .9);
+          fxc.globalAlpha = pass ? a : a * .28;
+          fxc.strokeStyle = pass && i % 3 === 0 ? o.hot : o.color;
+          fxc.lineWidth = pass ? w : w * 3.2;
+          fxc.beginPath(); fxc.moveTo(px, py); fxc.lineTo(px - vx * 36, py - vy * 36); fxc.stroke();
+        }
+      }
+      fxc.restore();
+    },
+    /* soft puffs that spread along the ground, rise a little and fade (a bat landing in the grass) */
+    dust(o, d){
+      const img = softDot(o.color), k = .006;
+      fxc.save();
+      for(let i = 0; i < o.n; i++){
+        const r = s=> rand(o.seed, i, s);
+        const ang = Math.PI + (r(1) - .5) * Math.PI * 1.1 + (r(6) < .5 ? 0 : Math.PI);
+        const v = o.speed * (.4 + r(2) * .9), dist = v * (1 - Math.exp(-k * d)) / k;
+        const px = o.x + Math.cos(ang) * dist * 1.6, py = o.y + Math.sin(ang) * dist * .35 - d * .01 * r(5);
+        const sz = o.size * (.6 + r(3) * .8) * (.5 + outCubic(clamp01(d / o.life)) * 1.1);
+        fxc.globalAlpha = o.alpha * Math.pow(1 - d / o.life, 1.4);
+        fxc.drawImage(img, px - sz, py - sz, sz * 2, sz * 2);
+      }
+      fxc.restore();
+    },
+    /* motes: a few soft lights drifting up and out (a won shove: the wound is yours) */
+    motes(o, d){
+      const img = softDot(o.color);
+      fxc.save(); fxc.globalCompositeOperation = "lighter";
+      for(let i = 0; i < o.n; i++){
+        const r = s=> rand(o.seed, i, s);
+        const p = d / o.life, delay = r(1) * .3; if(p < delay) continue;
+        const q = (p - delay) / (1 - delay);
+        const x = o.x + (r(2) - .5) * 46 + Math.sin(d * .004 + r(3) * 6.28) * 5;
+        const y = o.y - outCubic(q) * (30 + r(4) * 34);
+        const sz = .8 + r(5) * 1.2, fl = .6 + .4 * Math.sin(d * .02 + r(6) * 18);
+        fxc.globalAlpha = Math.sin(Math.PI * q) * fl * .9;
+        fxc.drawImage(img, x - sz * 2.5, y - sz * 2.5, sz * 5, sz * 5);
+      }
+      fxc.restore();
+    },
+    /* a speed trail: the actual on-screen position of a moving group (read from its running CSS
+       transition each frame), drawn as a tapering moonlit streak behind it */
+    trail(o, d, now){
+      if(o.on && now > o.until) o.on = false;
+      if(o.on){
+        const m = getComputedStyle(o.el).transform;
+        let x = o.bx, y = o.by;
+        if(m && m !== "none"){ const M = new DOMMatrixReadOnly(m); x += M.e; y += M.f; }
+        const lp = o.pts[o.pts.length - 1];
+        if(!lp || Math.abs(lp.x - x) + Math.abs(lp.y - y) > .5) o.pts.push({x, y, t:now});
+      }
+      while(o.pts.length && now - o.pts[0].t > 150) o.pts.shift();
+      if(!o.on && !o.pts.length){ o.life = 0; return; }
+      fxc.save(); fxc.globalCompositeOperation = "lighter"; fxc.lineCap = "round"; fxc.strokeStyle = o.color;
+      for(let i = 1; i < o.pts.length; i++){
+        const a = o.pts[i - 1], b = o.pts[i], f = 1 - (now - b.t) / 150;
+        fxc.globalAlpha = .45 * f; fxc.lineWidth = o.width * f;
+        fxc.beginPath(); fxc.moveTo(a.x, a.y); fxc.lineTo(b.x, b.y); fxc.stroke();
+      }
+      fxc.restore();
+    },
+    /* a two-frame moonlight flash over the whole frame (screen space), then a quick fade */
+    flash(o, d){
+      const a = d < 34 ? o.peak : o.peak * (1 - outCubic(clamp01((d - 34) / 160)));
+      if(a <= .002) return;
+      fxc.save(); fxc.setTransform(1, 0, 0, 1, 0, 0);
+      fxc.globalAlpha = a; fxc.fillStyle = PAPER; fxc.fillRect(0, 0, fx.width, fx.height);
+      fxc.restore();
+    },
+  };
+  function fxStep(now){
+    applyCam(now);
+    if(!FXL.length){
+      if(fxDirty){ fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height); fxDirty = false; }
+      return;
+    }
+    fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height);
+    const C = cam(now);
+    fxc.setTransform(dpr*scale*C.a, 0, 0, dpr*scale*C.a, dpr*(ox + scale*C.e), dpr*(oy + scale*C.f));
+    fxc.translate(currentPan(now), DY);
+    let n = 0;
+    for(let i = 0; i < FXL.length; i++){
+      const o = FXL[i], d = now - o.at;
+      if(d >= 0 && d <= o.life) PAINT[o.kind](o, d, now);
+      if(d <= o.life) FXL[n++] = o;   // keep the live ones (a trail sets its own life to 0 when done)
+    }
+    FXL.length = n;
+    fxDirty = true;
+  }
+  const fxOn = ()=> !dead && !reduced && !paused;
+  const addFx = o=>{ if(fxOn() && FXL.length < 24) FXL.push(o); };
+  const seed = ()=> (Math.random() * 1e6) | 0;
+  /* where the resident's rig sits (land units) and the point between the two bats in a face-off */
+  const resAt = id=>{ const c = cows[id]; return c ? {x: c.perch.x + RIVAL_OFFSET.x, y: c.perch.y + RIVAL_OFFSET.y - 4} : {x: batX, y: batY}; };
+  const between = id=>{ const r = resAt(id); return {x: (batX + r.x) / 2, y: (batY + r.y) / 2}; };
+  /* how far the wing-off punches in: the visible band down to about 400 x 150 land units */
+  function faceoffZ(){
+    const F = frameBox();
+    return Math.max(1, Math.min(2.4, F.hw * 2 / 400, F.hh * 2 / 150));
+  }
+  function zoomTo(x, y, z, ms){
+    if(dead || reduced) return;
+    const now = performance.now(), F = frameBox(), cur = zoomState(now, F);
+    const tz = z && z > 1.001 ? z : 1, q1 = tz > 1 ? {x, y} : null;
+    if(Math.abs(tz - cur.z) < 1e-3 && !zm.ms && (!q1 || (zm.q1 && Math.abs(zm.q1.x - x) + Math.abs(zm.q1.y - y) < .5))) return;
+    // start from where the view centre is right now, as a land point
+    const q0 = {x: F.cx + cur.x - currentPan(now), y: F.cy + cur.y - DY};
+    zm = {z0:cur.z, q0, z1:tz, q1, t0:now, ms: ms || 0, out: tz < cur.z};
+    camNow = -1;
+  }
+  /* a release asked for while a rebuff holds the camera waits for the hold to end (never lost, so a
+     cut beat can not leave the camera stuck in) */
+  let pendingOut = null;
+  const zoomOut = (ms, force)=>{
+    if(!zoomed()) return;
+    ms = ms === undefined ? 700 : ms;
+    if(!force && performance.now() < zoomHold){ pendingOut = ms; return; }
+    pendingOut = null; zoomTo(0, 0, 1, ms);
+  };
+  /* one impact at land (x, y): see HIT for the three sizes; o = {color, hot, ring, spread, dust} */
+  function hit(x, y, level, o){
+    if(!fxOn()) return;
+    o = o || {};
+    const L = HIT[level] || HIT.medium, now = performance.now();
+    if(L.ring) addFx({kind:"ring", at:now, life:L.ringLife, x, y, maxR:L.ring, width:L.ringW, color:o.ring || PAPER, squash:o.squash});
+    if(L.n) addFx({kind:"sparks", at:now, life:L.life, x, y, n:L.n, speed:L.speed, width:L.w, gravity:.00035,
+                   color:o.color || PAPER, hot:o.hot || "#fff6dc", spread:o.spread, seed:seed()});
+    if(o.dust) addFx({kind:"dust", at:now, life:800, x, y: y + (o.dustDy || 0), n:12, speed:.12, size:9, alpha:.42, color:DUST, seed:seed()});
+    if(L.flash) addFx({kind:"flash", at:now, life:220, peak:L.flash});
+    const amp = o.shake || L.shake;
+    if(amp) SHK.push({at:now, amp, dur:L.shakeMs + (o.shake ? 80 : 0), s:Math.random() * 100});
+    if(L.punch){ punchAt = now; punchAmt = L.punch; }
+    camNow = -1;
+  }
+  /* ?debug=stage: the live effect kinds and the camera, for the tests */
+  if(DEBUG) window.__wstFx = ()=> ({fx: FXL.map(o=> o.kind), shakes: SHK.length, zoom: zm.z1, cam: CAM, fight: fightId,
+    box: [cw, ch, root.clientWidth, root.clientHeight], vb: front.getAttribute("viewBox"), bat: [batX, batY],
+    sprites: sprOn, poses: sprites.map(r=> r.pose)});
+  function trail(el, bx, by, ms, color, width){
+    if(!fxOn() || !el) return;
+    const now = performance.now();
+    addFx({kind:"trail", at:now, life:1e9, el, bx, by, until: now + ms, on:true, pts:[], color: color || PAPER, width: width || 3.2});
+  }
+
+  /* ── P38 the real bat on the stage (SPR at the top of the file) ── */
+  const sprites = [];
+  const sprRec = (el, rival, resEl)=>{
+    const c = el.querySelectorAll(".wst-cell");
+    return {el, rival, resEl, rim:c[0], cb:c[1], ri:c[0].firstElementChild, bi:c[1].firstElementChild, pose:"", frame:-1, ph:Math.random()};
+  };
+  sprites.push(sprRec(bat, false, null));
+  Object.keys(rivalEls).forEach(id=> sprites.push(sprRec(rivalEls[id], true, resEls[id])));
+  let sprOn = false;
+  /* the player hangs (upside down) only at its roost; tucked anywhere else it crouches */
+  function atRoost(){
+    const p = nearRoost !== null && roosts[nearRoost] ? roostPerch(nearRoost) : PERCH;
+    return Math.abs(batX - p.x) < 4 && Math.abs(batY - p.y) < 4;
+  }
+  function syncSprites(now){
+    if(!sprOn || dead) return;
+    const t = now / 1000, look = BAT_LOOK === "ink" ? "ink_" : "sil_";
+    for(const r of sprites){
+      if(r.resEl && r.resEl.classList.contains("wst-hidden")) continue;
+      const cl = r.el.classList;
+      /* the wobble is a rock on top of a pose (the CSS rotates .wst-bob), never a pose of its own: a tucked
+         bat that is knocked about stays folded (outside review, 11/10: wobble outranking tuck left the bat
+         flapping on the grass, and for good when a cut beat dropped the wobble's removal timer) */
+      const pose = cl.contains("wst-flare") ? "flare" : cl.contains("wst-tuck") ? ((!r.rival && atRoost()) ? "hang" : "crouch")
+        : (cl.contains("wst-flap") || cl.contains("wst-wobble")) ? "fly" : "crouch";
+      const m = SPR.poses[look + pose];
+      let f = 0;
+      if(pose === "fly") f = reduced ? 5 : Math.floor((t / SPR_CYCLE + r.ph) * m.n) % m.n;
+      else if(pose === "flare"){ if(reduced) f = 3; else { const k = Math.floor(t / .12 + r.ph * 6) % 6; f = k < 4 ? k : 6 - k; } }
+      if(pose !== r.pose){
+        r.pose = pose; r.frame = -1;
+        const s = SPR_SCALE[pose], W = (m.w * s).toFixed(2), H = (m.h * s).toFixed(2), x = -m.ax * s, y = -m.ay * s + (r.rival ? SPR_DY : SPR_DY_YOU)[pose];
+        const set = (svg, img, url, dx, dy)=>{
+          if(!url){ svg.style.display = "none"; return; }
+          svg.style.display = "";
+          svg.setAttribute("x", (x + dx).toFixed(2)); svg.setAttribute("y", (y + dy).toFixed(2));
+          svg.setAttribute("width", W); svg.setAttribute("height", H);
+          img.setAttribute("width", m.cols * m.cw); img.setAttribute("height", m.rows * m.ch);
+          img.setAttribute("href", url);
+        };
+        set(r.cb, r.bi, SPR_URLS[pose + (r.rival ? ":rival" : ":ink")], 0, 0);
+        set(r.rim, r.ri, SPR_URLS[pose + (r.rival ? ":rimRival" : ":rim")], SPR_RIM.dx, SPR_RIM.dy);
+      }
+      if(f !== r.frame){
+        r.frame = f;
+        const vb = (f % m.cols) * m.cw + " " + Math.floor(f / m.cols) * m.ch + " " + m.cw + " " + m.ch;
+        r.cb.setAttribute("viewBox", vb); r.rim.setAttribute("viewBox", vb);
+      }
+    }
+  }
+  sprLoad(getComputedStyle(root).getPropertyValue("--wst-rim").trim() || "#46679a").then(u=>{
+    if(dead || !u) return;
+    sprOn = true; root.classList.add("wst-sprites"); syncSprites(performance.now());
+  });
 
   /* initial camera: opts.look ("roost" | "herd" | x); default = the herd frame, which on a
      375px phone holds all three cows and the moon (the hunt scene passes "roost") */
@@ -722,7 +1154,7 @@ function mount(host, opts){
   if(reduced){ draw(performance.now(), 0); }
   else start();
   /* resize: one layout per frame, and only when the stage box actually changed */
-  on(window, "resize", ()=>{
+  const onResize = ()=>{
     if(resizeRaf) return;
     resizeRaf = requestAnimationFrame(()=>{
       resizeRaf = 0;
@@ -731,7 +1163,22 @@ function mount(host, opts){
       if(w === cw && h === ch) return;
       layout(); if(reduced) draw(performance.now(), 0);
     });
-  });
+  };
+  on(window, "resize", onResize);
+  /* P38: the engine's fitStage() changes the stage's height with no window resize (the pasture card
+     is taller than the wing-off's), which left both canvases mapped to the old box: watch the box */
+  let ro = null;
+  /* the observer runs after layout and before paint, so the viewBox and both canvases follow the new box
+     in the same frame (a rAF here left the svg and the canvases one frame apart) */
+  if(typeof ResizeObserver !== "undefined"){
+    ro = new ResizeObserver(()=>{
+      if(dead) return;
+      const w = root.clientWidth || host.clientWidth, h = root.clientHeight || 1;
+      if(w === cw && h === ch) return;
+      layout(); draw(performance.now(), 0); if(!reduced) fxStep(performance.now());
+    });
+    ro.observe(root);
+  }
   /* hidden tab: the canvas loop AND the pending beat timers pause; visible re-arms them
      with the time they had left (destroy still cancels everything) */
   on(document, "visibilitychange", ()=>{
@@ -793,11 +1240,13 @@ function mount(host, opts){
       if(p === "wobble"){
         bat.classList.add("wst-wobble");
         later(1150, ()=> bat.classList.remove("wst-wobble"));
+        if(reduced) syncSprites(performance.now());
         return;
       }
       ["wst-flap", "wst-tuck", "wst-flare"].forEach(c=> bat.classList.remove(c));
       bat.classList.add("wst-" + p);
       pose = p;
+      if(reduced) syncSprites(performance.now());
     },
     /* lead (ms, optional; also accepted as ease = {ease, lead}): resolve that many ms before
        the move ends so the next leg overlaps this one's ease-out (no stop at the seam) */
@@ -820,6 +1269,7 @@ function mount(host, opts){
       const c = cows[id]; if(dead || !c) return;
       ms = ms || 800;
       nearCow = id;
+      zoomOut(600);   // P38: a camera still punched in from the wing-off eases out as you settle
       await st.batTo(c.perch.x, c.perch.y - 60, ms, EASE.soft, Math.min(120, ms*0.15));
       await st.batTo(c.perch.x, c.perch.y, Math.round(ms*0.56), EASE.act);
       st.pose("tuck");
@@ -857,12 +1307,16 @@ function mount(host, opts){
       if(dead) return;
       if(delay) await sleep(delay);
       if(dead) return;
+      trail(move, 0, 0, 1080);   // P38: a tumble trail from the launch to the grass
       await st.batTo(batX - 70, batY - 95, 380, EASE.act);
       st.pose("wobble");
       await st.batTo(x, y, 700, EASE.drift);
       if(dead) return;
       puff.setAttribute("transform", `translate(${x},${y + 8})`);
       puff.classList.remove("wst-go"); void puff.getBoundingClientRect(); puff.classList.add("wst-go");
+      /* P38 (PLAN item 5): the dust and the shake land ON the thud frame (the shake used to fire at the
+         kick, before the bat had even left the cow) */
+      hit(x, y + 6, "small", {dust:true, ring:DUST, squash:.35, shake:5});   // kicked off is a medium beat (PLAN restraint rule): one shake
       st.pose("tuck");
     },
     /* the cow's resident rig: show it in a pose (tuck | flare | flap), or hide it */
@@ -878,11 +1332,19 @@ function mount(host, opts){
       const p = c.querySelector(".wst-pulse");
       p.classList.remove("wst-go"); void p.getBoundingClientRect(); p.classList.add("wst-go");
     },
-    shake(){
-      if(dead) return;
-      camera.classList.remove("wst-shake"); void camera.getBoundingClientRect(); camera.classList.add("wst-shake");
-      later(450, ()=> camera.classList.remove("wst-shake"));
+    /* P38: the noise shake (amplitude falls with the square of the time left) in place of the one fixed
+       CSS keyframe. amp in viewBox units (default 4), ms (default 320). */
+    shake(amp, ms){
+      if(dead || reduced) return;
+      SHK.push({at:performance.now(), amp: amp || 4, dur: ms || 320, s:Math.random() * 100}); camNow = -1;
     },
+    /* P38 the effects layer: an impact ("small" | "medium" | "big") at land (x, y); the camera punch-in
+       (z > 1) or release (z <= 1) over ms; a speed trail on the player bat for ms */
+    hit(x, y, level, o){ hit(x, y, level, o); },
+    zoomTo(x, y, z, ms){ zoomTo(x, y, z, ms); },
+    zoomOut(ms){ zoomOut(ms); },
+    trail(ms){ trail(move, 0, 0, ms || 900); },
+    get zoomed(){ return zoomed(); },
     caption(text, aria){
       if(dead) return;
       cap.classList.remove("wst-on");
@@ -896,6 +1358,7 @@ function mount(host, opts){
     choice(on){
       if(dead) return;
       choiceOn = !!on;
+      if(choiceOn) zoomOut(500);   // P38: a board to choose from is always seen whole
       root.classList.toggle("wst-choice", choiceOn);
       /* role=img makes every descendant presentational and the front svg is aria-hidden as
          decoration, so a cow button would be focusable-but-hidden (axe aria-hidden-focus):
@@ -958,6 +1421,7 @@ function mount(host, opts){
     cut(){
       if(dead) return;
       timers.forEach(e=>{ if(e.h) clearTimeout(e.h); }); timers.clear();
+      bat.classList.remove("wst-wobble");   // P38: its removal timer was one of those just dropped
     },
     /* accessible name (and, optionally, the desktop tag text) for a cow; the engine owns
        the words, so every number in them comes from bat-data.js */
@@ -990,6 +1454,7 @@ function mount(host, opts){
       const c = cows[id]; if(dead || !c) return;
       ms = ms || 900;
       nearCow = id;
+      zoomOut(500);
       const hx = c.neck.x + HOVER.dx, hy = c.perch.y + HOVER.dy;
       const mx = batX + (hx - batX)*0.5, my = Math.min(batY, hy) - Math.max(40, Math.abs(hx - batX)*0.18);
       st.pose("flap");
@@ -1015,6 +1480,18 @@ function mount(host, opts){
       if(dead) return;
       id = id || nearCow;
       const c = cows[id];
+      /* P38: a lost shove (the camera is still punched in from the wing-off) is a big moment: she rears
+         (crimson ring, flecks, the scene's one flash), you tumble out with a trail. A refused share is
+         the small version. Dust and a thud shake on landing either way, then the camera eases out. */
+      const fight = fightId !== null && zoomed();
+      if(fight) zoomHold = performance.now() + 1100;
+      fightId = null;
+      // a phone's frame is narrow: the knock-back would leave it, so the camera eases out as you tumble
+      if(fight && !meetNow){ zoomHold = 0; zoomOut(650, true); }
+      /* the blow lands on your bat (on the pasture the animal you lost at walks off at the same moment) */
+      if(c){ const r = resAt(id); hit(batX + (r.x - batX) * .3, batY + (r.y - batY) * .3, fight ? "big" : "small", {ring:CRIMSON, spread:[-2.6, -.2]}); }
+      if(fight) setRival(id, "flare");
+      trail(move, 0, 0, 980);
       st.pose("wobble");
       const gx = batX - 130, gy = c ? c.y - 4 : batY + 40;
       await st.batTo(batX - 45, batY - 28, 320, EASE.act, 60);
@@ -1022,8 +1499,10 @@ function mount(host, opts){
       if(dead) return;
       puff.setAttribute("transform", `translate(${gx},${gy + 8})`);
       puff.classList.remove("wst-go"); void puff.getBoundingClientRect(); puff.classList.add("wst-go");
+      hit(gx, gy + 6, "small", {dust:true, ring:DUST, squash:.35});
       st.pose("tuck");
       if(c) setRival(id, "tuck");
+      zoomHold = 0; zoomOut(900, true);
     },
     /* the resident departs (displacement win, or it leaves during a wait): flaps up and away
        off the top of the frame over 1.8 s, then hides; the cow reads as free (halo green) */
@@ -1032,6 +1511,19 @@ function mount(host, opts){
       r.classList.remove("wst-hidden");
       el.classList.remove("wst-occ", "wst-slow", "wst-cofeed");
       c.occupied = false; syncTag(id);
+      /* P38: a won shove (the camera is still punched in from the wing-off) is a big moment: the hit
+         lands between you, she lifts away with a speed trail, green motes rise off the wound, and the
+         camera eases back out while she climbs. A resident that simply leaves (the wait) stays quiet. */
+      const fight = fightId !== null && zoomed();
+      fightId = null;
+      if(fight){
+        const p = between(id), a = resAt(id);
+        hit(p.x, p.y, "big", {color:GOLD, ring:PAPER});
+        addFx({kind:"motes", at:performance.now() + 120, life:1400, x:a.x, y:a.y, n:9, color:GREEN, seed:seed()});
+        trail(r, a.x, a.y, 1500, PAPER, 2);
+        zoomHold = performance.now() + 700;
+        later(700, ()=> zoomOut(1100, true));
+      }
       setRival(id, "flap");
       setRes(id, 240, -520, 1800, EASE.drift);
       await sleep(1800);
@@ -1059,15 +1551,28 @@ function mount(host, opts){
       setRival(id, "flare");
       st.pose("flare");
       nearCow = id;
-      await st.batTo(c.neck.x + HOVER.dx * 0.55, c.perch.y + HOVER.dy * 0.45, 260, EASE.act);
+      /* P38 (PLAN item 1): the camera punches in on the pair (expo ease) and holds while the bar runs,
+         so the most dramatic moment in the game is no longer the smallest thing on screen. The bats
+         meet on a small hit. */
+      const fx0 = c.neck.x + HOVER.dx * 0.55, fy0 = c.perch.y + HOVER.dy * 0.45, ra = resAt(id);
+      if(!reduced){ fightId = id; zoomHold = performance.now() + 9000; }
+      zoomTo((fx0 + ra.x) / 2, (fy0 + ra.y) / 2 - 8, faceoffZ(), 620);
+      await st.batTo(fx0, fy0, 260, EASE.act);
+      if(dead) return;
+      const p = between(id);
+      hit(p.x, p.y, "small");
     },
-    /* the tap: a quick dart at the resident and back, with the crimson ring and a shake */
-    async lunge(id){
+    /* the tap: a quick dart at the resident and back. P38 (PLAN item 4): how = "in" (the tap landed in
+       the green: gold flecks, a ring, a punch and a shake on the contact frame) or "out" (a soft puff
+       of dust and a nudge). The crimson pulse ring stays the engine's. */
+    async lunge(id, how){
       const c = cows[id]; if(dead || !c) return;
       const x0 = batX, y0 = batY;
-      st.shake();
-      await st.batTo(x0 + 18, y0 + 6, 110, EASE.act);
+      await st.batTo(x0 + 18, y0 + 6, 80, EASE.act);
       if(dead) return;
+      const p = between(id);
+      if(how === "in") hit(p.x, p.y, "medium", {color:GOLD, ring:GOLD});
+      else hit(p.x, p.y, "small", {dust:true, ring:DUST});
       await st.batTo(x0, y0, 220, EASE.soft);
     },
     /* the wait beat: the resident's feeding bead pulses at half speed */
@@ -1089,6 +1594,7 @@ function mount(host, opts){
     async home(ms, heavy){
       if(dead) return;
       ms = ms || 2300;
+      zoomOut(800);
       st.pose("flap");
       await st.batTo(batX - 120, batY - 140, Math.round(ms*0.35), heavy ? EASE.anticipate : EASE.soft, Math.min(150, ms*0.08));
       await st.batTo(PERCH.x + 40, PERCH.y - 60, Math.round(ms*0.45), EASE.drift, Math.min(100, ms*0.05));
@@ -1104,6 +1610,7 @@ function mount(host, opts){
     /* one composed static frame for reduced motion: bat on the target cow, blood if fed */
     still(id, fed){
       const c = cows[id]; if(dead || !c) return;
+      zoomOut(0);
       st.look("herd", 0);
       nearCow = id;
       setMove(c.perch.x, c.perch.y, 0); st.pose("tuck");
@@ -1116,6 +1623,8 @@ function mount(host, opts){
       if(resizeRaf){ cancelAnimationFrame(resizeRaf); resizeRaf = 0; }
       timers.forEach(e=> clearTimeout(e.h)); timers.clear();
       listeners.forEach(([t, k, f])=> t.removeEventListener(k, f)); listeners.length = 0;
+      if(ro){ ro.disconnect(); ro = null; }
+      FXL.length = 0; SHK.length = 0;
       cowHandler = null;
       if(root.parentNode) root.parentNode.removeChild(root);
     },
