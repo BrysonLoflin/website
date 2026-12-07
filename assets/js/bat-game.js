@@ -394,7 +394,7 @@ function renderAchList(){
     return `<li class="wyd-ach${got ? " got" : ""}${a.secret ? " secret" : ""}" data-key="${a.key}">
       <span class="wyd-achmark" aria-hidden="true">${got ? "✓" : a.secret ? "?" : "·"}</span>
       <span class="wyd-achtext"><strong>${hidden ? "A secret achievement" : esc(a.label)}</strong>
-      <span>${hidden ? "Found by playing. Nobody will tell you how." : esc(a.desc)}${got ? ` · ${have[a.key]}` : ""}</span></span>
+      <span>${hidden ? "Hidden until you earn it." : esc(a.desc)}${got ? ` · ${have[a.key]}` : ""}</span></span>
     </li>`;
   }).join("");
 }
@@ -542,7 +542,7 @@ function decorStage(G, id){
        never played, so the live stage still has her at the herd: put her home now, without a flight */
     if(id === "night"){
       st.setPhase("dawn");
-      st.caption(COPY.capHome, G.run && G.run.fedTonight ? "Fed and heavy, your bat is home at the roost" : "Your bat is home at the roost");
+      st.caption(COPY.capHome, G.run && G.run.fedTonight ? "Your bat is home, full" : "Your bat is home at the roost");
       if(STAGE_AT !== null){ st.home(3, !!(G.run && G.run.fedTonight)).then(()=>{ try{ st.settle(); }catch(e){} }); STAGE_AT = null; }   // 3ms: a jump, not a flight
     }
   }catch(e){}
@@ -2060,7 +2060,7 @@ const SCENE_PASTURE = {
         if(rebuff){
           last.rebuffShown = true; STAGE_AT = "grass";
           beat("rebuff");
-          st.caption(COPY.capChased, "The resident screams and you are knocked back into the grass");
+          st.caption(COPY.capChased, "The other bat screams and knocks you into the grass");
           await st.rebuff(rebuff);
           if(!live(b)) return;
           await new Promise(r=> at(reduceMotion() ? 0 : 400, r));
@@ -2417,7 +2417,7 @@ const SCENE_BITE = {
       await st.perch(id, 800); if(!live(b)) return;
       beat("reveal", fed ? "fed" : "miss");
       if(fed){
-        st.caption(COPY.capFeeding, "Your bat feeds from the cow's neck; blood runs from the bite");
+        st.caption(COPY.capFeeding, "Your bat drinks from a bite on the cow's neck");
         st.blood(id);
         sfx("drink", BITE_HOLD_FED - 400);   // P26 (Bryson): you can hear yourself drink, for as long as the blood runs
         if(story) story.innerHTML = `<strong>${COPY.fed}</strong>`;
@@ -2468,13 +2468,13 @@ const SCENE_FLIGHTHOME = {
       const R = G.run, e = R.enc && R.enc.last, cid = R.enc && R.board[R.enc.cowIdx] ? R.board[R.enc.cowIdx].id : null;
       if(e && !e.ok && (e.verb === "displace" || e.verb === "join") && !e.rebuffShown && cid && STAGE_AT === cid){
         e.rebuffShown = true; STAGE_AT = "grass";
-        beat("rebuff"); st.caption(COPY.capChased, "The resident screams and you are knocked back into the grass");
+        beat("rebuff"); st.caption(COPY.capChased, "The other bat screams and knocks you into the grass");
         await st.rebuff(cid);
         if(!live(b)) return;
       }
       beat("home");
       st.setPhase("dawn");
-      st.caption(COPY.capHome, G.run.fedTonight ? "Fed and heavy, your bat flies home to the roost" : "Empty, your bat flies home to the roost");
+      st.caption(COPY.capHome, G.run.fedTonight ? "Your bat flies home full" : "Your bat flies home hungry");
       st.look("roost", 2000);
       await st.home(2000, G.run.fedTonight);
       if(!live(b)) return;
@@ -2586,7 +2586,7 @@ function rollRoostHazards(G){
   if(TR.heal && G.myRoost !== 0 && (G.sick || G.hurt || G.pendingSick)){
     hz.healed = true; hz.sick = false; hz.hurt = false; hz.from = null; hz.sickOver = false; hz.hurtOver = false;
     G.sick = 0; G.hurt = 0; G.pendingSick = null;
-    log(`Night ${G.night}: the cool of ${roostName(G.myRoost)} cleared your fever and wounds.`, "good");
+    log(`Night ${G.night}: ${roostName(G.myRoost)} cleared your fever and wounds.`, "good");
   }
   R.hazard = hz;
 }
@@ -2739,7 +2739,7 @@ const SCENE_ROOSTPICK = {
       STAGE_KEY = st ? key : ""; STAGE_AT = null;
       if(!st) return;
       st.setPhase("dawn");
-      st.caption("flying home · the colony", "The colony's roosts across the valley; your bat is looking for a place to sleep");
+      st.caption("flying home · the colony", "The colony's roosts. Pick one to sleep in");
       if(G.run.roostPicked && sel !== G.myRoost) st.goRoost(sel, 0);
     }
     st.choice(true);
@@ -3235,7 +3235,7 @@ function netSvg(){
   });
   const many = lay.crowded;
   return `<svg class="wyd-net${many ? " wyd-net-many" : ""}${netPhone() ? " wyd-net-flat" : ""}" viewBox="0 0 ${B.w} ${B.h}" role="img"${many ? ' style="font-size:.82em"' : ""}
-    aria-label="The roost's social network tonight: you at the center, the bats you know on the inner ring and the bats you barely know around them, every one named; ring colour shows who is hungry and line thickness shows your bond. A starving bat may die if nobody feeds her.">
+    aria-label="The roost's network tonight: you in the center, bats you know on the inner ring, the rest around them. Ring color shows who is hungry, line thickness your bond. A starving bat may die if nobody feeds her.">
     ${pp}${edges}
     <g class="node you">${EARS(cx, cy, 1.15)}<circle class="nshadow" cx="${cx + 1.5}" cy="${cy + 2.5}" r="17"/><circle cx="${cx}" cy="${cy}" r="17"/><text x="${cx}" y="${cy+4}">YOU</text></g>
     ${nodes}</svg>
@@ -3926,7 +3926,7 @@ function sleepApply(G){
       if(q.id===p.id || !q.alive || !q.fed) continue;
       if(roll() < Math.min(BAT.rescueCap, BAT.rescueBase + BAT.rescueSlope*G.pp[p.id][q.id])){
         rescued = true;
-        if(p.present){ log(`Night ${G.night}: ${q.name} fed ${p.name}, a near thing.`, "good"); saved.push({by: q.name, name: p.name}); }
+        if(p.present){ log(`Night ${G.night}: ${q.name} fed ${p.name} just in time.`, "good"); saved.push({by: q.name, name: p.name}); }
         break;
       }
     }

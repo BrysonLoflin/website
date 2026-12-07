@@ -58,7 +58,7 @@ you save. Survive <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> 
 <p class="wyd-lbhead">Top seasons</p>
 <p class="wyd-lbpick"><label for="wyd-lbsrc">Show</label> <select id="wyd-lbsrc" aria-label="Which leaderboard to show">
 <option value="new" selected>Current game</option>
-<option value="old">Before the relaunch (up to 3 Sept 2026)</option>
+<option value="old">Before the relaunch (to Sept. 3, 2026)</option>
 </select></p>
 <div class="wyd-tablewrap"><table class="wyd-board">
 <thead><tr><th>#</th><th>Player</th><th>Species</th><th style="text-align:right">Score</th><th>Survived</th><th>When</th></tr></thead>
@@ -69,7 +69,7 @@ you save. Survive <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> 
 <details class="wyd-model wyd-achbox" id="wyd-achievements">
 <summary>Achievements <span class="wyd-achtally" id="wyd-ach-count"></span></summary>
 <div class="wyd-model-body">
-<p>Earned once per browser, kept between seasons. Three are secret.</p>
+<p>Earned once per browser, kept between seasons. Four are secret.</p>
 <ul class="wyd-achlist" id="wyd-ach-list"></ul>
 </div>
 </details>
@@ -80,10 +80,7 @@ you save. Survive <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> 
 <p><strong>Where the numbers come from.</strong> Every number in this game is read from one data
 file, <code>bat-data.js</code>, and every entry there carries either a citation or a
 <span class="wyd-flag">model</span> flag with its design reasoning written beside it. Where a
-field study gives a number, the game uses it. Where no field analog exists, the constant is
-flagged and its reasoning is stated; no constant ships with neither. That is a deliberate policy
-choice, and it is disclosed here rather than hidden. These notes read the same file, so what you
-read here cannot drift from what you play against. Full references are on the
+field study gives a number, the game uses it. Where no study gives a number, the constant is flagged and the reason is written beside it. These notes read the same file, so they always match the game. Full references are on the
 <a href="learn-bat.html">Learn&nbsp;more page</a>.</p>
 
 <p><strong>Sourced numbers.</strong> Adult bats fail to feed on about
@@ -91,8 +88,7 @@ read here cannot drift from what you play against. Full references are on the
 old fail on roughly a third (Wilkinson 1984). You start young: your hidden hunting skill is drawn
 around a <span class="wyd-n" data-n="BAT.playerFail" data-f="pct">28%</span> fail rate and improves
 by ×<span class="wyd-n" data-n="BAT.learnRate" data-f="n">0.93</span> with every fed night, down to a
-floor of <span class="wyd-n" data-n="BAT.learnFloor" data-f="pct">8%</span>, the direction real
-juveniles learn in. Roughly <span class="wyd-n" data-n="BAT.starveHours" data-f="n">70</span> fasting hours is fatal (Wilkinson 1984; McNab 1973). Blood reads out of 100, a full crop:
+floor of <span class="wyd-n" data-n="BAT.learnFloor" data-f="pct">8%</span>, as real young bats do. Roughly <span class="wyd-n" data-n="BAT.starveHours" data-f="n">70</span> fasting hours is fatal (Wilkinson 1984; McNab 1973). Blood reads out of 100, a full crop:
 you begin with <span class="wyd-n" data-n="BAT.energyStart" data-f="bp">67</span>, two nights of fuel, and any
 unfed night costs <span class="wyd-n" data-n="BAT.unfedBurn" data-f="bp">33</span>, or
 <span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="bp">50</span> in rain, in the storms, or
@@ -109,8 +105,7 @@ You do not have to hit zero to be fed: on any unfed night that still leaves you 
 at least <span class="wyd-n" data-n="BAT.friendFeedTrust" data-f="f2">0.70</span> brings up part of
 her meal with P&nbsp;<span class="wyd-n" data-n="BAT.friendFeedP" data-f="f2">0.35</span>
 (<span class="wyd-n" data-n="BAT.friendFeedBlood" data-f="bp">17</span> blood,
-<span class="wyd-n" data-n="BAT.pts.fedByFriend" data-f="n">10</span> points), which is what a
-couple of close friends are for; the values are <span class="wyd-flag">model</span>. Donations are
+<span class="wyd-n" data-n="BAT.pts.fedByFriend" data-f="n">10</span> points); the values are <span class="wyd-flag">model</span>. Donations are
 graded, a sip to a full crop, and build bonds in proportion; grooming escalates into sharing (Carter
 et al. 2020). Regurgitation is one bout of one meal, so you can bring up
 <span class="wyd-n" data-n="BAT.sharesPerDawn" data-f="w">one</span> donation a dawn, a second only
@@ -135,8 +130,7 @@ individually distinctive contact calls (Ripperger &amp; Carter 2021; Carter et a
 
 <p><strong>The pasture.</strong> Each night the paddock deals
 <span class="wyd-n" data-n="dealMin" data-f="w">one</span> to
-<span class="wyd-n" data-n="dealMax" data-f="w">five</span> animals (most often three; how many
-of a herd sleep within reach is never the same twice) from three tiers, and size is the legend:</p>
+<span class="wyd-n" data-n="dealMax" data-f="w">five</span> animals (most often three, and it varies night to night) from three tiers, and size is the legend:</p>
 <ul class="wyd-tiers">
 <li><b>Calf</b>: meal <span class="wyd-n" data-n="COW_TABLE.calf.yield" data-f="bp">25</span> blood,
 thin skin (bite <span class="wyd-n" data-n="COW_TABLE.calf.mod" data-f="spct">−4%</span>), occupied
@@ -173,10 +167,7 @@ fly that far (occupancy ×<span class="wyd-n" data-n="PASTURES.far.occMult" data
 and a meal taken there pays <span class="wyd-n" data-n="BAT.pts.farFed" data-f="n">20</span> extra
 points. Against that, your bite is <span class="wyd-n" data-n="BAT.farFail" data-f="spct">+10%</span>
 more likely to fail and a hungry night costs the
-<span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="bp">50</span> blood flight. In the P37 sim the
-far valley, flown from the hollow, still costs 4 to 6 points on average but pays off on a nearly empty
-crop or a rich night, and raises the ceiling and the death rate (flown from the outpost it is the better
-hunt, see the roosts below):
+<span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="bp">50</span> blood flight. In our sims the far valley, flown from your home roost, costs 4 to 6 points on average but pays off on a nearly empty crop or a rich night, and raises both top scores and deaths (from the valley outpost it is the better hunt, see the roosts below):
 several-kilometer excursions are routine (Wilkinson 1985a); every value is
 <span class="wyd-flag">model</span>. Sleeping at the valley outpost scouts the far herd (bite
 <span class="wyd-n" data-n="BAT.scoutMod" data-f="spct">−3%</span> there).</p>
@@ -229,7 +220,7 @@ here is feeder-scoped only. A shove is a short <b>wing-off</b>: a marker sweeps 
 zone in the middle, wider the better your odds. A tap in the green adds up to
 <span class="wyd-n" data-n="BAT.wingoff.bonusMax" data-f="pct">15%</span> to the shove odds, a tap
 outside takes up to <span class="wyd-n" data-n="BAT.wingoff.penaltyMax" data-f="pct">10%</span>, and
-no tap rolls exactly the odds above, which stay the centre. It is there for feel, not biology
+no tap rolls exactly the odds above, which stay the center. It is just for fun
 (<span class="wyd-flag">model</span>); our simulation puts a good tapper at about 41% of shoves won
 instead of 33%, worth about 8 points a season. <b>Wait her out</b>: bouts end, so she leaves with P
 <span class="wyd-n" data-n="BAT.waitLeaveP" data-f="n">0.5</span> each dark hour, and the drained
@@ -303,19 +294,14 @@ and a far miss costs
 <span class="wyd-n" data-n="ROOST_TYPES.outpost.trade.coldBurn" data-f="bl">3</span> blood gone by dawn.
 These are model trade-offs, plausible (damp, crowded roosts spread disease; a small bat loses heat on an
 exposed perch; roosting by the cattle shortens the commute) but not sourced; every value is
-<span class="wyd-flag">model</span>. Priced in the sim (20,000 seasons a cell): sleeping away for the right
-reason now costs about nothing (a card-reading bat ends within 2 points of one who never leaves), each roost
-pays off in its own situation and loses outside it, and from the outpost the far valley is the better hunt
-every time, which is what the cold night there buys.</p>
+<span class="wyd-flag">model</span>. In our sims (20,000 seasons each), sleeping away for a good reason costs almost nothing (within 2 points of never leaving). Each roost pays off in its own situation and loses outside it, and from the outpost the far valley is always the better hunt.</p>
 
 <p><strong>The year.</strong> Two things have already happened to the colony when a season opens,
 and they hold all <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> nights: one that
-favours a couple of close friends (a rough year of scarred males, a stingy year where only close
-friends feed a beggar, a sickly year, a lean year of thin herds) and one that favours a wide
-circle (a generous year, a restless year of roost-hopping, a crowded year, a quiet year of
+favors a couple of close friends (a rough year of scarred males, a stingy year where only close
+friends feed a beggar, a sickly year, a lean year of thin herds) and one that favors a wide circle (a generous year, a restless year of roost-hopping, a crowded year, a quiet year of
 half-empty roosts). You read them once, in the first dusk's briefing, and their icons stay in the status bar.
-Each is a trade: the sim holds every year's median score within 5% of the others, so there is no
-good year to refresh for, only a different one. Two more <em>surprises</em> land on random nights
+Each is a trade: the sim holds every year's median score within 5% of the others. Two more <em>surprises</em> land on random nights
 between <span class="wyd-n" data-n="EVENT_HIDDEN.nightLo" data-f="n">4</span> and
 <span class="wyd-n" data-n="EVENT_HIDDEN.nightHi" data-f="n">8</span>, drawn from a deck of twelve
 (hunters, a big storm, cattle disease, plague, dominant bats, injured ears, a cattle drive, drought,
@@ -323,8 +309,7 @@ newcomers, a mite bloom, bright nights, a cold snap); each pops up with its own 
 lands and sits in the status bar while it runs. The culls, storms and roost invasions have field
 analogs (Wilkinson 1985a, 1985b); the amounts are <span class="wyd-flag">model</span>.</p>
 
-<p><strong>The season.</strong> No two seasons pay off the same way, so a single habit cannot win
-every game. Four more things are drawn once per season and deliberately <em>not</em> shown: you
+<p><strong>The season.</strong> Each season pays off in its own way. Four more things are drawn once per season and deliberately <em>not</em> shown: you
 read them from what happens. <em>Contagion</em>:
 every bat you groom or share with is a contact, with
 <span class="wyd-n" data-n="BAT.season.contactSick" data-f="pct">25%</span> per contact at full
@@ -332,12 +317,11 @@ contagion and ×<span class="wyd-n" data-n="BAT.season.sickBatMult" data-f="n">5
 coughing; coughing bats are marked on the network, groom back at half rate, and appear more often
 in roosts with a high disease score. Sick bats groom less and are groomed less (Stockmaier, Bolnick,
 Page &amp; Carter 2018; Ripperger, Stockmaier &amp; Carter 2020); no study measures infection per grooming
-bout, so the per-contact rate is <span class="wyd-flag">model</span>, a cost of contact for the game. <em>The rescue curve</em>: the chance a fed bat feeds you when
+bout, so the per-contact rate is <span class="wyd-flag">model</span>. <em>The rescue curve</em>: the chance a fed bat feeds you when
 you beg is P&nbsp;=&nbsp;<span class="wyd-n" data-n="BAT.rescueBase" data-f="f2">0.02</span>&nbsp;+&nbsp;<span class="wyd-n" data-n="BAT.rescueSlope" data-f="f2">0.60</span>&nbsp;×&nbsp;bond<sup>k</sup>,
 with k drawn between <span class="wyd-n" data-n="BAT.season.rescueKLo" data-f="n">0.6</span> and
 <span class="wyd-n" data-n="BAT.season.rescueKHi" data-f="n">2</span>: a tight season (k high)
-rewards a couple of very close partners, an open season (k low) rewards a wide circle. The partner
-panel shows each bat's chance under this season's curve, so the shape is there to be read. Donation
+rewards a couple of very close partners, an open season (k low) rewards a wide circle. The partner panel shows each bat's chance under this season's curve. Donation
 tracks relationship strength (Carter &amp; Wilkinson 2013); the exponent is
 <span class="wyd-flag">model</span>. <em>Attention</em>: you can keep
 <span class="wyd-n" data-n="BAT.season.freeBondsLo" data-f="n">3</span> to
@@ -350,21 +334,16 @@ is drawn between <span class="wyd-n" data-n="BAT.season.switchLo" data-f="pct">2
 <span class="wyd-n" data-n="BAT.season.switchHi" data-f="pct">12%</span>, so in some seasons a wide
 circle hedges your friends' absences and in others it is wasted. A meal for a hungry (not starving)
 bat pays <span class="wyd-n" data-n="BAT.shares.1.ptsHun" data-f="n">11</span> points and builds bond
-with diminishing returns, while a save pays in full; with one donation a dawn, each has to be worth
-making.</p>
+with diminishing returns, while a save pays in full, and you get one donation a dawn.</p>
 
-<p><strong>The luck damper, and hunger.</strong> One constant is pure engineering, and it
-is labeled that way here. After <span class="wyd-n" data-n="BAT.damperAfter" data-f="w">two</span>
+<p><strong>The luck damper, and hunger.</strong> One constant is pure game design. After <span class="wyd-n" data-n="BAT.damperAfter" data-f="w">two</span>
 straight unfed nights your next bite is
 <span class="wyd-n" data-n="BAT.damperMod" data-f="pts">10</span> points easier, and the night
-says so: <em>you fly careful tonight</em>. It has no field analog and the game does not pretend it
-has one. Its reason is variance capping: in a
-<span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span>-night run, two bad rolls must not
-become a death spiral you never chose. Separately, when your blood is at
+says so: <em>easier bite tonight</em>. No study backs it. It is there so that in a
+<span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span>-night run, two bad rolls are less likely to doom you. Separately, when your blood is at
 <span class="wyd-n" data-n="BAT.desperateAt" data-f="bp">33</span> or below, the high-variance
 options (an occupied prime cow, the far valley) are tagged <em>risky</em>, the
-energy-budget rule, risk-prone under deficit (Stephens 1981). It is not framing only: flying out that
-hungry adds the <span class="wyd-n" data-n="BAT.hungryMod" data-f="pts">12</span>-point <em>hungry</em>
+energy-budget rule, risk-prone under deficit (Stephens 1981). It also costs you: flying out that hungry adds the <span class="wyd-n" data-n="BAT.hungryMod" data-f="pts">12</span>-point <em>hungry</em>
 term to your bite (not on the first <span class="wyd-n" data-n="BAT.youngNights" data-f="w">two</span>
 nights), itemized when you tap the animal's <em>bite lands</em> bar.</p>
 
@@ -372,9 +351,8 @@ nights), itemized when you tap the animal's <em>bite lands</em> bar.</p>
 rate, bond decay (<span class="wyd-n" data-n="BAT.decay" data-f="n">0.02</span> a night), your two
 old friends starting at a bond of <span class="wyd-n" data-n="BAT.roosts.friendTrust.lo" data-f="f2">0.55</span>
 or more and the rest of the hollow lower, every roost's hidden bundle, roost-mates' hidden
-personalities (big-hearted, tight-furred, far-ranger, thin), close friends bringing you part of a
-meal on a hungry night, and roost-mates rescuing each other through their own friendships. Roost-mates can genuinely starve: a begging bat
-that no one feeds, including you, dies, and its friendships die with it.</p>
+personalities (big-hearted, stingy, far-ranger, thin), close friends bringing you part of a
+meal on a hungry night, and roost-mates rescuing each other through their own friendships. Roost-mates can starve too. If no one feeds a begging bat, you included, she dies and her bonds go with her.</p>
 
 <p><strong>Score and balance.</strong> Score is a fitness ledger: nights survived, feeds (a prime
 cow fed alone and a far-valley meal pay extra), co-feeds, displacements, donations scaled by size
@@ -383,18 +361,16 @@ season values them (bond<sup>k</sup>, summed), your single deepest bond
 (×<span class="wyd-n" data-n="BAT.pts.endBest" data-f="n">45</span>), every partner who ever fed
 you (<span class="wyd-n" data-n="BAT.pts.endRecip" data-f="n">12</span> each), the blood left in
 your crop (×<span class="wyd-n" data-n="BAT.pts.endBlood" data-f="n">45</span>), and a full-roost
-bonus if nobody in the hollow died. Death keeps the ledger you earned. The 2026-09-04 relaunch
+bonus if nobody in the hollow died. You keep your points if you die. The 2026-09-04 relaunch
 rebuilt this economy because players had found that handing blood to every bat every night was
 always best: the leaderboard restarted that day, and the earlier board is kept under
-<em>Before the relaunch</em>. <code>sim/batsim4.py</code> Monte-Carlos 20,000 seasons per policy
-from the same data file (the October 2026 baseline, 20,000 paired seasons a policy). Medians for a
+<em>Before the relaunch</em>. Our sim, <code>sim/batsim4.py</code>, plays 20,000 paired seasons per strategy from the same data file (October 2026). Medians for a
 bat who never leaves the hollow: keeping a few close friends 738 (it survives 75% of seasons),
 sharing widely 737 (69%), and a first-time player who grooms a little and rarely gives 516 (58%).
 A wide circle wins open and low-contagion seasons, a couple of close friends wins tight and
 high-contagion ones, and the years swing that gap either way. Every year's median sits within 5% of
 the others, and a roost wound decides under 3% of deaths. The far valley, always taken, scores the same median as never going (639 against
-646) with a higher ceiling and a survival rate of 57% against 64%: a real gamble, not a trap. Only
-flagged constants were tuned to get there; no cited number moved.</p>
+646) with a higher ceiling and a survival rate of 57% against 64%: a real gamble. Only flagged constants were tuned to get there, never a cited one.</p>
 </div>
 <p><strong>What gets recorded.</strong> Every run writes an anonymous log: each choice you make, the state of your bat when you made it, and how the night turned out. It carries a random id for this browser so your separate runs can be told apart from other people's, and nothing else: no name, no exact time, no device details. The leaderboard name you type is never joined to it. The logs are used in aggregate to describe how people play this game and which strategies do well, and later to let the other bats hunt with strategies drawn from real players. Only summaries will ever be published.</p>
 </details>
