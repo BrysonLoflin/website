@@ -2325,6 +2325,7 @@ const SCENE_ENCOUNTER = {
     st.choice(false);
     st.commit(id);
     st.you(youPanelHtml(G)); R.board.forEach(c=> st.info(c.id, ""));
+    if(host) host.querySelectorAll(".wst-mobinfo").forEach(el=> el.remove());   // 12/8: the phone card goes too, as the laptop card does (its "investigate?" line is stale here)
     if(reduceMotion() || ENC_SEEN === key){
       // the static frame, or the self-edge after a wait: the resident is up
       if(STAGE_AT !== id){ const hx = st.cows[id].neck.x + WydStage.HOVER.dx, hy = st.cows[id].perch.y + WydStage.HOVER.dy; st.batTo(hx, hy, 0); STAGE_AT = id; }
