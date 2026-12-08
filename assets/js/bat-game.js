@@ -2628,6 +2628,58 @@ function flyHome(G){
    roll chip as its hover text, so nothing is lost and nothing else is on the screen. */
 const chipEl = (txt, kind, tip)=> `<span class="wyd-ptag${kind ? " " + kind : ""}"${tip ? ` title="${esc(tip)}" data-tip="${esc(tip)}"` : ""}>${txt}</span>`;
 const chipRow = list=>{ const c = list.filter(Boolean); return c.length ? `<div class="wyd-chips">${c.join("")}</div>` : ""; };
+/* revamp 12/8 (visual audit row 7): the night's results as a tally, one line per chip on a cream paper strip.
+   Same chips, same words, same order: each chip keeps its element, classes and text (the tests read them), and
+   only gains inner spans. A "+N points: ..." chip puts its points on the right (CSS order; the text order, and so
+   what a screen reader reads, is unchanged); a "+N blood from ..." chip does the same with its blood. */
+const TALLY_PTS = /^(<span class="wyd-ptag)([^>]*>)(\+\d+)( points)(: )([\s\S]*)<\/span>$/;
+const TALLY_BLOOD = /^(<span class="wyd-ptag)([^>]*>)(\+\d+)( \u{1FA78}️?)( )([\s\S]*)<\/span>$/u;
+const TALLY_ANY = /^(<span class="wyd-ptag)([^>]*>)([\s\S]*)<\/span>$/;
+function tallyRow(list){
+  const c = list.filter(Boolean);
+  if(!c.length) return "";
+  return `<div class="wyd-chips nf-tally">${c.map(h=>{
+    const m = h.match(TALLY_PTS) || h.match(TALLY_BLOOD);
+    if(m) return `${m[1]} nf-tl nf-tl-num${m[2]}<span class="nf-tl-n"><b>${m[3]}</b>${m[4]}</span><span class="nf-tl-s">${m[5]}</span><span class="nf-tl-w">${m[6]}</span></span>`;
+    const a = h.match(TALLY_ANY);
+    return a ? `${a[1]} nf-tl${a[2]}<span class="nf-tl-w">${a[3]}</span></span>` : h;
+  }).join("")}</div>`;
+}
+/* revamp 12/8 (audit rows 7 and 17, motion PLAN #8): a number that counts up and lands with one stamp. The
+   element's own text stays the final number all the time (the tests and screen readers read it); nf-skin.css
+   paints the moving digits from data-count while .nf-counting hides the real ones. Reduced motion: nothing moves.
+   el's text is "<prefix><digits><suffix>"; from: the start value; ms: the count; wait: ms before it starts. */
+const motionOff = ()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+function countUp(el, from, ms, wait, stamp){
+  if(!el || motionOff()) return;
+  const m = /^(\D*)(\d+)([\s\S]*)$/.exec(el.textContent || "");
+  if(!m) return;
+  const to = +m[2], f0 = Math.max(0, Math.min(to, from | 0));
+  if(to === f0) return;
+  const tok = {}; el._nfCount = tok;
+  const paint = v=>{ el.dataset.count = m[1] + v + m[3]; };
+  el.classList.remove("nf-stamp"); el.classList.add("nf-counting"); paint(f0);
+  const t0 = performance.now() + (wait || 0);
+  const step = now=>{
+    if(el._nfCount !== tok) return;
+    const k = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - k, 3);
+    paint(Math.round(f0 + (to - f0) * e));
+    if(k < 1){ requestAnimationFrame(step); return; }
+    el.classList.remove("nf-counting"); delete el.dataset.count;
+    if(stamp){ void el.offsetWidth; el.classList.add("nf-stamp"); setTimeout(()=>{ if(el._nfCount === tok) el.classList.remove("nf-stamp"); }, 360); }
+  };
+  requestAnimationFrame(step);
+}
+/* the night's tally: each line's number counts up in turn, then the points the night banked run into the
+   status bar's score (it already shows the new score; it counts from the old one) and land with the stamp */
+function tallyCount(G){
+  if(motionOff()) return;
+  const nums = Array.from(document.querySelectorAll("#wyd-scene .nf-tally .nf-tl-n b"));
+  nums.forEach((b, i)=> countUp(b, 0, 340, 140 + i * 80));
+  const R = G.run || {}, banked = R.fed ? (R.pts || 0) : (R.consolation || 0);
+  const gv = document.querySelector("#wyd-hud .wyd-scorecell .gv");
+  if(gv && banked > 0) countUp(gv, (parseInt(gv.textContent, 10) || 0) - banked, 380, 220 + nums.length * 80, true);
+}
 function biteRollLine(R){
   if(!R.rolled) return "";
   const story = stripTags(R.fedTonight ? COPY.fed : COPY.miss);
@@ -2686,10 +2738,11 @@ const SCENE_NIGHT = {
     const stormHome = sleepLocked(G) && G.night > 1 ? `<p class="wyd-story wyd-stormhome">${COPY.stormDusk}</p>` : "";
     return `<div class="wyd-round">${roundLabel(G, "foraging")}</div>
       <h3>${head}</h3>
-      ${chipRow(C)}
+      ${tallyRow(C)}
       ${stormHome}${coach}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.nextDawn}</button></div>`;
   },
+  wire(G){ tallyCount(G); },   // revamp 12/8: presentation only (no G writes)
   /* P22 (Bryson: "the user should not be asked where to sleep the first night because there isn't a
      choice anyway"): night 1 is locked to the hollow, so skip the roostPick scene and settle at home
      on the way past. Storm nights keep theirs, because the storm itself is the thing worth reading. */
@@ -2905,7 +2958,7 @@ const SCENE_RESCUE = {
     const R = G.run;
     return `<div class="wyd-round">${roundLabel(G, COPY.roundNoBlood)}</div>
       <h3>${COPY.rescueHead}</h3>
-      ${chipRow([`<span class="wyd-ptag wyd-roll">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`,
+      ${tallyRow([`<span class="wyd-ptag wyd-roll">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`,
                  chipEl(fill(COPY.chipSavedBy, {name: esc(R.savior)}), "good"),
                  chipEl(fill(COPY.chipReserve, {n: bp(Math.max(0, G.energy)), cap: BLOOD_MAX}))])}
       <p class="wyd-story">${R.young ? fill(COPY.rescueYoung, {name: esc(R.savior), n: BAT.youngNights + 1}) : fill(COPY.rescueStory, {name: esc(R.savior)})}</p>
@@ -4010,13 +4063,42 @@ function badgesFor(G){
   if(G.ledger.dispWins >= BAT.badges.rank) out.push({key:"rank", label:COPY.badges.rank});
   return out;
 }
+/* revamp 12/8 (visual audit row 17): the ten nights as the game recorded them, for the end card's moon marks.
+   Read only. The run record in G (G.rlog, bat-log.js) keeps one night summary per night ("ns": fed, the name of
+   the bat who fed you) and one sleep snapshot per dawn ("sl": who was alive). A friend lost: each hollow resident
+   in G.deaths, dated by the first snapshot that shows her dead. A starving bat dies after that dawn's snapshot, so
+   that is the night before, unless a killing event (hunters, the big storm) landed on the snapshot's night. With
+   no later snapshot, the death is G.lastDeathNight. States: fed, saved (unfed, a friend fed you), hungry (unfed,
+   on your own blood), starved (your last night), none (a night you did not reach), unknown (no summary kept). */
+function nightMarks(G){
+  const ev = (G.rlog && G.rlog.ev) || [], ns = {}, sl = [];
+  ev.forEach(e=>{ if(e.k === "ns") ns[e.n] = e; else if(e.k === "sl") sl.push(e); });
+  const killed = k=> (G.events || []).some(v=> v.fired && v.night === k && (v.key === "hunters" || v.key === "bigstorm"));
+  const lost = {};
+  (G.deaths || []).forEach(name=>{
+    const p = G.partners.find(q=> q.name === name && !q.alive); if(!p) return;
+    const s = sl.find(e=> (e.pt || []).some(t=> t[0] === p.id && t[1] === 0));
+    const k = s ? (killed(s.n) || s.n <= 1 ? s.n : s.n - 1) : (G.lastDeathNight || 0);
+    if(k >= 1 && k <= BAT.nights) (lost[k] = lost[k] || []).push(name);
+  });
+  const out = [];
+  for(let k = 1; k <= BAT.nights; k++){
+    const e = ns[k];
+    const state = k > G.night ? "none" : (!G.alive && k === G.night) ? "starved" : !e ? "unknown" : e.fed ? "fed" : e.sav ? "saved" : "hungry";
+    out.push({n: k, state, lost: k <= G.night ? (lost[k] || []) : []});
+  }
+  return out;
+}
+/* the seal's icon from the silhouette set (nf-icons.svg), by badge or achievement key */
+const SEAL_ICON = {survivor:"moon-full", fullRoost:"bat", bonded:"heart", connector:"dots", rank:"bat-angry",
+  firstNight:"dawn", night5:"moon-half", far:"cow", primeSolo:"blood", cofeed:"bull", stormFed:"rain", firstShare:"blood",
+  lifesaver:"plus", saved:"heart", lookedAfter:"heart", explorer:"wind", homebody:"pup", fever:"fever",
+  scarred:"wound", forgiveness:"bat-angry", patience:"dots", ghost:"moon-crescent", struckTwice:"skull"};
 function batEnd(){
   let score = Math.round(G.score), verdict;
   if(G.night > BAT.rampNights) tipsGraduate();   // P37: past the teaching nights, the next run starts without tips
   const alive = realBonds(G);
   const bonds = alive.reduce((a,p)=>a+p.trust,0);
-  const saved = G.partners.filter(p=>p.youSaved).map(p=>p.name);
-  const saviors = G.partners.filter(p=>p.fedYou).map(p=>p.name);
   const badges = badgesFor(G);
   // P6a achievements that land at the season's end
   if(G.alive){
@@ -4050,49 +4132,63 @@ function batEnd(){
       {key:"blood", label: fill(COPY.endLineBlood, {n: bp(bloodLeft), cap: BLOOD_MAX}), pts: pBlood},
       {key:"roost", label: pRoost ? COPY.endLineRoost : COPY.endLineNoRoost, pts: pRoost},
     ];
-    const bits = [];
-    if(saved.length) bits.push(fill(COPY.endBitSaved, {names: saved.join(" and ")}));
-    if(saviors.length) bits.push(fill(COPY.endBitSaviors, {names: saviors.join(" and ")}));
-    if(G.ledger.dispWins) bits.push(fill(COPY.endBitRank, {n: G.ledger.dispWins, s: G.ledger.dispWins>1?"s":""}));
-    if(G.ledger.roostsSlept > 1) bits.push(fill(COPY.endBitRoosts, {n: G.ledger.roostsSlept, total: G.roosts.length}));
-    bits.push(G.deaths.length === 0 ? COPY.fullRoostLine : fill(COPY.endLostLine, {names: G.deaths.join(" and ")}));
-    verdict = `${COPY.seasonEnd} ${fill(COPY.endSurvived, {nights: BAT.nights})} ${fill(COPY.endAlong, {bits: bits.filter(Boolean).join("; ")})} ${fill(COPY.endAvg, {avg: (bonds/Math.max(1,alive.length)).toFixed(2)})} ${COPY.endReal}`;
+    /* revamp 12/8 (visual audit row 17): the verdict is two sentences at most, the ones that carry the result.
+       Dropped from the shown text: seasonEnd, endAlong (with its endBit* parts, fullRoostLine and endLostLine),
+       endReal, badgesLine and badgeRankLine. The ten night marks show the lost friends and the seals the badges. */
+    verdict = `${fill(COPY.endSurvived, {nights: BAT.nights})} ${fill(COPY.endAvg, {avg: (bonds/Math.max(1,alive.length)).toFixed(2)})}`;
   } else {
     G.endLines = [{key:"nights", label: COPY.endLineNights, pts: Math.round(score)}];
     const tried = G.run && G.run.tried && G.run.tried.length ? " " + fill(COPY.deathTried, {names: G.run.tried.join(" and ")}) : "";
-    const dawns = Math.max(1, G.night - 1), diceDeath = G.ledger.grooms >= dawns && G.night <= 5;   // P32: groomed on every dawn and still died early: the dice, not the bonds
-    verdict = fill(COPY.deathVerdict, {night: G.night, storm: G.cond && G.cond.key === "storm" ? COPY.deathStorm : "", roost: roostName(G.myRoost), tried})
-      + (saved.length ? fill(COPY.deathSaved, {names: saved.join(" and ")}) : "") + (diceDeath ? COPY.deathAdviceDice : COPY.deathAdvice);
+    /* revamp 12/8: deathSaved, deathAdvice and deathAdviceDice are dropped from the shown text (two lines at most) */
+    verdict = fill(COPY.deathVerdict, {night: G.night, storm: G.cond && G.cond.key === "storm" ? COPY.deathStorm : "", roost: roostName(G.myRoost), tried});
   }
-  if(badges.length) verdict += fill(COPY.badgesLine, {list: badges.map(b=> b.label).join(", ")});
-  if(badges.some(b=> b.key === "rank")) verdict += ` ${COPY.badgeRankLine}`;
   verdict = verdict.replace(/\s+/g, " ").trim();
   if(window.WydLog) WydLog.end(G, score, badges);
   sfx(G.alive ? "great" : "bad");
   wydEnd({score, verdict, nights: G.night});
-  // the same badges as chips (wyd-core writes the verdict with textContent, ruling 29)
+  /* revamp 12/8 (visual audit row 17): the end card as a season bill. The score is the hero (it counts up and
+     lands with one stamp), the ten nights sit under it as ten moon marks, the badges and this run's achievements
+     are round seals (each once), the ledger folds away. Every word is the engine's (bat-copy.js). */
   const card = document.querySelector("#wyd-end .wyd-endcard");
   if(card){
-    const old = card.querySelector(".wyd-badges"); if(old) old.remove();
-    if(badges.length){
-      const div = document.createElement("div");
-      div.className = "wyd-badges";
-      div.setAttribute("aria-label", "Badges earned this season");
-      div.innerHTML = badges.map(b=> `<span class="wyd-badge wyd-badge-${b.key}${b.good ? " good" : ""}">${esc(b.label)}</span>`).join("");
-      const v = card.querySelector("#wyd-e-verdict");
-      if(v) v.insertAdjacentElement("afterend", div); else card.appendChild(div);
-    }
-    // P6a: the achievements this run unlocked, and the browser's tally
-    const oldA = card.querySelector(".wyd-achrow"); if(oldA) oldA.remove();
+    const endEl0 = document.getElementById("wyd-end");
+    if(endEl0) endEl0.dataset.end = G.alive ? "survived" : "starved";
+    card.querySelectorAll(".wyd-badges, .wyd-achrow, .nf-nights").forEach(e=> e.remove());
+    // 1. the ten nights, under the score
+    const scoreEl = card.querySelector("#wyd-e-score");
+    const marks = document.createElement("ol");
+    marks.className = "nf-nights";
+    marks.innerHTML = nightMarks(G).map(m=>{
+      const word = fill(COPY.evHeader, {night: m.n});
+      let say = m.state === "starved" ? COPY.deathVerdict.split("{night}")[0] + m.n
+        : m.state === "fed" ? `${word}, ${COPY.rollFed}` : m.state === "saved" ? `${word}, ${COPY.rescueHead}`
+        : m.state === "hungry" ? `${word}, ${COPY.emptyHead}` : word;
+      if(m.lost.length) say += "; " + fill(COPY.endLostLine, {names: m.lost.join(" and ")});
+      return `<li class="nf-night" data-n="${m.n}" data-state="${m.state}"${m.lost.length ? ` data-lost="${m.lost.length}"` : ""} title="${esc(say)}" style="--k:${m.n - 1}">`
+        + `<span class="nf-moon" aria-hidden="true"></span>${m.lost.length ? `<span class="nf-lost" aria-hidden="true">☠</span>` : ""}`
+        + `<span class="nf-nn" aria-hidden="true">${m.n}</span><span class="nf-vh">${esc(say)}</span></li>`;
+    }).join("");
+    if(scoreEl) scoreEl.insertAdjacentElement("afterend", marks); else card.appendChild(marks);
+    // 2. the seals: this season's badges, then the achievements this run unlocked for the first time, each key once
+    // (the badge and the achievement of the same key were two boxes before: "Full Roost" twice)
     const have = achLoad(), n = Object.keys(have).filter(k=> ACHIEVEMENTS.some(a=> a.key === k)).length;
     const got = (G.achNew || []).map(k=> ACHIEVEMENTS.find(a=> a.key === k)).filter(Boolean);
-    const row = document.createElement("div");
-    row.className = "wyd-achrow";
-    row.innerHTML = `<span class="gl">${got.length ? "Unlocked this run" : "Achievements"}</span>${
-      got.map(a=> `<span class="wyd-badge wyd-ach-chip${a.secret ? " secret" : ""}" title="${esc(a.desc)}">${esc(a.label)}</span>`).join("")}
-      <span class="wyd-achtally">${n} of ${ACHIEVEMENTS.length}</span>`;
-    const anchor = card.querySelector(".wyd-badges") || card.querySelector("#wyd-e-verdict");
-    if(anchor) anchor.insertAdjacentElement("afterend", row); else card.appendChild(row);
+    const seen = new Set(), seals = [];
+    badges.forEach(b=>{ if(seen.has(b.key)) return; seen.add(b.key); const a = ACHIEVEMENTS.find(x=> x.key === b.key); seals.push({key: b.key, label: b.label, badge: true, desc: a ? a.desc : ""}); });
+    got.forEach(a=>{ if(seen.has(a.key)) return; seen.add(a.key); seals.push({key: a.key, label: a.label, badge: false, desc: a.desc}); });
+    const ROT = [-5, 3, -2, 4, -3, 2];
+    let row = null;
+    if(seals.length){
+      row = document.createElement("div");
+      row.className = "wyd-badges nf-seals";
+      row.setAttribute("aria-label", "Badges earned this season");
+      row.innerHTML = seals.map((s, i)=> `<span class="nf-seal ${s.badge ? `wyd-badge wyd-badge-${s.key}` : "wyd-ach-chip"}"${s.desc ? ` title="${esc(s.desc)}"` : ""} style="--k:${i};--r:${ROT[i % ROT.length]}deg">`
+        + `<i class="nf-seal-ico" aria-hidden="true"><span class="nf-ico" data-i="${SEAL_ICON[s.key] || "star"}"></span></i><span class="nf-seal-n">${esc(s.label)}</span></span>`).join("")
+        + `<span class="wyd-achtally">${n} of ${ACHIEVEMENTS.length}</span>`;
+      const v = card.querySelector(".wyd-notice") || card.querySelector("#wyd-e-verdict");
+      if(v) v.insertAdjacentElement("afterend", row); else card.appendChild(row);
+    }
+    if(scoreEl) countUp(scoreEl, 0, 700, 80, true);   // 80 + 700 + the 340 ms stamp: landed inside 1.2 s
     // P32: the end card is the site's hook, so it points at the rest of the site and can be shared
     const oldK = card.querySelector(".wyd-endlinks"); if(oldK) oldK.remove();
     const links = document.createElement("div");
@@ -4117,14 +4213,16 @@ function batEnd(){
       }catch(e){ try{ await navigator.clipboard.writeText(shareTxt); sb.textContent = COPY.shareCopied; }catch(e2){} }
     };
     // P10: the ledger, so a player can see what two real friends and a full crop were worth
+    // revamp 12/8: folded under its own heading (a <details>: no script, keyboard and screen readers as usual)
     const oldL = card.querySelector(".wyd-ledger"); if(oldL) oldL.remove();
     if(G.endLines && G.endLines.length){
-      const led = document.createElement("div");
+      const led = document.createElement("details");
       led.className = "wyd-ledger";
-      led.innerHTML = `<span class="gl">${COPY.endLedgerHead}</span>`
+      led.innerHTML = `<summary class="gl">${COPY.endLedgerHead}</summary>`
         + G.endLines.map(l=> `<div class="wyd-ledline" data-line="${l.key}"><span>${l.label}</span><b>+${l.pts}</b></div>`).join("")
         + `<div class="wyd-ledline wyd-ledtotal" data-line="total"><span>${COPY.endLedgerTotal}</span><b>${score}</b></div>`;
-      row.insertAdjacentElement("afterend", led);
+      const at = row || card.querySelector(".wyd-notice");
+      if(at) at.insertAdjacentElement("afterend", led); else card.appendChild(led);
     }
   }
   /* P37: wydEnd centres the card, which on a short screen puts its top (the score and the verdict)

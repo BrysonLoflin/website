@@ -127,6 +127,13 @@ const PHONE_Z = {bar:1.7, result:1.25};
 /* REVAMP 12/8 (audit row 4): the rescue. Where the roost-mate who saves you hangs, beside your bat (land
    units), and the blood drops' stream between the two mouths (a hanging bat's mouth is below its anchor) */
 const FRIEND_DX = 50, MOUTH_DY = 13;
+/* REVAMP 12/8 (rescue polish): where she hangs at each home roost, {dx, dy} from your anchor, so her feet are on ink
+   (revamp_2026-12/preview_build/ptest_updates/find_friend_perch.py scored the tree images by the ink above her feet and under
+   her body). The hollow's island tree: the canopy edge just right of you, 10 units up. The bare dead tree ends at
+   your branch, so she takes the low branch on the trunk's other side; the mango's canopy ends at you, so she hangs
+   under its lower leaves on the trunk side. The culvert: its top bar, before the post. The barn: the wall under the
+   eaves, as before. A negative dx is the trunk side, and she flies in from the open sky on that side. */
+const FRIEND_AT = {snag:{dx:46, dy:-10}, outpost:{dx:-60, dy:12}, mango:{dx:-50, dy:18}, culvert:{dx:44, dy:0}, barn:{dx:FRIEND_DX, dy:0}};
 /* how far the camera comes in for the death beat (on your bat) and the rescue (on the pair); the camera keeps
    the view inside the frame the player already sees, so a close-up never shows the edge of the paper */
 const BEAT_Z = {fall:1.6, rescue:2.2};
@@ -1869,33 +1876,36 @@ function mount(host, opts){
       later(900, end);
     },
     /* REVAMP 12/8 (audit row 4): the rescue beat, on the roost stage over the rescue card.
-       1. The roost-mate who saves you flies in from the moon side (a drift glide, then the act settle) and
-          hangs beside your bat (FRIEND_DX), 1000 ms.
+       1. The roost-mate who saves you flies in wide, from high over the open sky on her side (a drift glide that
+          ends a wingspan out from you, so the two shapes never touch), flares her wings to land (the act settle)
+          and hangs beside your bat with her feet on the roost (FRIEND_AT), 1000 ms.
        2. A short stream of blood drops crosses from her mouth to yours (the drops painter: 8 drops, 1000 ms).
        About 1.9 s, presentation only. Reduced motion: the end frame (the two bats side by side), no drops.
        o.aria (optional) names the moment for screen readers (the engine's own words). */
     rescue(o){
       if(dead) return;
       o = o || {};
-      const f = friendRig(), hx = batX + FRIEND_DX, hy = batY;
+      const fa = (!roostsIn && FRIEND_AT[roostKey]) || {dx:FRIEND_DX, dy:0}, side = fa.dx < 0 ? -1 : 1;
+      const f = friendRig(), hx = batX + fa.dx, hy = batY + fa.dy;
       if(o.aria) root.setAttribute("aria-label", o.aria);
       root.dataset.moment = "rescue";
       const end = ()=>{ f.hung = true; friendPose("tuck"); root.dataset.moment = "rescue-end"; };
       /* the camera comes in on the pair (a laptop frame shows two hanging bats at a few px); reduced motion: the
          same close-up as one static frame */
-      const q = {x: batX + FRIEND_DX / 2, y: batY - 6};
+      const q = {x: (batX + hx) / 2, y: (batY + hy) / 2 - 6};
       if(reduced){ rz = {z:BEAT_Z.rescue, q}; staticCam(); }
       else zoomTo(q.x, q.y, BEAT_Z.rescue, 700);
       if(reduced || friend.hung){ setFriend(hx, hy, 0); end(); return; }
       f.hung = false; friendPose("flap");
-      setFriend(hx + 300, hy - 400, 0);   // above the frame, toward the moon
+      setFriend(hx + side * 320, hy - 140, 0);   // out over the open sky on her side, high
       void f.g.getBoundingClientRect();   // apply the start with no transition, so the glide starts there
-      setFriend(hx + 34, hy - 46, 700, EASE.drift);
-      later(700, ()=> setFriend(hx, hy, 300, EASE.act));
+      setFriend(hx + side * 74, hy - 40, 700, EASE.drift);   // a wingspan out from you and above your head: the spread wings stay clear
+      later(700, ()=>{ friendPose("flare"); setFriend(hx, hy, 300, EASE.act); });   // the landing flare, wings up
+      later(860, ()=>{ f.hung = true; friendPose("tuck"); });   // the wings fold as her feet take hold, before they could reach you
       later(1000, ()=>{
         end();
         addFx({kind:"drops", at:performance.now() + 60, life:1000, n:8, gap:65, travel:520, r:3.2, sag:18,
-               x0:hx - 3, y0:hy + MOUTH_DY, x1:batX + 3, y1:batY + MOUTH_DY});
+               x0:hx - side * 3, y0:hy + MOUTH_DY, x1:batX + side * 3, y1:batY + MOUTH_DY});
       });
     },
     destroy(){
@@ -1914,5 +1924,5 @@ function mount(host, opts){
   return st;
 }
 
-window.WydStage = {mount, EASE, DY, COW_SLOTS, SNAG_PERCH, ROOSTS, LOOK_ROOST, PARALLAX, RIVAL_OFFSET, HOVER, HIT_PX, COW_POSES, COW_PICK, TIER_SHAPE, TREES, backAt};
+window.WydStage = {mount, EASE, DY, COW_SLOTS, SNAG_PERCH, ROOSTS, FRIEND_AT, LOOK_ROOST, PARALLAX, RIVAL_OFFSET, HOVER, HIT_PX, COW_POSES, COW_PICK, TIER_SHAPE, TREES, backAt};
 })();

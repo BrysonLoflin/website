@@ -369,3 +369,128 @@
 @media (prefers-reduced-motion:reduce){
   .gpage.theme-bat .wst-drain, .gpage.theme-bat .wst-words p{ transition:none; }
 }
+
+/* 13. The results (12/8, visual audit rows 7 and 17). Like section 10, this section owns the layout of what it
+   draws: the night's tally strip and the end card's season bill. No new words: every word is the engine's.
+   The count-up (bat-game.js countUp): the element keeps its final text; while .nf-counting hides it, ::before
+   paints the moving number from data-count. .nf-stamp is the one settle when it lands. ---- */
+.gpage.theme-bat .nf-counting{ position:relative; color:transparent !important; }
+.gpage.theme-bat .nf-counting::before{ content:attr(data-count); position:absolute; left:0; right:0; top:0; color:var(--nf-count, var(--nf-cream));
+  text-align:inherit; white-space:nowrap; }
+.gpage.theme-bat .nf-stamp{ animation:nf-stamp .34s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes nf-stamp{ 0%{ transform:scale(1.2) rotate(-2deg); } 55%{ transform:scale(.96) rotate(.6deg); } 100%{ transform:none; } }
+.gpage.theme-bat .wyd-ghud .wyd-scorecell .gv.nf-stamp{ display:inline-block; }
+
+/* 13a. The tally: a cream paper strip, ink type, one line per result. The top right corner is cut like the
+   paper tab; the bottom edge is torn (a zigzag mask). Points and blood sit right in the display face. */
+.gpage.theme-bat .wyd-chips.nf-tally{ display:block; max-width:34rem; margin:.3rem 0 .55rem; padding:.4rem .85rem .62rem;
+  background:var(--nf-cream); color:var(--nf-ink); -webkit-clip-path:var(--nf-clip); clip-path:var(--nf-clip);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/10px 5px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/10px 5px repeat-x; }
+.gpage.theme-bat .nf-tally .wyd-ptag, .gpage.theme-bat .nf-tally .wyd-ptag.good, .gpage.theme-bat .nf-tally .wyd-ptag.hot{
+  display:flex; align-items:baseline; gap:.75rem; margin:0; padding:.2rem 0 .2rem; min-height:0;
+  background:none; border:0; border-bottom:1px dashed rgba(11,18,33,.22); border-radius:0; box-shadow:none;
+  color:var(--nf-ink); font-family:var(--f-ui); font-weight:600; font-size:.8rem; line-height:1.3; letter-spacing:.01em;
+  text-transform:none; white-space:normal; }
+.gpage.theme-bat .nf-tally .wyd-ptag:last-child{ border-bottom:0; }
+.gpage.theme-bat .nf-tally .nf-tl-w{ order:1; flex:1 1 auto; min-width:0; }
+.gpage.theme-bat .nf-tally .nf-tl-s{ display:none; }
+.gpage.theme-bat .nf-tally .nf-tl-n{ order:2; flex:none; text-align:right; font-family:var(--f-ui); font-size:.68rem; font-weight:600;
+  color:rgba(11,18,33,.62); white-space:nowrap; }
+.gpage.theme-bat .nf-tally .nf-tl-n b{ display:inline-block; min-width:2.2ch; font-family:var(--nf-display); font-weight:700; font-size:1.18rem;
+  line-height:1; color:var(--nf-ink); font-variant-numeric:tabular-nums; --nf-count:var(--nf-ink); }
+/* bad news: blood red, as a mark at the line's start and in its number (no red text on cream: 4.1:1) */
+.gpage.theme-bat .nf-tally .wyd-ptag.hot{ box-shadow:inset 4px 0 0 var(--nf-red); padding-left:.6rem; }
+.gpage.theme-bat .nf-tally .nf-ico{ background-color:var(--nf-red); }
+.gpage.theme-bat .nf-tally .wyd-roll{ font-family:var(--f-ui); }
+@media (max-width:600px){
+  .gpage.theme-bat .wyd-chips.nf-tally{ max-width:none; padding:.3rem .7rem .55rem; margin:.2rem 0 .45rem; }
+  .gpage.theme-bat .nf-tally .wyd-ptag, .gpage.theme-bat .nf-tally .wyd-ptag.good, .gpage.theme-bat .nf-tally .wyd-ptag.hot{
+    font-size:.74rem; padding:.12rem 0; line-height:1.25; gap:.5rem; }
+  .gpage.theme-bat .nf-tally .wyd-ptag.hot{ padding-left:.55rem; }
+  .gpage.theme-bat .nf-tally .nf-tl-n b{ font-size:1.02rem; }
+}
+
+/* 13b. The end card: a season bill on the night ink. The score in the display face is the hero (blood red
+   when you starved); the ten nights under it; then the verdict (two sentences), Play again and the leaderboard
+   row; the seals; the folded ledger; the links; the credit. */
+.gpage.theme-bat .wyd-endcard{ background:var(--nf-ink); background-image:none; }
+.gpage.theme-bat .wyd-endcard > .nf-nights{ order:2; }
+.gpage.theme-bat #wyd-e-score{ font-size:clamp(4.4rem, 9.5vw, 7.4rem); line-height:.86; margin:.15rem 0 .55rem;
+  font-variant-numeric:tabular-nums lining-nums; }
+.gpage.theme-bat #wyd-end[data-end="starved"] #wyd-e-score{ color:var(--nf-red); --nf-count:var(--nf-red); }
+.gpage.theme-bat #wyd-e-verdict{ font-size:1.08rem; line-height:1.45; color:var(--nf-cream-2); max-width:44ch; }
+.gpage.theme-bat .wyd-endkicker{ margin:0; }
+/* the ten nights: full moon = fed; hollow = home hungry; hollow with a red drop = a friend fed you; red = you
+   starved; faint = a night not reached. A small red skull over a night: a friend of the hollow died. */
+.gpage.theme-bat .nf-nights{ list-style:none; display:flex; justify-content:center; gap:.5rem; margin:0 auto 1rem; padding:1.05rem 0 0; }
+.gpage.theme-bat .nf-night{ position:relative; display:flex; flex-direction:column; align-items:center; gap:.22rem; width:1.55rem; margin:0; padding:0; }
+.gpage.theme-bat .nf-moon{ position:relative; display:block; width:1.3rem; height:1.3rem; border-radius:50%; box-sizing:border-box;
+  box-shadow:inset 0 0 0 1.5px rgba(236,230,214,.24); }
+.gpage.theme-bat .nf-night[data-state="fed"] .nf-moon{ background:var(--nf-cream); box-shadow:none; }
+.gpage.theme-bat .nf-night[data-state="hungry"] .nf-moon, .gpage.theme-bat .nf-night[data-state="saved"] .nf-moon{ box-shadow:inset 0 0 0 2px var(--nf-cream); }
+.gpage.theme-bat .nf-night[data-state="saved"] .nf-moon::after{ content:""; position:absolute; left:50%; top:50%; width:.42rem; height:.42rem;
+  margin:-.21rem 0 0 -.21rem; border-radius:50%; background:var(--nf-red); }
+.gpage.theme-bat .nf-night[data-state="starved"] .nf-moon{ background:var(--nf-red); box-shadow:none; }
+.gpage.theme-bat .nf-night[data-state="unknown"] .nf-moon{ box-shadow:inset 0 0 0 1.5px var(--nf-cream-lab); }
+.gpage.theme-bat .nf-nn{ font-family:var(--nf-display); font-weight:700; font-size:.62rem; line-height:1; color:var(--nf-cream-lab); }
+.gpage.theme-bat .nf-night[data-state="none"] .nf-nn{ color:rgba(236,230,214,.3); }
+.gpage.theme-bat .nf-lost{ position:absolute; left:50%; top:-.88rem; transform:translateX(-50%); font-size:.72rem; line-height:1; color:var(--nf-red); }
+.gpage.theme-bat .nf-lost .nf-ico{ background-color:var(--nf-red); vertical-align:0; }
+.gpage.theme-bat .nf-vh{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* the seals: a cream double ring, an ink center, the icon in cream, the name under it in the display face;
+   each pressed on at its own small angle. Each key once (the badge and the achievement of one key are one seal). */
+.gpage.theme-bat .wyd-endcard > .nf-seals{ order:6; }
+.gpage.theme-bat .nf-seals{ display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:.9rem 1.15rem;
+  max-width:58rem; margin:1.1rem auto .2rem; }
+.gpage.theme-bat .nf-seals .nf-seal, .gpage.theme-bat .nf-seals .nf-seal.wyd-badge{ display:flex; flex-direction:column; align-items:center; gap:.38rem;
+  width:5.6rem; padding:0; margin:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--nf-cream); animation:none;
+  font-family:var(--nf-display); font-weight:700; font-size:.7rem; line-height:1.1; letter-spacing:.06em; text-transform:uppercase; text-align:center; }
+.gpage.theme-bat .nf-seal-ico{ display:flex; align-items:center; justify-content:center; width:3.3rem; height:3.3rem; margin:0;
+  border-radius:50%; background:var(--nf-ink); font-size:1.45rem;
+  box-shadow:inset 0 0 0 3px var(--nf-cream), inset 0 0 0 6px var(--nf-ink), inset 0 0 0 7px var(--nf-cream);
+  transform:rotate(var(--r, 0deg)); }
+.gpage.theme-bat .nf-seal-ico .nf-ico{ background-color:var(--nf-cream); vertical-align:0; }
+.gpage.theme-bat .nf-seal-ico .nf-ico:is([data-i="blood"], [data-i="heart"], [data-i="wound"], [data-i="bat-angry"], [data-i="skull"]){ background-color:var(--nf-red); }
+.gpage.theme-bat .nf-seals .wyd-achtally{ flex:0 0 100%; text-align:center; margin:-.25rem 0 0; font-family:var(--nf-display); font-weight:700; font-size:.72rem;
+  letter-spacing:.05em; color:var(--nf-cream-lab); }
+/* the ledger, folded: one quiet line until opened */
+.gpage.theme-bat .wyd-endcard > .wyd-ledger{ max-width:30rem; margin:.7rem auto 0; padding-top:.45rem; border-top:1px solid rgba(236,230,214,.18); }
+.gpage.theme-bat .wyd-ledger > summary.gl{ display:block; cursor:pointer; list-style:none; margin:0; font-size:.62rem; text-transform:uppercase;
+  letter-spacing:.07em; font-weight:700; text-align:center; color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-ledger > summary.gl::-webkit-details-marker{ display:none; }
+.gpage.theme-bat .wyd-ledger > summary.gl::after{ content:"+"; margin-left:.45rem; font-size:.8rem; color:var(--nf-cream-2); }
+.gpage.theme-bat .wyd-ledger[open] > summary.gl{ margin-bottom:.35rem; }
+.gpage.theme-bat .wyd-ledger[open] > summary.gl::after{ content:"\2212"; }
+.gpage.theme-bat .wyd-ledger > summary.gl:hover{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-ledger > summary.gl:focus-visible{ outline:2px solid var(--nf-cream); outline-offset:2px; }
+.gpage.theme-bat .wyd-ledline{ font-size:.8rem; color:var(--nf-cream-2); }
+.gpage.theme-bat .wyd-ledline b{ font-family:var(--nf-display); color:var(--nf-cream); }
+.gpage.theme-bat .wyd-ledline.wyd-ledtotal{ border-top:1px solid rgba(236,230,214,.18); margin-top:.15rem; }
+/* the motion: the nights rise in one by one under the counting score; the seals are pressed on as it lands */
+.gpage.theme-bat #wyd-end .nf-night{ animation:nf-night-in .3s cubic-bezier(.2,.9,.3,1) both; animation-delay:calc(.12s + var(--k) * 55ms); }
+.gpage.theme-bat #wyd-end .nf-seal .nf-seal-ico{ animation:nf-seal-in .3s cubic-bezier(.2,.9,.3,1) both; animation-delay:calc(.95s + var(--k) * 80ms); }
+@keyframes nf-night-in{ from{ opacity:0; transform:translateY(5px); } to{ opacity:1; transform:none; } }
+@keyframes nf-seal-in{ 0%{ opacity:0; transform:scale(1.35) rotate(var(--r, 0deg)); } 60%{ opacity:1; transform:scale(.95) rotate(var(--r, 0deg)); }
+  100%{ opacity:1; transform:rotate(var(--r, 0deg)); } }
+@media (min-width:601px) and (max-height:820px){
+  .gpage.theme-bat #wyd-e-score{ font-size:clamp(4rem, 13vh, 6.4rem); margin-bottom:.45rem; }
+  .gpage.theme-bat .nf-nights{ margin-bottom:.75rem; }
+  .gpage.theme-bat .nf-seals{ margin-top:.8rem; gap:.7rem 1rem; }
+  .gpage.theme-bat .nf-seal-ico{ width:2.9rem; height:2.9rem; font-size:1.28rem; }
+}
+@media (max-width:600px){
+  .gpage.theme-bat #wyd-e-score{ font-size:4.1rem; margin:.1rem 0 .4rem; }
+  .gpage.theme-bat #wyd-e-verdict{ font-size:.98rem; }
+  .gpage.theme-bat .nf-nights{ gap:.28rem; margin-bottom:.7rem; padding-top:1rem; }
+  .gpage.theme-bat .nf-night{ width:1.45rem; }
+  .gpage.theme-bat .nf-moon{ width:1.18rem; height:1.18rem; }
+  .gpage.theme-bat .nf-seals{ gap:.7rem .6rem; margin-top:.9rem; }
+  .gpage.theme-bat .nf-seals .nf-seal, .gpage.theme-bat .nf-seals .nf-seal.wyd-badge{ width:4.6rem; font-size:.62rem; }
+  .gpage.theme-bat .nf-seal-ico{ width:2.75rem; height:2.75rem; font-size:1.2rem; }
+}
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .nf-stamp, .gpage.theme-bat #wyd-end .nf-night, .gpage.theme-bat #wyd-end .nf-seal .nf-seal-ico{ animation:none; }
+}
