@@ -1835,9 +1835,9 @@ function intelPanel(G){
   const locked = cow.locked ? `<p class="cue locked">${COPY.occLocked}</p>` : "";
   return `<div class="wyd-intel wyd-partner${desp ? " wyd-desperate" : ""}" data-cow="${cow.id}" data-p="${p.toFixed(4)}" data-tier="${cow.tier}">
     <h4>${T.label} · ${esc(cow.name)}</h4>
-    <div class="gl">${T.cue}${desp ? ` · <span class="wyd-deslabel">${COPY.desperate}</span>` : ""}</div>
-    <p class="wyd-story intel">${T.intel}</p>
-    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>${mealSpills(G, mealOf(G, cow)) ? `<div class="wyd-mealfits">${fill(COPY.intelMealFits, {fits: bp(mealFits(G, mealOf(G, cow)))})}</div>` : ""}
+    ${T.cue || desp ? `<div class="gl">${[T.cue, desp ? `<span class="wyd-deslabel">${COPY.desperate}</span>` : ""].filter(Boolean).join(" · ")}</div>` : ""}
+    ${T.intel ? `<p class="wyd-story intel">${T.intel}</p>` : ""}
+    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>${mealSpills(G, mealOf(G, cow)) && COPY.intelMealFits ? `<div class="wyd-mealfits">${fill(COPY.intelMealFits, {fits: bp(mealFits(G, mealOf(G, cow)))})}</div>` : ""}
     ${occStar(cow)}
     <div class="wyd-meters--phone">${meters(G, cow, p)}</div>
     ${cue}${locked}
@@ -2287,7 +2287,7 @@ const SCENE_ENCOUNTER = {
       </div>`;
     return `<div class="wyd-round">${roundLabel(G, "the encounter")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
       <div class="wyd-enchead"><h3>${head}</h3>${brief ? chips : ""}</div>
-      ${brief ? "" : `<p class="wyd-story">${recog} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksLeftOne : COPY.ticksLeft, {n:G.ticks})}.</span></p>`}
+      ${brief ? "" : `<p class="wyd-story">${recog}${(G.ticks === 1 ? COPY.ticksLeftOne : COPY.ticksLeft) ? ` <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksLeftOne : COPY.ticksLeft, {n:G.ticks})}.</span>` : ""}</p>`}
       ${brief ? "" : chips}${bond}${still}
       <div class="wyd-verbs wyd-verbs--n${cards.length}" id="wyd-verbs">${cards.join("")}</div>
       ${wingoff}`;

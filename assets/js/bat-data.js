@@ -308,17 +308,17 @@ const TRAIT_DECK = ["generous","generous","stingy","stingy","wanderer","frail","
 const COW_TABLE = {
   calf : { yield:0.75, mod:-0.04, occ:0.10, scale:0.62,
            names:["the spotted calf","the calf by the fence","the late calf","the dun calf"],
-           label:"Calf",  cue:"small, close to its mother",
-           intel:"Thin skin, small meal. Vampire bats bite calves, which are easy to reach." },
+           label:"Calf",  cue:"",
+           intel:"" },
   steer: { yield:1.0,  mod:0,     occ:0.25, scale:0.85,
            names:["the pale steer","the muddy yearling","the fence-line steer","the black steer"],
-           label:"Steer", cue:"the standard dinner",
-           intel:"A fair meal if the bite lands." },
+           label:"Steer", cue:"",
+           intel:"" },
   prime: { yield:1.5,  mod:0,     occ:{base:0.55, perNight:0.03, cap:0.75},   // min(cap, base + perNight x (night - 1)): the colony converges on the best hosts
            scale:1.08,
            names:["the roan cow","the old cow","the broad-backed cow","the brindle cow"],
-           label:"Prime cow", cue:"big and calm",
-           intel:"The best blood in the field, so another bat is often on it already." } };
+           label:"Prime cow", cue:"",
+           intel:"" } };
 
 /* ── pastures (P5: every board is dealt at random, BAT.dealCount animals with tiers from
    BAT.dealWeights x primeWeight; the engine spaces the slots from BAT.dealSpan / dealGap) ── */
@@ -357,7 +357,7 @@ const ROOST_TYPES = {
             cueSick:"the air is close and the floor is wet", cueAggro:"a scarred male hangs by the entrance" },
   outpost:{ name:"the valley outpost", sil:"outpost", pasture:"far",
             trade:{scoutMod:-0.15, farMissBurn:0.75, coldBurn:0.1},   // P37: the far herd is yours tomorrow; the ridge is cold
-            fiction:"a split snag on the ridge above the far valley. Sleep here to see the far herd first",
+            fiction:"a split snag on the ridge above the far valley",
             cueSick:"the crack smells of old guano", cueAggro:"two big males share the top of the split" },
   culvert:{ name:"the culvert",        sil:"culvert", pasture:"near",
             trade:{heal:true, sickMult:0.3, contactMult:0.25, aggroMult:0, sizeCap:5},   // P37: cool and dry, you recover here; only a few bats
@@ -365,11 +365,11 @@ const ROOST_TYPES = {
             cueSick:"standing water at the low end", cueAggro:"a big bat guards the mouth" },
   mango:  { name:"the mango hollow",   sil:"mango",   pasture:"near",
             trade:{warmMult:1.5, welcome:true, sizeFloor:10, sickMult:2.0},   // P37: big and warm, newcomers welcome; damp, so more fever
-            fiction:"the second tree, down by the river, older and wider than yours",
+            fiction:"the second tree, down by the river",
             cueSick:"the hollow is crowded and the floor is soft", cueAggro:"a scarred female drives the young ones to the edge" },
   barn:   { name:"the barn eaves",     sil:"barn",    pasture:"near",
             trade:{nearFail:-0.08, missBurn:0.5, aggroFloor:0.6},   // P37: the herd right below you; the rafters are fought over
-            fiction:"the rafters of the cattle shed, right above the sleeping herd",
+            fiction:"the rafters of the cattle shed",
             cueSick:"someone coughing in the dark", cueAggro:"bats fight over every beam" } };
 const ROOST_DRAW = ["outpost","culvert","mango","barn"];   // the non-home types a game draws from (shuffled, 2-3 taken)
 

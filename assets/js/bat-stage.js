@@ -348,6 +348,9 @@ const SNAG_PERCH = {x:215.25, y:388};   // where the player bat hangs at dusk (u
    checks for it). */
 const HOLE = "#22375a";
 const HANG_TOP = SPR.poses.sil_hang.ay * SPR_SCALE.hang;   // the hang sprite's top (the feet) above its anchor, 22.4
+/* the roost pick on a phone scales the row down (k to .42): the player bat scales with it, but not below this,
+   so it stays readable on a small screen (chosen from phone pictures) */
+const ROOST_BAT_MIN = .5;
 const ROOSTS = {
   snag:    { perch:{x:185.25, y:388}, dx:30, pick:.8, top:234, w:291.5,   // image (211, 154) from its top left (-25.75, 234)
              svg:`${treeSvg("island")}${SNAG_HOLE}` },
@@ -784,6 +787,11 @@ function mount(host, opts){
       const hit = el.querySelector(".wst-hit");
       hit.setAttribute("rx", Math.max(118, minR/k).toFixed(1)); hit.setAttribute("ry", Math.max(112, minR/k).toFixed(1));
     });
+    /* the player bat shrinks with the row (never below ROOST_BAT_MIN, so it stays readable), about its
+       feet (HANG_TOP above the anchor), so a hanging bat keeps its grip on the branch */
+    const bs = Math.max(ROOST_BAT_MIN, k);
+    if(bs < 1) bat.setAttribute("transform", `translate(0,${(-HANG_TOP).toFixed(2)}) scale(${bs.toFixed(3)}) translate(0,${HANG_TOP.toFixed(2)})`);
+    else bat.removeAttribute("transform");
     // the player bat follows its roost when the row re-fits
     if(nearRoost !== null && roosts[nearRoost]){ const p = roostPerch(nearRoost); setMove(p.x, p.y, 0); }
   }
