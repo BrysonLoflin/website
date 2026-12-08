@@ -569,16 +569,18 @@ body:has(.gpage.wyd-playing) .nav-footer{ display:none; }
    small"), and the box is 370x104 in stage units to match (bat-stage wst-info). */
 .wst-infobox .wyd-meters{ margin:0; gap:7px; flex-direction:column; }
 .wst-infobox .wyd-meter{ flex-direction:row; align-items:center; gap:10px; min-width:0; }
-.wst-infobox .wyd-meter .gl{ width:146px; font-size:18px; letter-spacing:.05em; color:#ccd4e0; white-space:nowrap; }
+/* 12/8: the meal label ("meal 50 (drop), 33 fits") ran into its bar at 146: the label column is 182, the bars start
+   after it and are 136 wide, so 13 + 182 + 10 + 136 + 13 still fits the 370-unit box */
+.wst-infobox .wyd-meter .gl{ width:182px; font-size:18px; letter-spacing:.05em; color:#ccd4e0; white-space:nowrap; }
 .wst-infobox .wyd-meter .wyd-bloodbar{ width:auto; gap:4px; }
 /* P35 (Bryson: "their blood availability bar does not show above feed risk"). P27 made the meal ONE
    bar (.wyd-bar1: container 100%, the single segment flex-fills, width:auto), and that later rule
    beat the 48px segment above while the width:auto container just above beat the 100%, so inside
    the card the bar had no width at all and drew as a 2px sliver. Same width as the bite bar. */
-.wst-infobox .wyd-meter .wyd-bloodbar.wyd-bar1{ width:172px; }
+.wst-infobox .wyd-meter .wyd-bloodbar.wyd-bar1{ width:136px; }
 .wst-infobox .wyd-bloodbar.wyd-bar1 i{ width:auto; height:17px; }
 .wst-infobox .wyd-bloodbar i{ width:48px; height:17px; }
-.wst-infobox .wyd-riskbar{ width:172px; height:17px; }
+.wst-infobox .wyd-riskbar{ width:136px; height:17px; }
 .wst-you{ position:absolute; right:12px; top:10px; display:flex; flex-direction:column; gap:5px; padding:7px 9px;
   border-radius:8px; background:rgba(10,15,22,.72); border:1px solid rgba(255,255,255,.12); pointer-events:none;
   font:700 10px/1.2 "Archivo Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#aab4c2; }
