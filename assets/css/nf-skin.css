@@ -494,3 +494,90 @@
 @media (prefers-reduced-motion:reduce){
   .gpage.theme-bat .nf-stamp, .gpage.theme-bat #wyd-end .nf-night, .gpage.theme-bat #wyd-end .nf-seal .nf-seal-ico{ animation:none; }
 }
+
+/* 14. The roost pick (12/8, visual audit row 16). The picture is the picker on every screen; under it the
+   roosts' names are a row of small buttons (wyd.css section 3 lays them out) and the picked roost has ONE
+   card: a cream paper card like the tally strip (13a), its name in the display face, then short rows of an
+   icon and a value (bat-game.js roostDetail). Like 13, this section owns the card's layout. The locked night's single card wears the same paper. No new
+   words, no motion (the class changes are instant; the halo's pulse stops under reduced motion). ---- */
+/* the picture: hover, and the matching name button under hover or keyboard focus (.nf-hot), draw a full
+   cream ring and a cream name; the picked roost has a thicker ring, a faint cream pool and the name in
+   full cream, and once a roost is picked the other names step back */
+.gpage.theme-bat .wst-choice .wst-roostpick:hover .wst-halo-ring, .gpage.theme-bat .wst-roostpick.nf-hot .wst-halo-ring{
+  opacity:1; stroke:var(--nf-cream); stroke-width:2.5; }
+.gpage.theme-bat .wst-choice .wst-roostpick:hover .wst-tag, .gpage.theme-bat .wst-roostpick.nf-hot .wst-tag{ opacity:1; fill:var(--nf-cream); }
+.gpage.theme-bat .wst-roostpick.wst-sel .wst-halo-ring{ opacity:1; stroke:var(--nf-cream); stroke-width:3.5; fill:rgba(236,230,214,.16); }
+.gpage.theme-bat .wst-roostpick.wst-sel .wst-tag{ opacity:1; fill:var(--nf-cream); font-weight:700; }
+.gpage.theme-bat .wst-choice:has(.wst-roostpick.wst-sel) .wst-roostpick:not(.wst-sel):not(.nf-hot):not(:hover) .wst-tag{ opacity:.62; }
+.gpage.theme-bat .wst-roostpick.wst-guarded .wst-halo-ring{ stroke-dasharray:6 6; }
+/* the names: flat cuts of paper; the picked one is the cream tab (ink text), as on the dawn's tabs */
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard{ background:var(--nf-fill); box-shadow:none; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard .rc-name{ font-family:var(--f-disp); font-weight:500; color:var(--nf-cream); }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard:hover, .gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.nf-hot{ background:var(--nf-fill-2); }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard:focus-visible{ background:var(--nf-fill-2); outline:2px solid var(--nf-cream); outline-offset:2px; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.sel{ background:var(--nf-cream); box-shadow:none; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.sel .rc-name{ color:var(--nf-ink); }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.guarded{ background:transparent; opacity:.6; outline:1px dashed var(--nf-cream-lab); outline-offset:-3px; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.guarded .rc-name{ color:var(--nf-cream-2); text-decoration:line-through; text-decoration-thickness:1px; }
+/* the hint before a pick, and the guard line, on the night ink */
+.gpage.theme-bat .wyd-roostdetail .wyd-dethint{ color:var(--nf-cream-2); font-style:italic; }
+.gpage.theme-bat .wyd-roostdetail .wyd-detguard{ color:var(--nf-cream); padding-left:.55rem; box-shadow:inset 3px 0 0 var(--nf-red); }
+.gpage.theme-bat .wyd-roostdetail .wyd-detguard strong{ font-family:var(--nf-display); font-weight:700; letter-spacing:.03em; line-height:1; }
+/* the card: cream paper, the top right corner cut like the paper tab, the bottom edge torn (13a's mask) */
+.gpage.theme-bat .wyd-roostdetail .wyd-detcard{ display:block; }
+/* (no display on the locked card: on a phone wyd.css hides it, as before; the reason line says it all there) */
+.gpage.theme-bat .wyd-roostdetail .wyd-detcard, .gpage.theme-bat .wyd-roostcard.nf-hasrows{ max-width:46rem; margin:0; padding:0;
+  background:none; border:0; border-radius:0; box-shadow:none; }
+.gpage.theme-bat .nf-rcard{ display:block; padding:.42rem .9rem .66rem; background:var(--nf-cream); color:var(--nf-ink);
+  -webkit-clip-path:var(--nf-clip); clip-path:var(--nf-clip);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/10px 5px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/10px 5px repeat-x; }
+.gpage.theme-bat .nf-rc-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .45rem; padding-bottom:.22rem;
+  border-bottom:1.5px solid var(--nf-ink); }
+.gpage.theme-bat .nf-rc-name{ font-family:var(--nf-display); font-weight:700; font-size:1.12rem; line-height:1.05; letter-spacing:.03em;
+  text-transform:uppercase; color:var(--nf-ink); margin-right:.15rem; }
+.gpage.theme-bat .nf-rc-tag{ font-family:var(--f-ui); font-weight:700; font-size:.6rem; line-height:1; letter-spacing:.07em; text-transform:uppercase;
+  padding:.2rem .38rem .18rem; background:var(--nf-ink); color:var(--nf-cream); }
+/* the rows: a short row takes half the width, a wide row all of it; a dashed rule between them, as on the tally */
+.gpage.theme-bat .nf-rrows{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:1.1rem; }
+.gpage.theme-bat .nf-rr{ align-items:baseline; gap:.5rem; padding:.24rem 0 .2rem; border-top:1px dashed rgba(11,18,33,.22);
+  font-family:var(--f-ui); font-weight:600; font-size:.8rem; line-height:1.3; color:var(--nf-ink); min-width:0; }
+.gpage.theme-bat .nf-rr--w{ grid-column:1 / -1; }
+/* the rule sits above each row; none above the first line (one row, or a pair of short rows): the head's rule is there */
+.gpage.theme-bat .nf-rr:first-child, .gpage.theme-bat .nf-rr:first-child:not(.nf-rr--w) + .nf-rr:not(.nf-rr--w){ border-top:0; }
+.gpage.theme-bat .nf-rr .nf-ico{ flex:none; width:1.85em; background-color:var(--nf-ink); }   /* one icon column: the bat and the cow are wider than the rest */
+/* the trade's sentences: one line each on a laptop, the dashed rule between them */
+.gpage.theme-bat .nf-rr.nf-rr--trade{ display:block; padding:0; border-top:0; }
+.gpage.theme-bat .nf-rr--trade .nf-tp{ display:flex; align-items:baseline; gap:.5rem; padding:.24rem 0 .2rem; border-top:1px dashed rgba(11,18,33,.22); }
+.gpage.theme-bat .nf-rr--trade:first-child .nf-tp:first-child{ border-top:0; }
+.gpage.theme-bat .nf-rr .nf-ico:is([data-i="heart"], [data-i="wound"], [data-i="fever"], [data-i="skull"], [data-i="virus"]){ background-color:var(--nf-red); }
+.gpage.theme-bat .nf-rr-v{ min-width:0; }
+.gpage.theme-bat .nf-rr b{ font-family:var(--nf-display); font-weight:700; font-size:1.12rem; line-height:1; font-variant-numeric:tabular-nums; }
+.gpage.theme-bat .nf-rr-names{ font-weight:500; color:rgba(11,18,33,.72); }
+/* bad news: the tally's red mark at the line's start (no red text on cream: 4.1:1) */
+.gpage.theme-bat .nf-rr.hot{ box-shadow:inset 4px 0 0 var(--nf-red); padding-left:.55rem; }
+/* the locked night: the card's sentences stay for screen readers, the rows are what the eye reads */
+.gpage.theme-bat .wyd-roostcard.nf-hasrows > :not(.nf-rcard){ position:absolute !important; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; margin:0; padding:0; border:0; }
+.gpage.theme-bat .wyd-roostcard.nf-hasrows{ position:relative; }
+@media (max-width:600px){
+  .gpage.theme-bat .wyd-roostdetail .wyd-detcard, .gpage.theme-bat .wyd-roostcard.nf-hasrows{ max-width:none; }
+  .gpage.theme-bat .nf-rcard{ padding:.3rem .65rem .55rem; }
+  .gpage.theme-bat .nf-rc-name{ font-size:1rem; }
+  .gpage.theme-bat .nf-rc-tag{ font-size:.52rem; padding:.16rem .3rem .14rem; }
+  .gpage.theme-bat .nf-rrows{ column-gap:.7rem; }
+  .gpage.theme-bat .nf-rr{ font-size:.74rem; line-height:1.25; padding:.14rem 0 .12rem; gap:.4rem; }
+  .gpage.theme-bat .nf-rr b{ font-size:1rem; }
+  /* a phone runs the trade's sentences on as one paragraph, each keeping its icon (a hanging first icon) */
+  .gpage.theme-bat .nf-rr.nf-rr--trade{ padding:.14rem 0 .12rem 2.25em; text-indent:-2.25em; }
+  .gpage.theme-bat .nf-rr.nf-rr--trade:not(:first-child){ border-top:1px dashed rgba(11,18,33,.22); }
+  .gpage.theme-bat .nf-rr--trade .nf-tp{ display:inline; padding:0; border:0; text-indent:0; }
+  .gpage.theme-bat .nf-rr--trade .nf-tp .nf-ico{ margin-right:.4em; }
+  .gpage.theme-bat .nf-rr--trade .nf-tp + .nf-tp .nf-ico{ width:1.2em; margin:0 .25em 0 .15em; }
+}
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .wst-roostpick.wst-sel .wst-halo-ring{ animation:none; }
+  .gpage.theme-bat .wst-roostpick .wst-halo-ring, .gpage.theme-bat .wst-roostpick .wst-tag{ transition:none; }
+}

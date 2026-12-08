@@ -2346,28 +2346,36 @@ body:has(.theme-bat){ background:#0b1221; }
 /* 3. The roost pick on a phone: the picture is the picker. The cards become one row of names (still
    buttons: keyboard, screen readers, the guard's dashed grey) and the picked roost is described
    once, in full, in the box under them (bat-game.js fills #wyd-roostdetail from the card). */
-.wyd-roostdetail{ display:none; }
+/* 12/8 (visual audit row 16): laptops too. The names are a row of small buttons on every screen (equal
+   columns on a phone); the picked roost's card is short rows (bat-game.js roostDetail), painted in
+   nf-skin.css section 14. */
+.wyd-roostcards--all{ display:flex; flex-wrap:wrap; gap:.35rem; }
+.wyd-roostcards--all .wyd-roostcard{ position:relative; flex:0 0 auto; min-height:34px; padding:.3rem .85rem; justify-content:center; gap:0; }
+.wyd-roostcards--all .wyd-roostcard .rc-name{ font-size:.9rem; line-height:1.12; white-space:nowrap; }
+.wyd-roostcards--all .wyd-roostcard > :not(.rc-name){ position:absolute !important; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; margin:0; padding:0; border:0; }
+.wyd-roostdetail{ display:block; margin-top:.45rem; }
+.wyd-roostdetail .wyd-dethint{ margin:.1rem 0 0; font-size:.86rem; }
+.wyd-roostdetail .wyd-detguard{ display:block; margin:.3rem 0 0; font-size:.8rem; line-height:1.3; color:var(--g-accent-ink); }
+html[data-wyd-scene="roostPick"] .nf-pickrow + .wyd-choices{ margin-top:.5rem; }
+.nf-rrows{ list-style:none; margin:0; padding:0; }
+.nf-rr{ display:flex; align-items:baseline; gap:.5rem; margin:0; }
+/* a laptop sets the names and the card side by side (names first), so the picture keeps its height */
+@media (min-width:901px){
+  .nf-pickrow{ display:grid; grid-template-columns:auto minmax(0, 46rem); column-gap:1.1rem; align-items:start; }
+  .nf-pickrow > .wyd-sleep{ margin-top:0; }
+  .nf-pickrow > .wyd-roostdetail{ margin-top:0; }
+  .nf-pickrow > .wyd-roostdetail > .wyd-dethint:first-child{ margin-top:.5rem; }   /* the hint sits level with the names */
+}
 @media (max-width:600px){
   html[data-wyd-scene="roostPick"] .wyd-scene h3{ font-size:1.05rem; margin:.1rem 0 .4rem; }
-  .wyd-roostcards--all{ gap:.35rem; }
-  .wyd-roostcards--all .wyd-roostcard{ min-height:44px; padding:.35rem .25rem; justify-content:center; gap:0; }
-  .wyd-roostcards--all .wyd-roostcard .rc-name{ font-size:.82rem; line-height:1.12; }
-  .wyd-roostcards--all .wyd-roostcard > :not(.rc-name){ position:absolute !important; width:1px; height:1px; overflow:hidden;
-    clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; margin:0; padding:0; border:0; }
-  .wyd-roostcards--all .wyd-roostcard{ position:relative; }
-  .wyd-roostdetail{ display:block; min-height:4.6rem; margin-top:.4rem; }
-  .wyd-roostdetail .rc-trade{ display:block; flex-basis:100%; font-size:.78rem; line-height:1.35; color:var(--g-ink); margin:0; }
-  .wyd-roostdetail .wyd-detcard{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .45rem; padding:.45rem .6rem;
-    border:1px solid var(--g-warm); border-radius:3px; background:var(--g-card2); }
-  .wyd-roostdetail .rc-name{ font-family:var(--f-disp, inherit); font-size:1rem; font-weight:500; color:var(--g-ink); }
-  .wyd-roostdetail .rc-tags{ display:inline-flex; flex-wrap:wrap; gap:.2rem; }
-  .wyd-roostdetail .rc-tags .wyd-ptag{ font-size:.5rem; padding:.08rem .3rem; letter-spacing:.06em; }
-  .wyd-roostdetail .rc-short{ display:none; }
-  .wyd-roostdetail .rc-sub, .wyd-roostdetail .rc-rumor, .wyd-roostdetail .rc-haz{ display:block; flex-basis:100%; font-size:.78rem; line-height:1.35; color:var(--g-muted); white-space:normal; }
-  .wyd-roostdetail .rc-haz{ color:var(--g-warm); }
-  .wyd-roostdetail .wyd-dethint{ margin:.1rem 0 0; font-size:.82rem; }
-  .wyd-roostdetail .wyd-detguard{ display:block; margin:.3rem 0 0; font-size:.76rem; line-height:1.3; color:var(--g-accent-ink); }
-  html[data-wyd-scene="roostPick"] .wyd-sleep + .wyd-roostdetail + .wyd-choices{ margin-top:.45rem; }
+  .wyd-roostcards--all{ display:grid; gap:.35rem; }
+  .wyd-roostcards--all .wyd-roostcard{ min-height:44px; padding:.35rem .25rem; }
+  .wyd-roostcards--all .wyd-roostcard .rc-name{ font-size:.82rem; white-space:normal; }
+  .wyd-roostdetail{ min-height:4.6rem; margin-top:.4rem; }
+  .wyd-roostdetail .wyd-dethint{ font-size:.82rem; }
+  .wyd-roostdetail .wyd-detguard{ font-size:.76rem; }
+  html[data-wyd-scene="roostPick"] .nf-pickrow + .wyd-choices{ margin-top:.45rem; }
 }
 
 /* 4. "In real life" folds on a phone (a <details>; open on desktop) */

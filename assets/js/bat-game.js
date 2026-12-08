@@ -1637,12 +1637,14 @@ function roostCards(G){
     const guard = !locked && guarded.has(r.id);
     const short = r.known ? fill(COPY.roostShortKnown, {n: roostTonight(G, r.id).length, f: roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).length}) : COPY.roostShortNew;   // P19: the phone card's stat; P37 A4: tonight
     const trade = roostTrade(G, r);   // P37 C3/B4: what sleeping here changes, in the engine's numbers
-    return `<div class="wyd-roostcard wyd-intel${sel ? " sel" : ""}${r.known ? " known" : " unknown"}${locked ? "" : " pickable"}${guard ? " guarded" : ""}" id="wyd-roost-${r.id}" data-roost="${r.id}"${trade ? ` data-trade="${trade.key}"` : ""}${guard ? ' data-guard="1" aria-disabled="true"' : ""}${locked ? "" : ' role="button" tabindex="0"'}>
+    /* 12/8 (visual audit row 16): the locked night's one card shows the same rows as the picked roost's card;
+       its sentences stay in it for screen readers (nf-skin.css section 14 hides them from the eye) */
+    return `<div class="wyd-roostcard wyd-intel${sel ? " sel" : ""}${r.known ? " known" : " unknown"}${locked ? " nf-hasrows" : " pickable"}${guard ? " guarded" : ""}" id="wyd-roost-${r.id}" data-roost="${r.id}"${trade ? ` data-trade="${trade.key}"` : ""}${guard ? ' data-guard="1" aria-disabled="true"' : ""}${locked ? "" : ' role="button" tabindex="0"'}>
       <span class="rc-name">${esc(cap(T.name))}</span>
       ${tags.length ? `<span class="rc-tags">${tags.map(t=> `<span class="wyd-ptag${t === COPY.roostUnknown ? "" : " good"}">${t}</span>`).join("")}</span>` : ""}
       <span class="rc-short">${esc(short)}</span>
       ${trade ? `<span class="rc-trade">${trade.text}</span><span class="rc-trade-s">${trade.short}</span>` : ""}
-      ${body}${guard ? `<span class="rc-guard">${COPY.roostGuard}</span>` : ""}
+      ${body}${guard ? `<span class="rc-guard">${COPY.roostGuard}</span>` : ""}${locked ? roostDetail(G, r.id) : ""}
     </div>`;
   }).join("");
   return `<div class="wyd-sleep">
@@ -1653,26 +1655,30 @@ function roostCards(G){
    numbers the engine uses (null for home). The roost types carry their trade in bat-data.js
    (ROOST_TYPES[type].trade); today only the outpost changes a rule (it scouts the far valley), so
    the other away roosts say plainly that nothing there helps you hunt. */
+const NF_MOON_ICO = {dark: "moon-new", dim: "moon-half", bright: "moon-full"};   // 12/8: the moon line's icon in roostDetail
 function roostTrade(G, r){
   if(!r || r.id === 0) return null;
   const T = ROOST_TYPES[r.type], t = (T && T.trade) || {}, K = BAT.roosts, first = !r.known;
-  const none = {key: "none", text: COPY.tradeNone, short: COPY.tradeNoneShort};
+  /* 12/8 (visual audit row 16): parts = the same sentences one by one, each with its icon, for the picked
+     roost's card (roostDetail); text and short are unchanged */
+  const none = {key: "none", text: COPY.tradeNone, short: COPY.tradeNoneShort, parts: [{i: "cow", t: COPY.tradeNone}]};
   const v = {usual: bp(BAT.unfedBurn), usualFar: bp(BAT.unfedBurnHard)};
   if(r.type === "barn" && t.missBurn !== undefined){
     /* the wound chance at the trade's floor (the roost's own hidden score may be higher), so "at least" */
     const ally = G.partners.some(p=> p.alive && p.tonightRoost === r.id && p.homeRoost === r.id && p.trust >= K.allyTrust);
     Object.assign(v, {near: Math.round(-(t.nearFail || 0) * 100), burn: bp(t.missBurn), p: Math.round(roostHurtP(G, r, first, 0) * 100)});
     if(ally) v.p = 0;
-    return {key: r.type, text: fill(COPY.tradeBarn, v) + " " + (ally ? COPY.tradeBarnSafe : fill(COPY.tradeBarnRisk, v)), short: fill(COPY.tradeBarnShort, v)};
+    const second = ally ? {i: "heart", t: COPY.tradeBarnSafe} : {i: "wound", t: fill(COPY.tradeBarnRisk, v)};
+    return {key: r.type, text: fill(COPY.tradeBarn, v) + " " + second.t, short: fill(COPY.tradeBarnShort, v), parts: [{i: "cow", t: fill(COPY.tradeBarn, v)}, second]};
   }
   if(r.type === "mango" && t.warmMult !== undefined){
     /* the roost's disease score is hidden: the chance at its mean (0.5), so "about" */
     Object.assign(v, {n: t.sizeFloor, warm: fmtN(t.warmMult), p: Math.round(roostSickP(G, r, first, 0.5) * 100)});
-    return {key: r.type, text: fill(COPY.tradeMango, v), short: fill(COPY.tradeMangoShort, v)};
+    return {key: r.type, text: fill(COPY.tradeMango, v), short: fill(COPY.tradeMangoShort, v), parts: [{i: "virus", t: fill(COPY.tradeMango, v)}]};
   }
   if(r.type === "culvert" && t.heal){
     Object.assign(v, {cap: t.sizeCap, contact: Math.round((1 - t.contactMult) * 100)});
-    return {key: r.type, text: fill(COPY.tradeCulvert, v), short: fill(COPY.tradeCulvertShort, v)};
+    return {key: r.type, text: fill(COPY.tradeCulvert, v), short: fill(COPY.tradeCulvertShort, v), parts: [{i: "plus", t: fill(COPY.tradeCulvert, v)}]};
   }
   if(r.type === "outpost"){
     const tomorrow = G.night + 1, open = tomorrow >= BAT.farFrom && tomorrow <= BAT.farTo;
@@ -1680,9 +1686,51 @@ function roostTrade(G, r){
     Object.assign(v, {s: Math.round(-tradeVal(G, r.id, "scoutMod", BAT.scoutMod) * 100), burn: bp(tradeVal(G, r.id, "farMissBurn", BAT.unfedBurnHard)),
       cold: bp(t.coldBurn || 0), n: BAT.farFrom, moon: COPY["moonWord" + cap(mm)] || mm});
     const head = tomorrow < BAT.farFrom ? fill(COPY.tradeOutpostSoon, v) + " " : "";
-    return {key: r.type, text: head + fill(COPY.tradeOutpost, v) + (open ? " " + fill(COPY.tradeMoon, v) : ""), short: fill(COPY.tradeOutpostShort, v)};
+    const parts = (head ? [{i: "dawn", t: fill(COPY.tradeOutpostSoon, v)}] : []).concat([{i: "wind", t: fill(COPY.tradeOutpost, v)}],
+      open ? [{i: NF_MOON_ICO[mm] || "moon-half", t: fill(COPY.tradeMoon, v)}] : []);
+    return {key: r.type, text: head + fill(COPY.tradeOutpost, v) + (open ? " " + fill(COPY.tradeMoon, v) : ""), short: fill(COPY.tradeOutpostShort, v), parts};
   }
   return none;
+}
+/* 12/8 (visual audit row 16): the picked roost's card, on every screen. A head (the roost's name and its tags)
+   over short rows, each an icon from the icon set and a value. Every word is one the roost card already shows
+   (roostCards, roostTrade), only cut: the counts are the phone card's stat line split in two, with the friends'
+   names after it; the rumor drops "A familiar voice from <roost>:" (the head names the roost); the scenery
+   line and "not visited yet" step aside for the trade and the "unknown" tag (as the phone box did since P37);
+   "Nobody here can feed you yet" steps aside for the guard line, which says more. Shown to the eye only
+   (aria-hidden): the cards keep the full sentences for screen readers. Pure: no dice, no state. */
+function roostDetail(G, id){
+  const r = G.roosts[id]; if(!r || r.gone) return "";
+  const K = BAT.roosts, T = ROOST_TYPES[r.type];
+  const tags = [];
+  if(r.id === 0) tags.push(COPY.roostHome);
+  if(r.id === G.myRoost && G.night > 1) tags.push(COPY.roostYou);
+  if(!r.known) tags.push(COPY.roostUnknown);
+  /* a short row (a count, a hazard) takes half the card's width; a wide row (a sentence) takes all of it */
+  const row = (i, html, hot, wide)=> `<li class="nf-rr${hot ? " hot" : ""}${wide ? " nf-rr--w" : ""}"><span class="nf-ico" data-i="${i}"></span><span class="nf-rr-v">${html}</span></li>`;
+  const rows = [];
+  const guard = roostGuarded(G).has(r.id);
+  if(r.known){
+    const res = roostTonight(G, r.id), friends = res.filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust);
+    const [nPart, fPart] = COPY.roostShortKnown.split(" · ");
+    rows.push(row("bat", fill(nPart, {n: `<b>${res.length}</b>`})));
+    if(fPart) rows.push(row("heart", fill(fPart, {f: `<b>${friends.length}</b>`})
+      + (friends.length ? ` <span class="nf-rr-names">${friends.slice(0,3).map(p=> esc(p.name)).join(", ") + (friends.length > 3 ? ` and ${friends.length-3} more` : "")}</span>` : "")));
+    if(r.sick) rows.push(row("fever", COPY.roostSickHere, true));
+    if(r.hurt) rows.push(row("wound", COPY.roostHurtHere, true));
+  }
+  const trade = roostTrade(G, r);
+  /* the trade's sentences share one row: on a laptop each sits on its own line with its icon, on a phone they
+     run on as one paragraph (nf-skin.css section 14), so the card is no taller than the P37 box was */
+  if(trade) rows.push(`<li class="nf-rr nf-rr--w nf-rr--trade">${trade.parts.map(p=> `<span class="nf-tp"><span class="nf-ico" data-i="${p.i}"></span><span class="nf-rr-v">${p.t}</span></span>`).join(" ")}</li>`);
+  if(!r.known && !guard){
+    const voice = roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust)[0];
+    const k = COPY.roostRumor.indexOf("{name}");
+    rows.push(voice ? row("bat", fill(k > 0 ? COPY.roostRumor.slice(k) : COPY.roostRumor, {roost: esc(T.name), name: `<b>${esc(voice.name)}</b>`}), false, true) : row("question", COPY.roostNoRumor, false, true));
+  }
+  if(guard) rows.push(row("skull", COPY.roostGuard, true, true));
+  return `<div class="nf-rcard" aria-hidden="true"><div class="nf-rc-head"><span class="nf-rc-name">${esc(cap(T.name))}</span>`
+    + `${tags.map(t=> `<span class="nf-rc-tag">${t}</span>`).join("")}</div><ul class="nf-rrows">${rows.join("")}</ul></div>`;
 }
 /* P32: the roosts where the beg would find nobody tonight, when you are arriving with no blood. The rule is
    begAtRoost's: present, fed, and trusting you at least rescueMinTrust, or strangerShareTrust on a first night
@@ -2772,7 +2820,7 @@ const SCENE_ROOSTPICK = {
       ${coach || `<h3>${COPY.roostPickHead}</h3>`}
       ${locked ? `<div class="wyd-cols"><div>${roostIntro(G)}</div><div>${roostCards(G)}
           <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-sleepat">${COPY.roostPickBtn}</button></div></div></div>`
-        : `${roostCards(G)}<div class="wyd-roostdetail" id="wyd-roostdetail" aria-hidden="true"></div>
+        : `<div class="nf-pickrow">${roostCards(G)}<div class="wyd-roostdetail" id="wyd-roostdetail" aria-hidden="true"></div></div>
           <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-sleepat"${picked ? "" : " disabled"}>${picked ? COPY.roostPickBtn : (onPhone() ? COPY.roostPickWaitShort : COPY.roostPickWait)}</button></div>`}`;
   },
   pops(G){
@@ -2853,30 +2901,39 @@ const SCENE_ROOSTPICK = {
       sfx("pick");
       G.roostSel = id; G.run.roostPicked = true;
       if(window.WydLog) WydLog.pick("roostPick", {id:"wyd-roost-" + id}, G);
+      const refocus = document.activeElement && document.activeElement.id === "wyd-roost-" + id;   // 12/8: a keyboard pick keeps its place
       renderScene("roostPick", {wipe:false});   // re-wires: the same stage instance is reused (key match)
+      if(refocus){ const c = document.getElementById("wyd-roost-" + id); if(c) c.focus({preventScroll: true}); }
       const b = beatToken();
       (async ()=>{ if(!live(b)) return; st.caption("flying home · " + roostName(id), "Your bat flies to " + roostName(id)); await st.goRoost(id, 900); })();
     };
     st.onRoost(pickRoost);
-    /* P37 phones: the picture is the picker. The cards shrink to a row of names (still buttons, for
-       the keyboard and screen readers) and the picked roost's card is shown once, in full, under
-       them; before a pick that space says how to pick, and a guarded roost says why it is greyed.
-       Cloned from the card itself, so its wording lives in one place (roostCards). */
+    /* P37 phones, and since 12/8 (visual audit row 16) every screen: the picture is the picker. The cards
+       shrink to a row of names (still buttons, for the keyboard and screen readers) and the picked roost's
+       card is shown once under them, as short rows (roostDetail); before a pick that space says how to
+       pick, and a guarded roost says why it is greyed. */
     const det = $("#wyd-roostdetail");
     if(det){
       const selCard = G.run.roostPicked ? document.getElementById("wyd-roost-" + G.roostSel) : null;
       const gNames = G.roosts.filter(r=> r && !r.gone && guarded.has(r.id)).map(r=> esc(cap(ROOST_TYPES[r.type].name)));
       const guardLine = gNames.length ? `<p class="rc-guard wyd-detguard"><strong>${gNames.join(", ")}:</strong> ${COPY.roostGuard}</p>` : "";
-      det.innerHTML = selCard ? `<div class="wyd-detcard">${selCard.innerHTML}</div>` : `<p class="wyd-story wyd-dethint">${COPY.roostTapHint}</p>${guardLine}`;
-      det.querySelectorAll("[id]").forEach(el=> el.removeAttribute("id"));
-      /* the detail box is where the phone reads: the long trade line, not the card's short one, and on a
-         roost you have not seen yet the trade line stands in for the scenery sentence (as on the cards) */
-      det.querySelectorAll(".rc-trade-s, .rc-short").forEach(el=> el.remove());
-      if(selCard && selCard.classList.contains("unknown") && det.querySelector(".rc-trade")) det.querySelectorAll(".rc-sub").forEach(el=> el.remove());
+      det.innerHTML = selCard ? `<div class="wyd-detcard">${roostDetail(G, G.roostSel)}</div>` : `<p class="wyd-story wyd-dethint">${COPY.roostTapHint}</p>${guardLine}`;
     }
+    /* 12/8: a name button under hover or keyboard focus lights its roost on the picture, and the other way
+       round (a class only: no motion, so nothing to turn off under reduced motion) */
+    const hot = (id, on)=>{
+      const g = document.querySelector(`#wyd-stagehost .wst-roostpick[data-roost="${id}"]`), c = document.getElementById("wyd-roost-" + id);
+      if(g) g.classList.toggle("nf-hot", on); if(c) c.classList.toggle("nf-hot", on);
+    };
     $$("#wyd-scene .wyd-roostcard.pickable[data-roost]").forEach(c=>{
       c.onclick = ()=> pickRoost(c.dataset.roost);
       c.onkeydown = e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pickRoost(c.dataset.roost); } };
+      c.onmouseenter = c.onfocus = ()=> hot(c.dataset.roost, true);
+      c.onmouseleave = c.onblur = ()=> hot(c.dataset.roost, false);
+    });
+    document.querySelectorAll("#wyd-stagehost .wst-roostpick[data-roost]").forEach(g=>{
+      g.onmouseenter = ()=> hot(g.dataset.roost, true);
+      g.onmouseleave = ()=> hot(g.dataset.roost, false);
     });
   },
 };
