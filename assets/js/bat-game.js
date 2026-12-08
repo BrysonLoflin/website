@@ -824,7 +824,7 @@ const markHelp = k=>{ try{ localStorage.setItem(HELP_LS + k, "1"); }catch(e){} }
 /* revamp 12/8: the CC BY credits (the bat model, the icons) sit at the foot of the help popup */
 const CREDITS_P = ()=> `<p class="wyd-credit">${COPY.creditModel}<br>${COPY.creditCattle}<br>${COPY.creditIcons}</p>`;
 function helpPopup(kind){
-  if(kind === "dawn") popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpDawnHead, body: `<p class="wyd-story">${fill(COPY.panelPickText, {decay: BAT.decay.toFixed(2)})}</p><p class="wyd-story wyd-modal__note">${COPY.netLegend}</p>${CREDITS_P()}`});   // P14: the legend lives here on phones
+  if(kind === "dawn") popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpDawnHead, body: `<p class="wyd-story">${fill(COPY.panelPickText, {decay: BAT.decay.toFixed(2)})}</p>${DR_KEY ? `<p class="wyd-story wyd-modal__note">${COPY.netLegend}</p>` : ""}${CREDITS_P()}`});   // P14: the legend lives here on phones (cut while DR_KEY is false)
   else popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpNightHead, body: `<p class="wyd-story">${COPY.helpNightText}</p>${CREDITS_P()}`});
 }
 /* ── P37 the tutor (Bryson: "teach them in the first two nights. It should almost be like a tutorial. But it
@@ -3324,11 +3324,142 @@ function netLabelPass(G, lay, only, fixed){
   });
   return out;
 }
+/* REVAMP 2026-12 (visual audit row 5): the dawn roost as a PICTURE, not a node chart. The layout above is
+   untouched (netLayout, nodePos, the labels, the node groups with their classes, hit discs, titles and
+   aria-labels); only what is drawn inside each node changes:
+   1. The backdrop: a soft dawn light in the roost and its ceiling across the top. One shared shape with a
+      small change per roost type (ROOST_TYPES[..].sil): the splintered hollow tree, the lobed mango hollow,
+      the outpost's rock, the ribbed culvert pipe, the barn's rafters.
+   2. Each bat is the P38 hanging silhouette (bat_sil_hang.webp, traced once into DR_BAT by
+      revamp12/dawnroost/trace_hang.py: sprite px from the torso, feet up), hanging by her feet from a short
+      perch at her place on the web. The bats you know (inner ring) get the full pose, all scaled down
+      together only as far as needed so no two overlap (drFull); the bats you barely know (outer ring) are
+      small hanging marks.
+   3. State by pose, scale and one tint, in the three inks only: starving = shrunk, pale, a red drop;
+      hungry = less pale, a smaller drop; coughing = hunched, with the icon set's virus mark; a bat you
+      barely know = dim; a visitor = the icon set's small flying bat; a dead bat = her empty perch and a
+      faint outline; picked = the roost pick's cream ring; you = your bat in moon cream, larger, at the
+      middle. The colors live in nf-skin.css section 15.
+   4. Bonds stay the threads from your bat (line.edge, the same widths). A slow sway (CSS transform only,
+      none under reduced motion). No dice: the small variety (lean, mirror, sway phase) comes from the id. */
+/* the hanging bat: one closed outline in sprite px (104 x 81) from the torso; the feet are at y -44 */
+const DR_BAT = "M-15.5 -43.6 -17.6 -41.6 -16.0 -36.9 -16.0 -32.2 -23.0 -22.3 -30.3 -14.2 -31.6 -16.3 -31.8 -20.6 -30.8 -25.8 -29.0 -29.3 -28.8 -32.3 -31.9 -36.6 -40.4 -39.8 -45.6 -39.6 -46.8 -37.8 -47.1 -32.6 -44.0 -25.6 -44.3 -23.3 -35.9 -12.8 -34.5 -8.4 -33.3 -7.2 -31.0 -6.8 -28.4 -4.6 -19.0 6.4 -17.6 12.2 -14.9 16.7 -15.1 29.7 -13.7 34.4 -11.5 33.8 -8.3 30.9 -3.8 23.2 -2.3 22.5 3.7 22.7 8.1 29.9 12.3 33.9 14.2 34.4 15.1 33.7 16.0 29.2 15.4 16.7 17.9 12.9 19.2 7.2 23.4 1.2 34.7 -9.5 36.3 -12.6 44.9 -23.1 44.3 -24.8 47.6 -32.3 46.9 -37.3 44.5 -39.8 40.7 -39.8 31.7 -36.7 29.4 -34.8 28.2 -33.1 28.1 -30.6 31.8 -21.3 31.7 -17.3 30.7 -16.3 23.2 -23.3 15.5 -33.1 17.0 -41.1 16.3 -42.8 13.2 -42.6 12.9 -34.1 7.8 -30.1 -6.3 -30.0 -12.8 -33.9 -13.9 -42.6Z";
+const DR_ICON = {
+  blood: {vb:"132.6 27.3 260.2 460.4", d:"M263.844 40.344C234.1 213.202 145.594 248.03 145.594 369.22c0 60.804 60.106 105.5 118.25 105.5 59.45 0 115.937-41.803 115.937-99.533 0-116.332-85.2-162.312-115.936-334.843zm-58.28 217.094c-27.963 75.53-5.105 154.567 54.25 179.375 15.185 6.348 31.724 7.714 47.905 6.28-116.134 49.787-185.836-79.816-102.158-185.656z"},
+  virus: {vb:"6.4 27.5 501.6 440.3", d:"M158.03 41.656c-19.755 22.934-31.78 52.76-31.78 85.406 0 23.544 6.228 45.667 17.125 64.782-22.02.108-44.312 5.78-64.72 17.562-28.266 16.32-48.113 41.64-58.093 70.22 9.484-15.492 23.012-28.562 39.844-38.282 23.238-13.417 49.246-17.604 73.813-13.72a126.215 126.215 0 0 0-3.907 31.22c0 57.436 38.516 106.03 91.062 121.375-9.005 22.822-25.49 42.892-48.406 56.124-16.838 9.722-35.253 14.313-53.407 14.78 29.763 5.674 61.89 1.723 90.187-14.624 20.317-11.732 36.307-28.117 47.406-47.03 11.1 18.922 27.08 35.325 47.406 47.06 28.296 16.35 60.422 20.268 90.188 14.595-18.163-.466-36.574-5.03-53.406-14.75-22.99-13.275-39.514-33.43-48.5-56.344 52.175-15.572 90.312-64.01 90.312-121.186a126.33 126.33 0 0 0-3.875-31.063c24.812-4.113 51.127.025 74.626 13.595 16.832 9.725 30.362 22.788 39.844 38.28-9.978-28.58-29.826-53.896-58.094-70.217-20.29-11.718-42.444-17.393-64.344-17.563 10.906-19.12 17.157-41.258 17.157-64.813 0-32.68-12.678-62.462-32.47-85.406 8.668 15.962 13.906 34.184 13.906 53.625 0 27.412-9.775 52.516-26.03 72.032-22.69-21.61-53.39-34.906-87.126-34.906-33.412 0-63.84 13.036-86.47 34.28-15.94-19.424-25.5-44.29-25.5-71.405 0-19.44 4.58-37.662 13.25-53.624zm98.72 109.438c28.748 0 54.833 11.19 74.125 29.47-17.373 14.994-39.375 24.76-63.594 26.874v19.812c12.912 3.6 22.283 15.35 22.283 29.47 0 2.39-.272 4.708-.782 6.936l17.44 9.5c14.018-19.577 33.415-33.477 54.967-40.844a108.363 108.363 0 0 1 3.282 26.532c0 48.918-32.41 90.075-76.97 103.28-5.058-23.923-2.37-49.563 9.125-72.905l-17.438-9.5c-5.385 4.726-12.45 7.592-20.25 7.592-8.056 0-15.342-3.05-20.78-8.062l-20.032 10.78c11.2 23.207 13.728 48.628 8.656 72.345-44.973-12.95-77.78-54.324-77.78-103.53 0-9.25 1.163-18.223 3.344-26.783 22.14 7.39 42.055 21.663 56.28 41.875l20.345-10.968a31.05 31.05 0 0 1-.626-6.25c0-13.38 8.396-24.635 20.25-28.845V207.53c-24.962-1.917-47.63-11.958-65.375-27.5 19.238-17.95 45.074-28.936 73.53-28.936z"},
+  bat: {vb:"11.1 154.1 489.7 202.7", d:"M26 168 44 168 83 181 120 189 159 208 182 225 194 226 196 228 196 237 205 246 203 265 206 268 217 266 217 226 219 224 234 225 253 255 260 255 262 253 279 225 293 224 295 226 295 265 300 268 306 268 309 265 307 246 316 237 316 228 318 226 330 225 353 208 382 193 395 188 429 181 468 168 487 169 487 184 481 191 458 219 446 218 437 222 430 229 426 243 410 249 398 242 388 242 379 246 370 257 370 275 357 285 351 286 346 281 340 279 330 279 321 283 312 294 311 304 301 308 299 325 288 337 272 343 240 343 224 337 215 329 212 322 211 308 201 304 200 294 191 283 182 279 172 279 166 281 161 286 157 286 142 275 142 257 130 244 114 242 102 249 86 243 82 229 72 220 66 218 54 219 25 184z"},
+};
+/* full = an inner-ring bat at k = 1 (40 x 31.6 net units, the old disc and ears' footprint); a roomy dawn
+   draws them up to maxK larger (a label sits 16 units under a node's disc, so 1.3 still clears it), a
+   crowded one at most maxCrowd (about the old disc's r 15, which the label pass reserves);
+   small = an outer-ring mark; mid = a named bat past the first phoneFull on a crowded phone dawn (the audit:
+   only the 5 or 6 most urgent named bats get full poses there); you = your bat (60 wide);
+   starve / hungry = the shrink; hunch = the cough pose (wider, shorter: the head pulled up to the feet) */
+/* the roost picture explains itself, so the legend line (COPY.netLegend, in the dawn help popup) and the
+   "Network key" (its button and the phone story popup's copy) are cut from display; true puts all three back */
+const DR_KEY = false;
+const DR = {top:-44, w:103, h:81, full:0.39, small:0.22, mid:0.26, you:0.58, starve:0.8, hungry:0.94, hunch:[1.06, 0.78], minK:0.62, maxK:1.3, maxCrowd:0.9, phoneFull:6};
+const drF = v=> (Math.round(v * 10) / 10).toString();
+const drKind = G=> { const r = G.roosts && G.roosts[G.myRoost], T = r && ROOST_TYPES[r.type]; return (T && T.sil) || "snag"; };
+/* the one scale of the full poses: the largest k <= DR.maxK at which no two of them (nor one and YOU)
+   overlap by more than about a tenth; never below DR.minK. Reads only the frozen layout. */
+function drFull(lay, full){
+  const B = netBox(), hw = DR.w * DR.full / 2, hh = DR.h * DR.full / 2, slack = 1.12;
+  const yw = DR.w * DR.you / 2, yh = DR.h * DR.you / 2;
+  const pts = lay.inner.filter(p=> full.has(p.id)).map(p=> lay.pos[p.id]);
+  let k = lay.crowded ? DR.maxCrowd : DR.maxK;
+  pts.forEach((a, i)=>{
+    k = Math.min(k, slack * Math.max((Math.abs(a.x - B.cx) - yw) / hw, (Math.abs(a.y - B.cy) - yh) / hh));
+    for(let j = i + 1; j < pts.length; j++){
+      const b = pts[j];
+      k = Math.min(k, slack * Math.max(Math.abs(a.x - b.x) / (2 * hw), Math.abs(a.y - b.y) / (2 * hh)));
+    }
+  });
+  return Math.max(DR.minK, Math.min(DR.maxK, k));
+}
+/* the perch: a twig in the three trees, a pipe rib in the culvert, a beam in the barn */
+function drPerch(kind, y, s){
+  const m = s / DR.full, w = 9 * m;
+  if(kind === "culvert") return `<path class="nf-perch" d="M${drF(-w)} ${drF(y)}H${drF(w)}" stroke-width="${drF(2.6 * m)}"/>`;
+  if(kind === "barn") return `<path class="nf-perch" d="M${drF(-w * 1.15)} ${drF(y - 0.6 * m)}H${drF(w * 1.15)}" stroke-width="${drF(3.4 * m)}"/>`;
+  return `<path class="nf-perch" d="M${drF(-w * 1.3)} ${drF(y + 1.6 * m)}Q0 ${drF(y - 2.4 * m)} ${drF(w * 1.3)} ${drF(y + 0.6 * m)}M${drF(w * 0.55)} ${drF(y - 0.6 * m)}L${drF(w * 0.95)} ${drF(y - 5 * m)}" stroke-width="${drF(2.2 * m)}"/>`;
+}
+/* one bat at (x, y), her body there and her feet above it. o: kind, seed (the bat's id), size (the class:
+   nf-full, nf-mid or nf-small, for the CSS and the tests), hunch, drop ("starving" | "hungry" | ""), cough,
+   visitor */
+function drBat(x, y, s, o){
+  const m = s / DR.full, ft = DR.top * s;
+  const [hx, hy] = o.hunch ? DR.hunch : [1, 1];
+  const sd = o.seed == null ? null : +o.seed;
+  const lean = sd === null ? 0 : (((sd * 37) % 7) - 3) * 1.1;
+  const fl = sd !== null && sd % 2 ? -1 : 1;
+  const sway = sd === null ? 0 : ((sd * 1.7) % 6).toFixed(1);
+  const sil = `<use href="#nf-dr-bat" class="nf-batsil" transform="rotate(${drF(lean)}) scale(${(s * hx * fl).toFixed(3)} ${(s * hy).toFixed(3)}) translate(0 ${-DR.top})"/>`;
+  let marks = "";
+  if(o.drop){
+    const dh = (o.drop === "starving" ? 10.5 : 8) * m;
+    marks += `<use href="#nf-dr-blood" class="nf-mk nf-mk-drop ${o.drop}" x="${drF(11 * m)}" y="${drF(-1 * m)}" width="${drF(dh * 0.57)}" height="${drF(dh)}"/>`;
+  }
+  if(o.cough) marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(-24 * m)}" y="${drF(-2 * m)}" width="${drF(12 * m)}" height="${drF(10.5 * m)}"/>`;
+  if(o.visitor) marks += `<use href="#nf-dr-visit" class="nf-mk nf-mk-visit" x="${drF(12 * m)}" y="${drF(-24 * m)}" width="${drF(14 * m)}" height="${drF(5.8 * m)}"/>`;
+  return `<g class="nf-bat${o.size ? " " + o.size : ""}" transform="translate(${drF(x)} ${drF(y)})">${drPerch(o.kind, ft, s)}`
+    + `<g transform="translate(0 ${drF(ft)})"><g class="nf-sway"${sd === null ? "" : ` style="animation-delay:-${sway}s"`}>${sil}</g></g>${marks}</g>`;
+}
+/* the roost behind the bats: the dawn light and the ceiling, with its lit edge. Both run X0 past the web's own
+   box on each side: a laptop's svg is wider than its drawing, so the room fills the whole element */
+function drRoost(kind, B){
+  const w = B.w, d = netPhone() ? 10 : 17, X0 = 260, pts = [];
+  const J = [0, 2, -1, 3, 1, -2, 2, 4, 0, -1, 3, 1, -2, 1];
+  const mod = (a, b)=> ((a % b) + b) % b;
+  const arc = x=> Math.pow(Math.max(-1.2, Math.min(1.2, (x - w / 2) / (w / 2))), 2);   // the culvert's curve
+  for(let x = -X0, i = 0; x <= w + X0 + 0.1; x += 8, i++){
+    let y = d;
+    if(kind === "snag") y = d + J[i % J.length] * 0.8;
+    else if(kind === "mango") y = d - 2 + 6 * Math.sin(Math.PI * (mod(x, 46) / 46));
+    else if(kind === "outpost") y = d + (i % 2 ? 5 : -2) + (i % 5 === 2 ? 5 : 0);
+    else if(kind === "culvert") y = d + 10 * arc(x);
+    else if(kind === "barn") y = d - 3 + (mod(x, 64) < 12 ? 9 : 0);
+    pts.push([x, y]);
+  }
+  /* splinters hanging from the hollow tree's ceiling */
+  let extra = "";
+  if(kind === "snag") [[-0.3, 8], [0.17, 9], [0.63, 7], [0.88, 10], [1.25, 8]].forEach(([fx, len])=>{
+    const x = fx * w, y = d + 1;
+    extra += `M${drF(x - 3)} ${drF(y - 2)}L${drF(x + 0.5)} ${drF(y + len)}L${drF(x + 3)} ${drF(y - 2)}Z`;
+  });
+  const edge = pts.map(([x, y], i)=> (i ? "L" : "M") + drF(x) + " " + drF(y)).join("");
+  const ceil = `M${-X0} -40H${w + X0}V${drF(pts[pts.length - 1][1])}` + pts.slice().reverse().map(([x, y])=> "L" + drF(x) + " " + drF(y)).join("") + "Z" + extra;
+  /* the culvert's pipe joints and the barn's roof boards: faint lines in the ceiling */
+  let lines = "";
+  if(kind === "culvert") for(let x = 50 - 75 * 3; x < w + X0; x += 75) lines += `M${x} -40V${drF(d + 10 * arc(x) - 1)}`;
+  if(kind === "barn") lines += `M${-X0} ${drF(d * 0.45)}H${w + X0}`;
+  return `<g class="nf-roostbg nf-roost-${kind}" aria-hidden="true"><rect class="nf-dr-glow" x="${-X0}" y="-40" width="${w + 2 * X0}" height="${B.h + 80}" fill="url(#nf-dr-glow)"/>`
+    + `<path class="nf-dr-ceil" d="${ceil}"/><path class="nf-dr-rim" d="${edge}"/>${lines ? `<path class="nf-dr-line" d="${lines}"/>` : ""}</g>`;
+}
+/* the dawn light: one soft pool under the ceiling, in the web's own units so it is round on every box */
+const drDefs = B=> `<defs><radialGradient id="nf-dr-glow" gradientUnits="userSpaceOnUse" cx="${B.w / 2}" cy="${drF(B.h * 0.3)}" r="${drF(B.w * 0.62)}">`
+  + `<stop offset="0" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:.14"/><stop offset=".6" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:.05"/>`
+  + `<stop offset="1" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:0"/></radialGradient>`
+  + `<path id="nf-dr-bat" d="${DR_BAT}" vector-effect="non-scaling-stroke"/>`
+  + `<symbol id="nf-dr-blood" viewBox="${DR_ICON.blood.vb}"><path d="${DR_ICON.blood.d}"/></symbol>`
+  + `<symbol id="nf-dr-virus" viewBox="${DR_ICON.virus.vb}"><path d="${DR_ICON.virus.d}"/></symbol>`
+  + `<symbol id="nf-dr-visit" viewBox="${DR_ICON.bat.vb}"><path d="${DR_ICON.bat.d}"/></symbol></defs>`;
 function netSvg(){
   const B = netBox(), cx = B.cx, cy = B.cy, K = BAT.roosts;
   const lay = netLayout(G), L = lay.list, n = L.length;
   const labels = netLabels(G, lay);
   const P = id=> lay.pos[id];
+  const kind = drKind(G);
+  /* who gets a full pose: every named (inner-ring) bat, except on a crowded phone dawn, where only the
+     DR.phoneFull most urgent of them (the label pass's order) and the bat you picked do */
+  const full = new Set(lay.inner.map(p=> p.id));
+  if(netPhone() && lay.crowded && lay.inner.length > DR.phoneFull){
+    const pr = p=> (p.starving && !p.shared ? 40 : p.hungry && !p.shared ? 30 : 0) + (p.trust >= K.knownTrust ? 10 : 0) + p.trust;
+    const keep = lay.inner.slice().sort((a, b)=> pr(b) - pr(a)).slice(0, DR.phoneFull).map(p=> p.id);
+    full.clear(); keep.forEach(id=> full.add(id));
+    if(G.selected !== null) full.add(G.selected);
+  }
+  const kIn = drFull(lay, full);
   let pp = "", edges = "", nodes = "";
   /* P11: the faint web behind the bats is drawn only between two named (inner) bats, or where the
      friendship is a strong one; at 16 present bats every pair drawn read as noise */
@@ -3342,39 +3473,41 @@ function netSvg(){
   }
   L.forEach(p=>{
     const q = P(p.id), x = q.x, y = q.y, r = q.r, small = q.ring === "out";
+    const s0 = small ? DR.small : full.has(p.id) ? DR.full * kIn : DR.mid;
+    const size = small ? "nf-small" : full.has(p.id) ? "nf-full" : "nf-mid";
     if(!p.alive){
-      nodes += `<g class="node gone" aria-hidden="true"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}"/></g>`;
+      nodes += `<g class="node gone" aria-hidden="true">${drBat(x, y, s0, {kind, seed: p.id, size})}</g>`;
       return;
     }
     edges += `<line class="edge" x1="${cx}" y1="${cy}" x2="${x.toFixed(0)}" y2="${y.toFixed(0)}"
       stroke-width="${(0.6 + p.trust*6).toFixed(1)}" opacity="${(0.2 + p.trust*0.65).toFixed(2)}"/>`;
     const begState = p.starving && !p.shared ? "starving" : (p.hungry && !p.shared ? "hungry" : "");
-    const far = !begState && !p.cough && p.trust < K.knownTrust;   // a bat you barely know: a grey ring
+    const far = !begState && !p.cough && p.trust < K.knownTrust;   // a bat you barely know: drawn dim
     const cls = "node " + q.ring + (begState === "starving" ? " starving" : begState === "hungry" ? " hungry" : "")
       + (G.selected === p.id ? " sel" : "") + (p.visitor ? " visitor" : "") + (p.cough ? " cough" : "") + (far ? " far" : "");
     const lab = labels[p.id];
+    const s = s0 * (begState === "starving" ? DR.starve : begState === "hungry" ? DR.hungry : 1);
+    const selR = Math.max(r + 5, DR.w * s0 / 2 + 3);   // the roost pick's cream ring, around the whole bat
     nodes += `<g class="${cls}" data-pid="${p.id}" tabindex="0" role="button"
       aria-label="${esc(p.name)}, bond ${p.trust.toFixed(2)}${begState ? ", " + begState : ""}${p.visitor ? ", visiting" : ""}${p.cough ? ", coughing" : ""}">
       <title>${esc(p.name)} · bond ${p.trust.toFixed(2)}</title>
       <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${small ? B.hit : B.hit + 2}" style="fill:transparent; stroke:none; animation:none; cursor:pointer"/>
-      ${G.selected === p.id ? `<circle class="selring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r + 7}"/>` : ""}
-      ${EARS(x, y, small ? 0.85 : 1)}
-      ${p.cough ? `<circle class="coughring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r + 3.5).toFixed(1)}" aria-hidden="true"/>` : ""}
-      <circle class="nshadow" cx="${(x + 1.5).toFixed(1)}" cy="${(y + 2.5).toFixed(1)}" r="${r}" aria-hidden="true"/>
-      <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" style="stroke-width:${(1.3 + p.trust*3.2).toFixed(1)}"/>
+      ${G.selected === p.id ? `<circle class="selring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${selR.toFixed(0)}"/>` : ""}
+      ${drBat(x, y, s, {kind, seed: p.id, size, hunch: !!p.cough, drop: begState, cough: !!p.cough, visitor: !!p.visitor})}
       ${lab ? `<text class="${lab.small ? "small" : ""}" x="${lab.x.toFixed(0)}" y="${lab.y.toFixed(0)}">${esc(lab.txt)}</text>` : ""}
-      ${p.visitor ? `<g class="nf-visitor-badge" aria-hidden="true" transform="translate(${(x+r*.8).toFixed(1)} ${(y-r*.8).toFixed(1)})"><rect x="-6" y="-6" width="12" height="12" rx="3"/><text x="0" y="3.5">V</text></g>` : ""}
     </g>`;
   });
   const many = lay.crowded;
   return `<svg class="wyd-net${many ? " wyd-net-many" : ""}${netPhone() ? " wyd-net-flat" : ""}" viewBox="0 0 ${B.w} ${B.h}" role="img"${many ? ' style="font-size:.82em"' : ""}
     aria-label="The roost's network tonight: you in the center, bats you know on the inner ring, the rest around them. Ring color shows who is hungry, line thickness your bond. A starving bat may die if nobody feeds her.">
+    ${drDefs(B)}${drRoost(kind, B)}
     ${pp}${edges}
-    <g class="node you">${EARS(cx, cy, 1.15)}<circle class="nshadow" cx="${cx + 1.5}" cy="${cy + 2.5}" r="17"/><circle cx="${cx}" cy="${cy}" r="17"/><text x="${cx}" y="${cy+4}">YOU</text></g>
+    <g class="node you">${drBat(cx, cy, DR.you, {kind, size: "nf-you"})}<text x="${cx}" y="${cy + 3}">YOU</text></g>
     ${nodes}</svg>
     <p class="wyd-netlegend">${COPY.netLegend}</p>`;
 }
-/* the bat-ear node motif from the approved prototype (two small triangles above the circle) */
+/* the bat-ear node motif from the approved prototype (two small triangles above the circle). Retired from the
+   dawn by the roost picture above (REVAMP 2026-12); kept so the old node can be put back in one line. */
 const EARS = (x, y, s)=>{ s = s || 1; return `<g class="ears" transform="translate(${(+x).toFixed(0)},${(+y).toFixed(0)}) scale(${s})"><path d="M-11,-10 L-6,-22 L-2,-13 Z"/><path d="M11,-10 L6,-22 L2,-13 Z"/></g>`; };
 function traitLine(p){
   const T = TRAITS[p.trait];
@@ -3804,7 +3937,7 @@ const SCENE_DAWN = {
       <header class="nf-heading"><div><span>${fill(COPY.nfDawnAt,{n:G.night,roost:esc(roostName(G.myRoost))})}</span><h3>${COPY.dawnHead}</h3></div>
       <button type="button" class="nf-about" id="nf-roost-info">${COPY.nfRoostInfo}</button></header>
       <div class="wyd-roost nf-layout${G.selected !== null ? " wyd-roost--sel" : ""}">
-        <div class="nf-colony">${netSvg()}${ffChip}<button type="button" class="nf-about nf-key-open" id="nf-key-open">${COPY.nfNetworkKey}</button></div>
+        <div class="nf-colony">${netSvg()}${ffChip}<button type="button" class="nf-about nf-key-open" id="nf-key-open"${DR_KEY ? "" : " hidden"}>${COPY.nfNetworkKey}</button></div>
         <div class="nf-action">${partnerPanel()}</div>
       </div>
       <footer class="nf-footer"><div class="wyd-sleepwarn">${starving.length ? fill(COPY.nfSleepStarving,{names:starving.map(p=>esc(p.name)).join(", ")}) : warn}</div><button class="btnx wyd-clay" id="wyd-sleep">${COPY.sleepBtn}</button></footer>
@@ -3939,7 +4072,7 @@ const SCENE_DAWN = {
     });
     const showFacts = (id,title)=> popup({kind:"nf-facts",title:esc(title),body:document.getElementById(id).innerHTML});
     const about = document.getElementById("nf-about");
-    if(about) about.onclick = ()=> popup({kind:"nf-facts",title:esc(p.name),body:document.getElementById("nf-facts").innerHTML + document.getElementById("nf-roost-facts").innerHTML + (onPhone() ? nfNetworkKey() : "")});
+    if(about) about.onclick = ()=> popup({kind:"nf-facts",title:esc(p.name),body:document.getElementById("nf-facts").innerHTML + document.getElementById("nf-roost-facts").innerHTML + (onPhone() && DR_KEY ? nfNetworkKey() : "")});
     document.getElementById("nf-key-open").onclick = ()=> popup({kind:"nf-key",title:COPY.nfNetworkKey,body:nfNetworkKey()});
     document.getElementById("nf-roost-info").onclick = ()=> showFacts("nf-roost-facts",roostName(G.myRoost));
     const choose = (kind,focus,receipt=false)=>{
