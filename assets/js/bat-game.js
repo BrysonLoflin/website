@@ -821,9 +821,11 @@ function soundPanel(){
 const HELP_LS = "wyd-help-";
 const helpSeen = k=>{ try{ return localStorage.getItem(HELP_LS + k) === "1"; }catch(e){ return true; } };
 const markHelp = k=>{ try{ localStorage.setItem(HELP_LS + k, "1"); }catch(e){} };
+/* revamp 12/8: the CC BY credits (the bat model, the icons) sit at the foot of the help popup */
+const CREDITS_P = ()=> `<p class="wyd-credit">${COPY.creditModel}<br>${COPY.creditIcons}</p>`;
 function helpPopup(kind){
-  if(kind === "dawn") popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpDawnHead, body: `<p class="wyd-story">${fill(COPY.panelPickText, {decay: BAT.decay.toFixed(2)})}</p><p class="wyd-story wyd-modal__note">${COPY.netLegend}</p>`});   // P14: the legend lives here on phones
-  else popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpNightHead, body: `<p class="wyd-story">${COPY.helpNightText}</p>`});
+  if(kind === "dawn") popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpDawnHead, body: `<p class="wyd-story">${fill(COPY.panelPickText, {decay: BAT.decay.toFixed(2)})}</p><p class="wyd-story wyd-modal__note">${COPY.netLegend}</p>${CREDITS_P()}`});   // P14: the legend lives here on phones
+  else popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpNightHead, body: `<p class="wyd-story">${COPY.helpNightText}</p>${CREDITS_P()}`});
 }
 /* ── P37 the tutor (Bryson: "teach them in the first two nights. It should almost be like a tutorial. But it
    should also be quick if someone does know how to play the game"). A COACH LINE is one short line above a
@@ -4082,6 +4084,9 @@ function batEnd(){
       <button type="button" class="btnx wyd-share" id="wyd-share">${esc(COPY.shareBtn)}</button>`;
     const post = card.querySelector(".wyd-postrow");
     if(post) post.insertAdjacentElement("afterend", links); else card.appendChild(links);
+    /* revamp 12/8: the CC BY credit of the bat model, last and quiet, below everything the fit tests ask for */
+    const oldC = card.querySelector(".wyd-credit"); if(oldC) oldC.remove();
+    const cred = document.createElement("p"); cred.className = "wyd-credit"; cred.innerHTML = COPY.creditModel; card.appendChild(cred);
     const sb = links.querySelector("#wyd-share");
     sb.onclick = async ()=>{
       try{
