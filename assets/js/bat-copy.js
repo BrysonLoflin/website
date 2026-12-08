@@ -74,7 +74,7 @@ const COPY = {
   /* ── Dusk: choosing where to sleep ── */
   roostPickHead: "Where do you sleep?",   // (test) the flight-home scene
   roostPickBtn:  "Sleep here →",   // (test)
-  roostPickWait: "Pick a roost first, on the picture or the cards below",
+  roostPickWait: "Pick a roost first, on the picture",
   roostPickWaitShort: "Pick a roost first",   // P26: on a phone the cards are right under the button, so the long version is two wasted lines
   roostShortKnown: "{n} here tonight · {f} friends",   // the phone card's one stat line; {n} {f}
   roostShortNew: "not visited yet",   // the disabled button before a pick
@@ -82,7 +82,7 @@ const COPY = {
   helpRoostText: "Every night from now on you choose where to sleep. Only the bats hanging beside you can feed you if you run out of blood. Tap a roost on the picture to size it up, then sleep there.",
   sleepNight1:   "Tonight you sleep where you were born. Tomorrow you can try the other roosts!",   // (test)
   sleepIntro:    "Only the bats hanging beside you can feed you if you run empty. Go back to the friends you have, or gamble on a roost full of bats you don't know yet?",
-  roostTapHint:  "Tap a roost on the picture, or a card below, to size it up.",
+  roostTapHint:  "Tap a roost on the picture to size it up.",
   stormDusk:     "Nobody moves roosts in a storm, so tonight everyone stays put and you go home to the hollow.",   // (test)
   stormDuskAway: "Nobody moves roosts in a storm, so tonight everyone stays put and you ride it out at {roost}.",   // P37 A7: when a big storm has taken the hollow; {roost}
   roostHome:     "home",   // (test) tag
