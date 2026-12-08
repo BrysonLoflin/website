@@ -4,7 +4,7 @@
      svg.wst-back    sky gradient, stars, moon + halo + craters, clouds, the two hills, ground
      canvas.wst-atmo ground fog, fireflies (calm nights), rain (storm/squall), light grain,
                      the dusk / night / dawn tint (one rAF loop, paused on document.hidden)
-     svg.wst-front   roost snag, grass, the cows (#cowShape at .62/.85/1.08, one per board
+     svg.wst-front   roost tree, grass, the cows (traced Cow A poses at .62/.85/1.08, one per board
                      slot), each cow's resident (the prototype #rivalBat rig tucked on the
                      back + a crimson feeding bead at the wound; hidden unless occupied), the
                      player bat rig, blood, dust, pulse rings, the vignette
@@ -242,9 +242,23 @@ const WING_L = "M-5,-7 C-14,-17 -30,-23 -46,-21 C-55,-20 -63,-16 -69,-10 C-64,-8
 const WING_R = "M5,-7 C14,-17 30,-23 46,-21 C55,-20 63,-16 69,-10 C64,-8 59,-6 56,-2 Q52,-8 47,0 Q42,-6 36,3 Q30,-3 23,5 Q16,0 10,6 Q7,2 4,4 Z";
 const EAR_L = "M-6,-17 L-9,-27 L-1.5,-19 Z";
 const EAR_R = "M6,-17 L9,-27 L1.5,-19 Z";
-/* the hollow tree (land units, base on y 470; the bat hangs under the right branch's tip) */
-const SNAG = "M70,470 C78,420 84,370 82,320 C80,290 70,270 54,248 L62,244 C76,260 86,276 92,296 C96,270 104,248 118,230 L126,236 C112,258 104,280 102,306 C112,292 128,282 150,278 L152,286 C130,292 114,304 106,326 C104,370 108,420 118,470 Z";
-const SNAG_HOLE = '<ellipse class="wst-hollow" cx="94" cy="382" rx="7" ry="13"/>';
+/* REVAMP 2026-12 (Bryson 12/8: every outline comes from a 3D model): the roost trees are baked silhouettes,
+   all CC0, so no credit line changes. Island Tree 02 (Poly Haven) is the hollow, the Jacaranda (Poly Haven,
+   mirrored) the mango hollow, Dead Tree B (Quaternius, Poly Pizza) the valley outpost. Leafy canopies are too
+   fine for a small path, so each tree is a lossless WebP in the stage's two inks (fill #070b13, the moonlit
+   rim #46679a on the edges that face the moon), 2 image px a unit, in assets/img/stage/. Baked by
+   revamp12/stage/gen_trees.py (scratch). TREES: size in land units, base = the trunk's x from the image's
+   left. Every tree stands centred on x 120 (the roost pick's slot centre), its base on y 470. */
+const TREES = {
+  island: {file:"tree_island.webp", w:291.5, h:236, base:161.25},
+  mango: {file:"tree_mango.webp", w:260.5, h:236, base:128.5},
+  outpost: {file:"tree_outpost.webp", w:131, h:214, base:65.75},
+};
+const STAGE_IMG = SPR_SRC.base.replace(/img\/bat\/$/, "img/stage/");
+const treeSvg = key=>{ const t = TREES[key];
+  return `<image class="wst-snag wst-tree" data-tree="${key}" href="${STAGE_IMG + t.file + SPR_SRC.v}" x="${120 - t.w / 2}" y="${470 - t.h}" width="${t.w}" height="${t.h}"/>`; };
+/* the hollow's cue: the hole in the island tree's trunk, 32 units up, with a thin moonlit lip */
+const SNAG_HOLE = '<ellipse class="wst-hollow" cx="117.25" cy="438" rx="5.5" ry="9.5" stroke="#46679a" stroke-width=".8"/>';
 const BLOOD = "M0,0 C4,6 5,11 3,15 C1,18 -3,18 -5,14 C-6,10 -4,5 0,0 Z";
 /* [cx, cy, r, twinkle class 1..3] */
 const STARS = [[90,60,1.6,1],[180,130,1.2,2],[300,50,1.8,3],[420,110,1.1,1],[520,40,1.5,2],
@@ -256,20 +270,40 @@ const STARS_FLANK = [[-400,80,1.4,1],[-300,150,1.1,2],[-180,40,1.6,3],[-90,120,1
 const STARS_DARK = [[130,30,1.1,2],[360,160,1.0,3],[470,20,1.3,1],[660,105,1.0,2],[760,40,1.2,3],
   [900,150,1.0,1],[210,90,1.2,3],[600,60,1.0,1],[800,120,1.4,2],[350,235,1.0,2],[790,96,1.6,1],[830,150,1.1,3]];
 
-/* the cow: one drawn shape facing left, hooves on y 0, about 176 x 86 at scale 1. The tail is a
-   filled taper (so the <use> fill paints all of it); .wst-rim is the moonlit edge along the back. */
-const COW_BODY = "M-100,-50 C-101,-42 -97,-35 -90,-34 C-84,-33 -78,-37 -72,-43 C-66,-46 -60,-44 -56,-40 " +
-  "C-53,-38 -51,-36 -50,-33 L-50,0 L-42,0 L-41,-22 L-38,-22 L-36,0 L-28,0 L-27,-31 " +
-  "C-10,-35 18,-35 34,-32 L36,0 L44,0 L46,-24 L50,-24 L55,0 L64,0 L65,-27 " +
-  "C70,-38 75,-49 75,-61 C75,-72 68,-79 56,-81 C30,-85 -20,-83 -44,-77 " +
-  "C-54,-75 -62,-71 -68,-65 C-74,-63 -80,-63 -86,-63 C-94,-62 -100,-57 -100,-50 Z";
-const COW_SHAPE =
-  `<path d="${COW_BODY}"/>` +
-  '<path d="M-84,-62 C-80,-70 -74,-72 -70,-70 C-73,-66 -77,-63 -84,-62 Z"/>' +
-  '<path d="M-88,-63 C-90,-70 -88,-75 -84,-77 C-85,-72 -84,-68 -82,-64 Z"/>' +
-  '<path d="M72,-64 C79,-51 81,-35 79,-19 L81,-19 C83,-36 81,-53 75,-65 Z"/>' +
-  '<path d="M80,-23 C85,-18 85,-10 81,-6 C77,-9 76,-16 80,-23 Z"/>' +
-  '<path class="wst-rim" d="M-86,-63 C-80,-63 -74,-63 -68,-65 C-62,-71 -54,-75 -44,-77 C-20,-83 30,-85 56,-81 C68,-79 75,-72 75,-61"/>';
+/* REVAMP 2026-12: the cows are traced from "Cow" by Quaternius (Poly Pizza, CC0, so no credit line), baked
+   from the 3D model in four clips and traced by revamp12/stage/gen_cows.py (scratch). Recipe:
+   1. each pose is one closed path, mirrored to face LEFT, hooves on y 0, one scale for every pose (the head-up
+      back on y -83, where the old drawn cow's back was), x 0 between the legs; the poses line up on the hind
+      legs, so a pose never shifts the body under a bat;
+   2. back[] is the pose's top line (units, up is negative) every 2 units from x bx0: the bat's perch height and
+      the resident's are read off it, so nothing floats above or sinks into a back in any pose;
+   3. neck = the bite (in front of the shoulder, half way up the neck); rim = the moonlit edge along the back.
+   Each board slot gets a fixed pose by its index (COW_PICK), so the same board always looks the same and no
+   dice or Math.random are spent on it. The walk pose shows while an animal walks off (st.leave). */
+const COW_POSES = {
+  graze: {neck:[-52.1,-50.7], x0:-87.2, x1:50.6, bx0:-86, back:[-36.7,-36.7,-37.4,-38.8,-40.5,-42.3,-43.7,-44.7,-45.2,-46.1,-48.5,-52,-56.4,-61.6,-65.7,-69.1,-72,-74,-75.9,-77.5,-79.3,-80.3,-81.2,-81.8,-82.3,-82.5,-82.7,-82.7,-82.8,-82.8,-83,-83,-83,-83,-82.8,-82.8,-82.8,-82.8,-82.8,-82.8,-82.8,-82.8,-82.8,-83,-83.2,-83.2,-83.3,-83.7,-84,-84.3,-84.5,-84.7,-84.8,-84.8,-85,-85.2,-85.2,-84.8,-84.7,-84.5,-84.3,-84,-83.5,-82.3,-80.5,-78.9,-44.5,-34.9],
+    rim:"M-54,-71.4 L-50,-75.3 L-46,-78.7 L-42,-80.6 L-38,-81.7 L-34,-82.1 L-30,-82.2 L-26,-82.4 L-22,-82.4 L-18,-82.2 L-14,-82.2 L-10,-82.2 L-6,-82.2 L-2,-82.2 L2,-82.6 L6,-82.7 L10,-83.4 L14,-83.9 L18,-84.2 L22,-84.4 L26,-84.6 L30,-84.1 L34,-83.7 L38,-82.9 L42,-79.9",
+    d:"M18.6,-84.9Q22.9,-85.2 27.2,-84.9Q31.5,-84.7 35.4,-84Q39.2,-83.3 40.5,-81.9Q41.8,-80.5 43.2,-79.5Q44.5,-78.5 45.1,-77.1Q45.7,-75.7 45.8,-72.8Q46,-69.9 45.7,-66.7Q45.3,-63.6 45.6,-60.8Q45.8,-58.1 45.7,-55.7Q45.5,-53.3 45.7,-49.6Q45.8,-45.8 46.3,-42.3Q46.8,-38.8 47.9,-35Q49,-31.2 49.6,-30.3Q50.3,-29.4 50.5,-28.6Q50.6,-27.9 50,-26.1Q49.5,-24.2 48.1,-21.5Q46.8,-18.8 46.4,-17.3Q46,-15.8 45.6,-12.8Q45.2,-9.8 45.7,-8.5Q46.3,-7.1 45.3,-6.3Q44.3,-5.5 44.2,-4.2Q44.2,-2.8 43.7,-1.6Q43.2,-0.3 42.9,-0.2Q42.7,0 39.8,0Q37,0 36.7,-0.2Q36.4,-0.3 36.4,-0.9Q36.4,-1.5 37.3,-3.7Q38.2,-5.8 38.8,-8.3Q39.3,-10.8 40.3,-13.1Q41.2,-15.4 41.7,-17.9Q42.2,-20.4 42.2,-21.9Q42.2,-23.4 41.6,-23.2Q41,-22.9 39.8,-20.7Q38.7,-18.4 37.7,-14.8Q36.7,-11.1 36.7,-10.5Q36.7,-9.8 37.2,-8.5Q37.7,-7.1 36.7,-6.5Q35.7,-5.8 35.5,-4.5Q35.4,-3.2 34.9,-1.8Q34.4,-0.5 34,-0.2Q33.7,0 30.9,0Q28.1,0 27.6,-0.3Q27.1,-0.7 27.6,-2Q28.2,-3.3 29,-6.5Q29.7,-9.6 31,-12.5Q32.4,-15.4 32.9,-17.3Q33.4,-19.1 33.7,-21.6Q34,-24.1 32.9,-26.7Q31.7,-29.4 28.3,-32.8Q24.9,-36.2 22.3,-37.9Q19.8,-39.7 19.1,-39.6Q18.4,-39.5 17.8,-38.8Q17.3,-38.2 15.5,-37.3Q13.8,-36.4 9.2,-35.1Q4.6,-33.9 3.8,-34.1Q3,-34.4 1.9,-35.2Q0.8,-36 -4.6,-36.1Q-10,-36.2 -14.7,-37.2Q-19.4,-38.2 -20.5,-38.1Q-21.6,-38 -22.8,-36.3Q-24.1,-34.5 -24.4,-33.7Q-24.7,-32.9 -25.6,-27.5Q-26.6,-22.1 -26.4,-17.3Q-26.2,-12.5 -25.6,-11Q-25.1,-9.5 -25.1,-9Q-25.1,-8.5 -26.1,-7.7Q-27.2,-7 -27.6,-6.2Q-28.1,-5.5 -28.5,-3.7Q-28.9,-2 -29.3,-1.4Q-29.7,-0.8 -32.5,-0.7Q-35.2,-0.7 -35.7,-0.8Q-36.2,-1 -36.2,-1.6Q-36.2,-2.2 -35.7,-2.9Q-35.2,-3.7 -34.9,-4.6Q-34.7,-5.5 -34.2,-6.2Q-33.7,-7 -33.7,-7.7Q-33.7,-8.5 -33.3,-9.6Q-32.9,-10.8 -32.9,-14.5Q-32.9,-18.3 -33.4,-20.2Q-34,-22.1 -33.9,-25Q-33.7,-27.9 -34.1,-29.5Q-34.5,-31 -34.8,-31Q-35,-30.9 -35.2,-29.9Q-35.4,-28.9 -35.7,-23.5Q-36,-18.1 -35.7,-15Q-35.4,-12 -34.7,-10.2Q-34,-8.5 -35,-8.1Q-36,-7.6 -36.6,-7Q-37.2,-6.3 -37.4,-5.7Q-37.7,-5.1 -37.7,-4.2Q-37.7,-3.3 -38.2,-2.2Q-38.7,-1 -39.1,-0.8Q-39.5,-0.7 -42,-0.7Q-44.5,-0.7 -45,-0.9Q-45.5,-1.2 -45.5,-1.5Q-45.5,-1.8 -45,-2.6Q-44.5,-3.3 -43.7,-6.2Q-42.8,-9.1 -42.6,-12.2Q-42.3,-15.3 -42.3,-16.8Q-42.3,-18.4 -42.9,-20.4Q-43.5,-22.4 -43.3,-24.7Q-43.2,-27.1 -43.8,-30.8Q-44.5,-34.5 -44.9,-34.6Q-45.3,-34.7 -45.7,-34.4Q-46,-34 -46.4,-33.3Q-46.8,-32.5 -50,-29.5Q-53.3,-26.4 -54,-24.7Q-54.8,-22.9 -55.8,-22Q-56.8,-21.1 -57.7,-20.6Q-58.6,-20.1 -59.3,-19.3Q-60.1,-18.4 -61.2,-15.9Q-62.2,-13.3 -62.8,-12.5Q-63.4,-11.6 -64.1,-11.5Q-64.7,-11.3 -65.6,-10.7Q-66.4,-10.1 -67.7,-10.1Q-69.1,-10.1 -70.8,-10.8Q-72.5,-11.5 -73,-12Q-73.4,-12.5 -73.2,-15.4Q-73,-18.3 -73.3,-20.7Q-73.5,-23.1 -73.9,-24.3Q-74.2,-25.6 -75.7,-28.6Q-77.2,-31.5 -77.2,-33.6Q-77.2,-35.7 -77.8,-35.8Q-78.4,-35.9 -78.7,-35.5Q-79,-35.2 -79.9,-34.9Q-80.8,-34.5 -81.8,-34.5Q-82.7,-34.5 -84.3,-34.9Q-86,-35.4 -86.6,-35.7Q-87.2,-36 -87.2,-36.4Q-87.2,-36.7 -85.2,-36.7Q-83.2,-36.7 -82.3,-37.1Q-81.3,-37.5 -79.9,-38.7Q-78.5,-39.8 -77.6,-40.9Q-76.7,-42 -75.9,-42.3Q-75,-42.7 -74.4,-43.3Q-73.7,-44 -71.8,-44.6Q-69.9,-45.2 -68.4,-46.1Q-66.9,-47 -64.6,-51Q-62.2,-55.1 -61.5,-57.4Q-60.8,-59.6 -59.3,-62.9Q-57.8,-66.2 -56.4,-68.5Q-54.9,-70.7 -53.7,-72.2Q-52.5,-73.7 -49.7,-75.9Q-47,-78.2 -46.8,-78.5Q-46.6,-78.9 -45.5,-79.6Q-44.3,-80.3 -40.8,-81.4Q-37.2,-82.5 -32.2,-82.8Q-27.2,-83 -14,-82.9Q-0.8,-82.8 3,-83.1Q6.8,-83.3 10.5,-84Q14.3,-84.7 18.6,-84.9Z"},
+  up: {neck:[-52.3,-65], x0:-88.3, x1:51, bx0:-88, back:[-59.6,-83.2,-81.8,-80.8,-80.8,-81.3,-81.7,-82.2,-82.8,-83.3,-83.3,-82.8,-82.3,-80.8,-80.8,-80.8,-81,-81,-81.3,-81.5,-81.8,-82.2,-82.3,-82.7,-83,-83.5,-84,-84.5,-84.8,-84.8,-84.7,-84.5,-84.2,-83.8,-83.2,-82.8,-82.7,-82.5,-82.3,-82.3,-82.3,-82.3,-82.5,-82.5,-82.7,-82.7,-82.8,-82.8,-83,-83.3,-83.7,-83.8,-84,-84,-84.2,-84.2,-84.3,-84.3,-84,-83.8,-83.5,-83.2,-83,-82.5,-81.7,-79.5,-77.9,-73.5,-35.2],
+    rim:"M-66,-82.2 L-62,-80.2 L-58,-80.2 L-54,-80.4 L-50,-80.9 L-46,-81.6 L-42,-82.1 L-38,-82.9 L-34,-83.9 L-30,-84.2 L-26,-83.9 L-22,-83.2 L-18,-82.2 L-14,-81.9 L-10,-81.7 L-6,-81.7 L-2,-81.9 L2,-82.1 L6,-82.2 L10,-82.7 L14,-83.2 L18,-83.4 L22,-83.6 L26,-83.7 L30,-83.2 L34,-82.6 L38,-81.9 L42,-78.9",
+    d:"M-32.6,-84.7Q-30.7,-85 -27.1,-84.6Q-23.6,-84.2 -21.2,-83.5Q-18.9,-82.8 -15.9,-82.6Q-12.9,-82.3 -3.3,-82.6Q6.3,-82.8 9.4,-83.3Q12.5,-83.8 19.5,-84.1Q26.6,-84.3 33,-83.3Q39.3,-82.3 40.6,-80.9Q41.8,-79.5 43.3,-78.4Q44.8,-77.2 45.2,-76.6Q45.5,-76 46.1,-73.8Q46.6,-71.5 46.9,-68.7Q47.1,-65.9 47.1,-56.4Q47,-47 47.3,-43.9Q47.6,-40.8 47.6,-38.7Q47.6,-36.5 48.4,-34.1Q49.1,-31.7 50,-30.5Q51,-29.2 51,-28.6Q51,-28.1 50.4,-26.1Q49.8,-24.2 48.6,-21.7Q47.3,-19.1 46.7,-17Q46.1,-14.9 45.8,-12.5Q45.5,-10 45.9,-9.2Q46.3,-8.5 46.4,-7.8Q46.5,-7.1 45.8,-6.8Q45.2,-6.5 44.7,-5.9Q44.3,-5.3 44.2,-3.8Q44,-2.3 43.6,-1.3Q43.2,-0.3 42.8,-0.2Q42.5,0 39.8,0Q37,0 36.6,-0.3Q36.2,-0.7 37.2,-3.3Q38.2,-6 38.2,-6.6Q38.2,-7.3 38.4,-7.6Q38.7,-7.8 40.1,-11.5Q41.5,-15.3 42,-17.5Q42.5,-19.8 42.6,-21.7Q42.7,-23.7 42.5,-23.9Q42.3,-24.1 41.7,-23.4Q41,-22.7 39.9,-20.5Q38.8,-18.3 37.8,-14.5Q36.9,-10.8 37.4,-8.9Q37.8,-7 36.9,-6.6Q36,-6.3 35.7,-5.6Q35.4,-5 35.3,-3.8Q35.2,-2.7 34.7,-1.5Q34.2,-0.3 33.9,-0.2Q33.5,0 30.8,0Q28.1,0 27.6,-0.2Q27.1,-0.5 27.1,-0.9Q27.1,-1.3 27.6,-2.3Q28.2,-3.3 28.8,-5.9Q29.4,-8.5 31,-12.1Q32.7,-15.8 33.5,-20Q34.4,-24.2 33.2,-26.6Q32,-29.1 28.9,-32Q25.7,-34.9 23.2,-36.6Q20.6,-38.3 19.5,-38.7Q18.4,-39 17.8,-38.3Q17.1,-37.7 15.8,-36.9Q14.4,-36.2 12.2,-35.4Q10,-34.7 7.3,-34.1Q4.6,-33.5 4,-33.5Q3.3,-33.5 1.7,-34.6Q0,-35.7 -5.5,-35.9Q-11,-36.2 -13.5,-36.8Q-16.1,-37.4 -18.7,-37.9Q-21.2,-38.5 -21.9,-37.8Q-22.6,-37 -23.2,-35.7Q-23.9,-34.4 -24.9,-25.2Q-25.9,-16.1 -25.9,-13.7Q-25.9,-11.3 -25.5,-9.7Q-25.1,-8.1 -25.8,-7.8Q-26.6,-7.5 -27.2,-6.7Q-27.9,-6 -28.6,-3.7Q-29.2,-1.3 -29.8,-1Q-30.4,-0.7 -32.8,-0.7Q-35.2,-0.7 -35.8,-0.9Q-36.4,-1.2 -36.3,-1.7Q-36.2,-2.3 -35.9,-2.5Q-35.7,-2.7 -35.3,-4Q-34.9,-5.3 -34.4,-5.9Q-34,-6.5 -33.9,-7.3Q-33.9,-8.1 -33.5,-8.5Q-33.2,-9 -32.7,-12.7Q-32.2,-16.4 -32.2,-18.1Q-32.2,-19.8 -32.5,-21Q-32.9,-22.2 -32.7,-24.7Q-32.5,-27.2 -33,-28.9Q-33.4,-30.5 -33.8,-31Q-34.2,-31.5 -34.4,-30.8Q-34.5,-30 -34.4,-26.8Q-34.4,-23.6 -34.8,-21.2Q-35.2,-18.8 -35.2,-15Q-35.2,-11.3 -34.7,-9.7Q-34.2,-8.1 -35.1,-7.8Q-36,-7.5 -36.6,-7Q-37.2,-6.5 -37.4,-6.1Q-37.7,-5.6 -37.8,-4.3Q-37.8,-3 -38.4,-1.9Q-39,-0.8 -42.1,-0.8Q-45.2,-0.8 -45.4,-1.3Q-45.7,-1.8 -45.1,-2.7Q-44.5,-3.5 -43.4,-7.6Q-42.3,-11.6 -42,-15.5Q-41.7,-19.4 -42,-20.8Q-42.3,-22.2 -42.2,-24.6Q-42.2,-26.9 -43,-30.6Q-43.8,-34.4 -44.7,-37.5Q-45.7,-40.7 -46.8,-43.2Q-48,-45.7 -51,-47.7Q-54,-49.8 -56,-51.5Q-58.1,-53.3 -59.5,-54Q-60.9,-54.6 -63.4,-55.3Q-65.9,-55.9 -68,-55.7Q-70.1,-55.4 -72.4,-55.6Q-74.7,-55.8 -77.4,-54.4Q-80,-53 -81.2,-52.9Q-82.3,-52.8 -83.6,-53.2Q-84.8,-53.6 -86.2,-55Q-87.5,-56.4 -87.9,-57.4Q-88.3,-58.4 -88.1,-59Q-88,-59.6 -87.3,-60.1Q-86.7,-60.6 -85.9,-61.6Q-85.2,-62.6 -83.7,-65.2Q-82.2,-67.9 -81.6,-71.1Q-81,-74.4 -80.3,-75.5Q-79.7,-76.7 -79.8,-77.1Q-80,-77.5 -81.5,-77.9Q-83,-78.4 -84,-79.3Q-85,-80.3 -85.5,-81.2Q-86,-82 -86,-82.6Q-86,-83.2 -85.6,-83.1Q-85.2,-83 -83.8,-81.9Q-82.5,-80.8 -80.6,-80.9Q-78.7,-81 -74.1,-82.3Q-69.6,-83.5 -68.8,-83.5Q-68.1,-83.5 -66,-82.9Q-63.9,-82.3 -62.9,-81.6Q-61.9,-80.8 -59.3,-80.8Q-56.6,-80.8 -48.8,-81.8Q-41,-82.7 -37.8,-83.6Q-34.5,-84.5 -32.6,-84.7Z"},
+  low: {neck:[-42.5,-61.7], x0:-84, x1:53.6, bx0:-82, back:[-60.1,-59.4,-59.8,-60.6,-61.4,-62.1,-62.9,-63.4,-63.9,-63.9,-64.1,-65.4,-67.1,-68.7,-70.4,-72.4,-74.4,-75.9,-77.4,-78.7,-79.8,-81,-82,-82.8,-83.7,-84.2,-84.5,-84.7,-84.7,-84.5,-84.3,-84.2,-83.7,-83.2,-82.7,-82.5,-82.3,-82.2,-82,-82,-82,-82,-82,-82,-82,-82.2,-82.2,-82.3,-82.5,-82.8,-83.2,-83.3,-83.5,-83.5,-83.5,-83.7,-83.7,-83.7,-83.5,-83.2,-83,-82.7,-82.5,-82,-81.2,-78.9,-77.2,-72.7],
+    rim:"M-52,-71.8 L-48,-75.3 L-44,-78.1 L-40,-80.4 L-36,-82.2 L-32,-83.6 L-28,-84.1 L-24,-83.9 L-20,-83.6 L-16,-82.6 L-12,-81.9 L-8,-81.6 L-4,-81.4 L0,-81.4 L4,-81.4 L8,-81.6 L12,-81.7 L16,-82.2 L20,-82.7 L24,-82.9 L28,-83.1 L32,-83.1 L36,-82.6 L40,-82.1 L44,-81.4",
+    d:"M-31.9,-84.2Q-29.5,-84.7 -25.2,-84.5Q-20.9,-84.3 -17.7,-83.5Q-14.4,-82.7 -10.5,-82.3Q-6.5,-82 0.2,-82Q7,-82 10,-82.2Q12.9,-82.3 16.8,-82.9Q20.8,-83.5 26.3,-83.7Q31.9,-83.8 38.5,-82.8Q45.2,-81.8 48.1,-79.1Q51,-76.4 51.5,-75.1Q52,-73.9 52.2,-72.2Q52.5,-70.5 52.5,-66.8Q52.5,-63.1 52,-56.1Q51.5,-49.1 51.5,-41Q51.5,-32.9 51.7,-31.9Q52,-30.9 52.7,-29.7Q53.5,-28.6 53.5,-28Q53.6,-27.4 52.6,-25.1Q51.6,-22.7 50.4,-20.9Q49.1,-19.1 48.1,-16.7Q47,-14.3 46.4,-12.5Q45.8,-10.8 46.1,-8.9Q46.5,-7 45.5,-6.3Q44.5,-5.6 44.4,-4.2Q44.3,-2.7 43.7,-1.5Q43.2,-0.3 40.4,-0.2Q37.7,0 37.1,-0.2Q36.5,-0.5 37.3,-2.9Q38,-5.3 37.9,-5.8Q37.8,-6.3 37.2,-6.2Q36.5,-6.1 36.2,-5.7Q35.9,-5.3 35.7,-3.9Q35.5,-2.5 35.1,-1.5Q34.7,-0.5 34.4,-0.2Q34,0 31.2,0Q28.4,0 27.9,-0.2Q27.4,-0.5 27.4,-0.9Q27.4,-1.3 28,-2.3Q28.6,-3.3 29.1,-5.7Q29.7,-8.1 31.8,-11.6Q33.9,-15.1 34.7,-17.2Q35.5,-19.3 36,-21Q36.5,-22.7 36.5,-23.6Q36.5,-24.4 35.5,-26.8Q34.5,-29.2 30.9,-33Q27.2,-36.7 25.7,-37.8Q24.2,-38.8 23.5,-38.9Q22.7,-39 19.4,-36.9Q16.1,-34.9 13.3,-34Q10.5,-33.2 9.7,-33.2Q9,-33.2 8.2,-33.9Q7.5,-34.5 6.7,-34.9Q6,-35.2 0.7,-35.5Q-4.6,-35.9 -9.7,-37Q-14.8,-38.2 -15.3,-38.2Q-15.8,-38.2 -16.3,-37.8Q-16.8,-37.5 -18.5,-35.2Q-20.3,-32.9 -22,-26.2Q-23.7,-19.6 -23.5,-18.2Q-23.2,-16.8 -22.6,-14.9Q-21.9,-12.9 -20.9,-11.1Q-19.9,-9.3 -20.9,-8.5Q-21.9,-7.6 -22.4,-6.9Q-22.9,-6.1 -23.1,-4.6Q-23.2,-3.2 -23.7,-2.1Q-24.2,-1 -24.6,-0.8Q-24.9,-0.7 -29.9,-0.7Q-34.9,-0.7 -35.4,-0.8Q-35.9,-1 -35.9,-1.3Q-36,-1.7 -35.4,-2.6Q-34.9,-3.5 -34.7,-4.3Q-34.5,-5.1 -33.9,-6.1Q-33.4,-7 -32.8,-8.6Q-32.2,-10.3 -31.5,-13.4Q-30.7,-16.6 -30.7,-17.8Q-30.7,-19.1 -31.4,-20.2Q-32,-21.2 -32.3,-23.3Q-32.5,-25.4 -34.2,-29.5Q-35.9,-33.5 -37.1,-35.6Q-38.3,-37.7 -39.4,-40.2Q-40.5,-42.7 -40.8,-43Q-41.2,-43.3 -42.1,-43.4Q-43,-43.5 -46.1,-42.7Q-49.3,-42 -52,-40.9Q-54.6,-39.8 -56.4,-39.4Q-58.1,-39 -59.5,-38.2Q-60.9,-37.4 -62.2,-36.9Q-63.4,-36.5 -65.7,-36.4Q-68.1,-36.2 -69.1,-35.7Q-70.1,-35.2 -71.8,-33.9Q-73.5,-32.5 -74.1,-32.4Q-74.7,-32.2 -76.4,-32.4Q-78.2,-32.5 -80.1,-34.3Q-82,-36 -82.3,-36.9Q-82.5,-37.8 -81.4,-39.3Q-80.3,-40.7 -78.8,-44.2Q-77.2,-47.8 -77,-50.9Q-76.9,-54 -76.4,-55.3Q-76,-56.6 -78.1,-56.8Q-80.2,-56.9 -81.5,-57.9Q-82.8,-58.8 -83.4,-59.4Q-84,-60.1 -84,-60.4Q-84,-60.8 -83.3,-60.7Q-82.7,-60.6 -81.8,-60.1Q-80.8,-59.6 -79.8,-59.5Q-78.9,-59.4 -74,-61.3Q-69.2,-63.2 -67.7,-63.6Q-66.2,-63.9 -64.2,-63.9Q-62.1,-63.9 -60.7,-64.8Q-59.3,-65.7 -56.6,-68Q-54,-70.2 -51.9,-72.4Q-49.8,-74.5 -47.1,-76.5Q-44.5,-78.5 -42.8,-79.5Q-41.2,-80.5 -37.7,-82.1Q-34.2,-83.7 -31.9,-84.2ZM44.3,-22.5Q44.2,-22.6 42.8,-21Q41.5,-19.4 40.3,-17Q39.2,-14.6 38.4,-12.5Q37.7,-10.5 37.7,-9.8Q37.7,-9.1 37.9,-8.7Q38.2,-8.3 38.4,-8.2Q38.7,-8.1 38.8,-8.4Q39,-8.6 39.7,-10.3Q40.3,-12 41.3,-13.5Q42.3,-15.1 43.3,-17.9Q44.3,-20.8 44.4,-21.6Q44.5,-22.4 44.3,-22.5Z"},
+  walk: {neck:[-65.4,-66.4], x0:-99.1, x1:51, bx0:-98, back:[-58.6,-61.6,-64.9,-68.7,-72.9,-82.5,-81,-81.2,-81.8,-82.2,-82,-81.5,-80.7,-80.2,-80,-80.3,-80.5,-80.7,-80.8,-81.3,-81.7,-82,-82.3,-82.7,-83,-83.3,-83.7,-84,-84.3,-84.7,-85,-85.3,-85.2,-84.8,-84.3,-83.5,-82.8,-82.2,-81.8,-81.3,-81.2,-80.7,-80.3,-80,-79.8,-79.8,-79.7,-79.7,-79.7,-79.7,-79.8,-79.8,-79.8,-80.2,-80.5,-80.7,-80.8,-81,-81,-81,-81.2,-81.2,-81.2,-81,-80.7,-80.5,-80.2,-80,-79.5,-78.7,-77.4,-75.9,-74.4,-69.9],
+    rim:"M-74,-80.1 L-70,-79.4 L-66,-79.9 L-62,-80.2 L-58,-81.1 L-54,-81.7 L-50,-82.4 L-46,-83.1 L-42,-83.7 L-38,-84.4 L-34,-84.6 L-30,-83.7 L-26,-82.2 L-22,-81.2 L-18,-80.6 L-14,-79.7 L-10,-79.2 L-6,-79.1 L-2,-79.1 L2,-79.2 L6,-79.2 L10,-79.9 L14,-80.2 L18,-80.4 L22,-80.6 L26,-80.6 L30,-80.1 L34,-79.6 L38,-78.9",
+    d:"M-48.7,-83.2Q-35.9,-85.5 -33.3,-85.1Q-30.7,-84.7 -27.6,-83.4Q-24.4,-82.2 -17.2,-81Q-10,-79.8 -1.9,-79.8Q6.1,-79.8 9.3,-80.3Q12.5,-80.8 18.5,-81.1Q24.6,-81.3 29.8,-80.8Q35,-80.2 36.2,-80Q37.4,-79.8 39.1,-79.1Q40.8,-78.4 43.8,-76Q46.8,-73.7 47.6,-71.3Q48.5,-68.9 48.8,-65.9Q49.1,-62.9 49,-53.5Q48.8,-44.2 49.1,-41.2Q49.5,-38.2 49.6,-34.9Q49.6,-31.5 50.3,-30.7Q51,-29.9 51,-29.2Q51,-28.6 50.5,-26.5Q50,-24.4 48.8,-21.7Q47.6,-19.1 47,-16.3Q46.3,-13.4 46.1,-12.1Q46,-10.8 46.6,-9.1Q47.3,-7.5 46.2,-6.6Q45.2,-5.8 44.7,-4Q44.3,-2.2 43.7,-1.2Q43.2,-0.2 40.3,-0.1Q37.5,0 36.8,-0.3Q36,-0.7 36.8,-2.1Q37.5,-3.5 38.3,-6.2Q39.2,-9 40.2,-11.3Q41.2,-13.6 41.9,-16.9Q42.7,-20.3 42.7,-22.2Q42.7,-24.2 41.7,-25.6Q40.8,-27.1 40.1,-27.8Q39.3,-28.6 37.8,-29.3Q36.2,-30 36.1,-29.1Q36,-28.2 35.2,-26.9Q34.4,-25.6 30.6,-22.6Q26.9,-19.6 24.2,-17.1Q21.6,-14.6 21.3,-13.9Q21.1,-13.3 21.2,-12.5Q21.2,-11.8 22.1,-10.9Q22.9,-10 23.2,-8.9Q23.4,-7.8 21.3,-5.7Q19.3,-3.7 18.7,-3.5Q18.1,-3.3 17.8,-3.6Q17.6,-3.8 17.3,-5.1Q17.1,-6.3 16.5,-7.1Q15.9,-8 15.4,-9.7Q14.8,-11.5 14.9,-13.4Q15.1,-15.4 15.9,-16.4Q16.6,-17.3 18.3,-18.5Q19.9,-19.8 21.5,-21.3Q23.1,-22.9 24.5,-24.7Q25.9,-26.4 25.7,-28Q25.6,-29.5 25,-30.8Q24.4,-32 22.3,-34.7Q20.3,-37.4 19.3,-38.1Q18.4,-38.8 17.8,-38.8Q17.3,-38.8 16.4,-38.5Q15.6,-38.2 15.1,-37.8Q14.6,-37.4 13.8,-35.9Q12.9,-34.4 9.8,-32.8Q6.6,-31.2 3.2,-30.8Q-0.2,-30.4 -1.8,-31.5Q-3.5,-32.5 -9.5,-33.4Q-15.6,-34.2 -20.8,-35.8Q-25.9,-37.4 -30.3,-37.4Q-34.7,-37.5 -35.5,-36.6Q-36.4,-35.7 -37,-34.4Q-37.7,-33.2 -38.1,-31.3Q-38.5,-29.4 -38.7,-27.1Q-38.8,-24.9 -37.6,-22Q-36.4,-19.1 -35.1,-17.3Q-33.9,-15.6 -33.9,-14.8Q-34,-13.9 -31.8,-13Q-29.5,-12.1 -29.4,-11.8Q-29.2,-11.5 -29.5,-8.5Q-29.7,-5.5 -30,-5.2Q-30.2,-5 -30.5,-5.1Q-30.9,-5.1 -31.9,-6.1Q-32.9,-7 -33.7,-7.1Q-34.5,-7.3 -36.1,-8.2Q-37.7,-9.1 -39.1,-10.9Q-40.5,-12.6 -41.4,-15.1Q-42.3,-17.6 -42.8,-18.1Q-43.3,-18.6 -43.8,-18Q-44.3,-17.4 -45.9,-14Q-47.5,-10.6 -47.6,-9Q-47.6,-7.5 -48.6,-7.1Q-49.5,-6.8 -50.2,-6.1Q-51,-5.5 -51.7,-3.2Q-52.5,-1 -52.9,-0.8Q-53.3,-0.7 -56.1,-0.7Q-58.9,-0.8 -59.2,-1Q-59.4,-1.2 -59.4,-1.5Q-59.4,-1.8 -58.5,-3.1Q-57.6,-4.3 -57.4,-5.2Q-57.3,-6.1 -56.9,-6.6Q-56.6,-7 -56.1,-8.5Q-55.6,-10 -53,-14.4Q-50.5,-18.9 -50,-21.3Q-49.6,-23.7 -49.1,-25.1Q-48.5,-26.6 -48.7,-31.3Q-49,-36 -49.3,-37.6Q-49.6,-39.2 -50.1,-40.2Q-50.6,-41.2 -51.7,-41.8Q-52.8,-42.5 -53.5,-43.9Q-54.3,-45.3 -54.9,-45.9Q-55.4,-46.5 -61.9,-50.1Q-68.4,-53.8 -71.8,-54.4Q-75.2,-55.1 -77.8,-54.7Q-80.3,-54.3 -82.4,-54.4Q-84.5,-54.6 -85.4,-54.4Q-86.3,-54.1 -88.9,-52.6Q-91.5,-51.1 -92.1,-51.1Q-92.8,-51.1 -94.3,-51.5Q-95.8,-51.8 -97,-53Q-98.3,-54.1 -98.7,-55Q-99.1,-55.9 -99.1,-56.5Q-99.1,-57.1 -97.2,-59.7Q-95.3,-62.2 -92.2,-68.4Q-89.1,-74.5 -88.6,-75.3Q-88,-76 -88.2,-76.9Q-88.5,-77.9 -88.8,-78.3Q-89.1,-78.7 -89,-79.8Q-88.8,-80.8 -89.2,-81.7Q-89.6,-82.5 -89.6,-83Q-89.5,-83.5 -89.1,-83.5Q-88.8,-83.5 -88.1,-82.6Q-87.3,-81.7 -86.5,-81.3Q-85.7,-80.8 -82.6,-81.5Q-79.5,-82.2 -78.4,-82.1Q-77.2,-82 -74.9,-81.1Q-72.7,-80.2 -71.3,-80.1Q-69.9,-80 -65.7,-80.4Q-61.6,-80.8 -48.7,-83.2ZM45.2,-66.7Q44.8,-67.4 44.6,-67.1Q44.3,-66.9 44.4,-63.7Q44.5,-60.4 44.2,-57.9Q44,-55.4 43.3,-52.6Q42.7,-49.8 42.7,-49Q42.7,-48.1 43.5,-44.7Q44.3,-41.3 44.9,-40.1Q45.5,-38.8 45.8,-38.4Q46.1,-38 46.3,-38.1Q46.5,-38.2 46.7,-42.8Q47,-47.5 46.6,-55Q46.3,-62.6 46,-64.3Q45.7,-66.1 45.2,-66.7Z"},
+};
+const COW_PICK = ["graze", "up", "low"];
+const cowPose = i=> COW_PICK[i % COW_PICK.length];
+/* the top of a pose's back at local x (units, negative = up), read off back[] */
+function backAt(pose, x){
+  const P = COW_POSES[pose] || COW_POSES.up, b = P.back, t = (x - P.bx0) / 2, i = Math.floor(t);
+  if(i < 0) return b[0];
+  if(i >= b.length - 1) return b[b.length - 1];
+  return b[i] + (b[i + 1] - b[i]) * (t - i);
+}
+const cowShape = pose=> `<path d="${COW_POSES[pose].d}"/><path class="wst-rim" d="${COW_POSES[pose].rim}"/>`;
 const RIG =
   '<g class="wst-bob">' +
     '<g class="wst-wing wst-wing-l"><path d="' + WING_L + '"/></g>' +
@@ -285,7 +319,9 @@ const RIG =
   '</g>';
 /* the three cow tiers. COW_K x the prototype's tier scale keeps the herd's spacing (five primes
    140 apart only touch at the nose). Every landmark is read off the drawing: perch = the bat on
-   the back, neck = the bite, the halo under the hooves, the tag above the back. */
+   the back, neck = the bite, the halo under the hooves, the tag above the back. REVAMP 2026-12:
+   perch and neck here are the old drawn cow's (still exported); mount() reads both off each cow's
+   own pose (COW_POSES). The halo and the hit area keep their sizes. */
 const COW_K = 0.78;
 function cowSlot(x, y, s, tag){
   const k = s * COW_K;
@@ -299,28 +335,33 @@ const COW_SLOTS = {
 };
 const DEFAULT_COWS = [{id:"a", tier:"calf"}, {id:"b", tier:"steer"}, {id:"c", tier:"prime"}];
 const FAR_SHIFT = 70;                 // far valley: the herd sits further right
-const SNAG_PERCH = {x:150, y:300};    // where the player bat hangs at dusk (under the tree's right branch)
-/* P5 roost silhouettes. The hollow is the tree; the outpost is the tree mirrored and shrunk about
-   its base; the mango hollow is the tree widened plus a second, smaller mirrored trunk; the
-   culvert and the barn are straight-edged cuts with an opening the bat hangs in front of. The
-   outpost and mango perches are the snag's perch run through their transforms. The main shape
-   keeps class wst-snag (run-p5 checks for it). */
+const SNAG_PERCH = {x:215.25, y:388};   // where the player bat hangs at dusk (under the island tree's right canopy; the perch + its dx)
+/* P5 roost silhouettes. REVAMP 2026-12: three real trees (TREES above): the hollow = the island tree
+   with the hole in its trunk, the valley outpost = the bare dead tree, the mango hollow = the broad
+   jacaranda. The culvert and the barn keep their straight-edged cuts with an opening the bat hangs in
+   front of. Each tree's perch hangs the bat by its feet from the lower edge of its canopy (on the dead
+   tree, from the long right branch), with its body against open sky, not against the leaves:
+   revamp12/stage/find_perch2.py scored every anchor by the ink just above the feet (the grip) and the
+   ink under the bat's own shape (the hang sprite, 52 x 40.5 units, the anchor 22.4 below its top). pick = the tree's
+   scale on the roost pick, where a slot is 240 units wide; dx = the shift of the home roost alone on the stage; top and w = the silhouette's top y and
+   width (the circling bat stays over them). The main shape keeps class wst-snag (run-p5
+   checks for it). */
 const HOLE = "#22375a";
+const HANG_TOP = SPR.poses.sil_hang.ay * SPR_SCALE.hang;   // the hang sprite's top (the feet) above its anchor, 22.4
 const ROOSTS = {
-  snag:    { perch:{x:150, y:300},
-             svg:`<path class="wst-snag" d="${SNAG}"/>${SNAG_HOLE}` },
-  outpost: { perch:{x:65, y:317},    // (200 - .9x, 470 + .9(y - 470))
-             svg:`<g transform="translate(200,470) scale(-0.9,0.9) translate(0,-470)"><path class="wst-snag" d="${SNAG}"/>${SNAG_HOLE}</g>` },
-  mango:   { perch:{x:165, y:280},   // (100 + 1.3(x - 100), 470 + 1.12(y - 470))
-             svg:`<g transform="translate(100,470) scale(1.3,1.12) translate(-100,-470)"><path class="wst-snag" d="${SNAG}"/>${SNAG_HOLE}</g>` +
-                 `<path class="wst-sil" d="${SNAG}" transform="translate(262,470) scale(-0.6,0.7) translate(0,-470)"/>` },
-  culvert: { perch:{x:128, y:428},
+  snag:    { perch:{x:185.25, y:388}, dx:30, pick:.8, top:234, w:291.5,   // image (211, 154) from its top left (-25.75, 234)
+             svg:`${treeSvg("island")}${SNAG_HOLE}` },
+  outpost: { perch:{x:152.5, y:422}, dx:0, top:256, w:131,   // image (98, 166) from (54.5, 256)
+             svg:treeSvg("outpost") },
+  mango:   { perch:{x:213.75, y:418}, dx:30, pick:.85, top:234, w:260.5,   // image (224, 184) from (-10.25, 234)
+             svg:treeSvg("mango") },
+  culvert: { perch:{x:128, y:428}, top:380, w:140,
              svg:`<rect class="wst-snag" x="40" y="380" width="28" height="90"/>` +
                  `<rect fill="${HOLE}" x="68" y="411" width="104" height="35"/>` +
                  `<rect class="wst-sil" x="68" y="402" width="110" height="9"/><rect class="wst-sil" x="68" y="446" width="110" height="9"/>` +
                  `<rect class="wst-sil" x="172" y="396" width="8" height="20"/><rect class="wst-sil" x="172" y="440" width="8" height="20"/>` +
                  `<rect class="wst-sil" x="40" y="466" width="140" height="6"/>` },
-  barn:    { perch:{x:111, y:414},
+  barn:    { perch:{x:111, y:414}, top:326, w:166,
              svg:`<rect class="wst-snag" x="36" y="384" width="150" height="86"/>` +
                  `<polygon class="wst-sil" points="28,384 111,326 194,384"/>` +
                  `<rect fill="${HOLE}" x="86" y="392" width="50" height="44"/>` +
@@ -363,7 +404,9 @@ function mount(host, opts){
   const slots = Array.isArray(opts.slots) ? opts.slots : null;
   const shift = far ? FAR_SHIFT : 0;
   const roostKey = ROOSTS[opts.roost] ? opts.roost : "snag";
-  const RO = ROOSTS[roostKey], PERCH = RO.perch;
+  /* REVAMP 2026-12: the home roost alone on the stage shifts by its dx (the two wide trees by 30, so their
+     canopies stay inside the title's phone frame, which shows x -5 to 965); the perch moves with it */
+  const RO = ROOSTS[roostKey], RDX = RO.dx || 0, PERCH = {x: RO.perch.x + RDX, y: RO.perch.y};
   /* P6b roost pick (Bryson 2026-09-03): opts.roosts = [{id, sil, tag}] draws the colony's roosts
      as tappable silhouettes across the stage instead of the single home roost, the way the cow
      board works: hit ellipse, halo ring, tag; choice(on) / onRoost(fn) / selectRoost(id) /
@@ -385,12 +428,18 @@ function mount(host, opts){
      the prototype's per-tier x (+ the far shift, the P3b rule). Perch and neck ride along as
      the prototype's per-cow offsets from that cow's own origin, i.e. already scaled by tier
      (calf −4/−50, steer −4/−68, prime −4/−84 for the perch). `want` keeps the dealt x so a
-     phone's herd compression (fitCows) can be recomputed from it on every layout. */
+     phone's herd compression (fitCows) can be recomputed from it on every layout.
+     REVAMP 2026-12: the slot's pose (COW_PICK by board index) sets the perch height (the pose's
+     back at the perch x, 15 above it, as on the drawn cow), the neck, and rdy, the resident's
+     extra drop so it sits on the back at its own x (16 units behind the perch). */
   cowsIn.forEach((c, i)=>{
     const t = COW_SLOTS[c.tier] || COW_SLOTS.steer;
     const x0 = (slots && typeof slots[i] === "number") ? slots[i] : t.x + shift;
-    cows[c.id] = {id:c.id, tier:c.tier, x:x0, want:x0, y:t.y, s:t.s, halo:t.halo, tagY:t.tagY,
-      perch:{x:x0 + (t.perch.x - t.x), y:t.perch.y}, neck:{x:x0 + (t.neck.x - t.x), y:t.neck.y}, tag:t.tag,
+    const pose = cowPose(i), P = COW_POSES[pose], k = t.s;
+    const px = t.perch.x - t.x, back = backAt(pose, px / k);
+    cows[c.id] = {id:c.id, tier:c.tier, pose, x:x0, want:x0, y:t.y, s:t.s, halo:t.halo, tagY:t.tagY,
+      perch:{x:x0 + px, y:Math.round(t.y + back*k - 15)}, neck:{x:x0 + Math.round(P.neck[0]*k), y:Math.round(t.y + P.neck[1]*k)}, tag:t.tag,
+      rdy:Math.round((backAt(pose, (px + RIVAL_OFFSET.x) / k) - back) * k),
       occupied:!!c.occupied, occupant:c.occupant || null};
   });
 
@@ -470,19 +519,21 @@ function mount(host, opts){
   const cowsHtml = Object.values(cows).map(c=>{
     const haloStroke = c.occupied ? "#c6303c" : "#67c09b";
     const pr = 58 * c.s, py = -48 * c.s;
-    const rx = c.perch.x - c.x + RIVAL_OFFSET.x, ry = c.perch.y - c.y + RIVAL_OFFSET.y;
+    const rx = c.perch.x - c.x + RIVAL_OFFSET.x, ry = c.perch.y - c.y + RIVAL_OFFSET.y + c.rdy;
     const nx = c.neck.x - c.x, ny = c.neck.y - c.y;
-    return `<g class="wst-cow${c.occupied ? " wst-occ" : ""}" data-cow="${c.id}" data-tier="${c.tier}" transform="translate(${c.x},${c.y})" aria-hidden="true">
-      <ellipse class="wst-hit" cx="0" cy="${(-44*c.s).toFixed(1)}" rx="${c.halo.rx}" ry="${(50*c.s).toFixed(1)}" fill="transparent"/>
-      <ellipse class="wst-halo-ring" cx="0" cy="2" rx="${c.halo.rx}" ry="${c.halo.ry}" fill="none" stroke="${haloStroke}" stroke-width="2"/>
-      <g class="wst-breathe"><use class="wst-cowshadow" href="#wst-cow-${u}" transform="translate(3,2) scale(${c.s})"/><use class="wst-cowsil" href="#wst-cow-${u}" transform="scale(${c.s})"/></g>
+    /* REVAMP 2026-12: the halo and the hit area sit under the middle of the pose (head to tail), same sizes */
+    const P = COW_POSES[c.pose], hx = Math.round((P.x0 + P.x1) / 2 * c.s);
+    return `<g class="wst-cow${c.occupied ? " wst-occ" : ""}" data-cow="${c.id}" data-tier="${c.tier}" data-pose="${c.pose}" transform="translate(${c.x},${c.y})" aria-hidden="true">
+      <ellipse class="wst-hit" cx="${hx}" cy="${(-44*c.s).toFixed(1)}" rx="${c.halo.rx}" ry="${(50*c.s).toFixed(1)}" fill="transparent"/>
+      <ellipse class="wst-halo-ring" cx="${hx}" cy="2" rx="${c.halo.rx}" ry="${c.halo.ry}" fill="none" stroke="${haloStroke}" stroke-width="2"/>
+      <g class="wst-breathe"><use class="wst-cowshadow" href="#wst-cow-${u}-${c.pose}" transform="translate(3,2) scale(${c.s})"/><use class="wst-cowsil" href="#wst-cow-${u}-${c.pose}" transform="scale(${c.s})"/></g>
       <g class="wst-res${c.occupied ? "" : " wst-hidden"}">
         <g class="wst-bat wst-rival wst-tuck" transform="translate(${rx},${ry}) scale(.75)">${RIG}</g>
         <circle class="wst-bead" cx="${nx}" cy="${ny}" r="4"/>
       </g>
       <circle class="wst-bead wst-bead-you" cx="${nx}" cy="${ny}" r="4"/>
       <text class="wst-tag" x="0" y="${c.tagY}">${c.tag}${c.occupied ? " " + OCC_TAG() : ""}</text>
-      <circle class="wst-pulse" cx="0" cy="${py.toFixed(1)}" r="${pr.toFixed(1)}"/>
+      <circle class="wst-pulse" cx="${hx}" cy="${py.toFixed(1)}" r="${pr.toFixed(1)}"/>
       <foreignObject class="wst-info" x="-185" y="${(c.tagY - 118).toFixed(0)}" width="370" height="104" style="display:none"><div xmlns="http://www.w3.org/1999/xhtml" class="wst-infobox"></div></foreignObject>
     </g>`;
   }).join("");
@@ -493,7 +544,7 @@ function mount(host, opts){
   front.setAttribute("aria-hidden", "true");
   front.innerHTML = `
     <defs>
-      <g id="wst-cow-${u}">${COW_SHAPE}</g>
+      ${Object.keys(COW_POSES).map(p=> `<g id="wst-cow-${u}-${p}">${cowShape(p)}</g>`).join("")}
       <radialGradient id="wst-vig-${u}" cx=".5" cy=".45" r=".75">
         <stop offset=".55" stop-color="rgba(2,5,10,0)"/>
         <stop offset="1"  stop-color="rgba(2,5,10,.5)"/>
@@ -503,11 +554,11 @@ function mount(host, opts){
     <g class="wst-camera">
     <g class="wst-pan wst-pan-front">
       <g class="wst-land" transform="translate(0,${DY})">
-        ${roostsIn ? "" : `<g class="wst-roost" aria-hidden="true">${RO.svg}</g>`}
+        ${roostsIn ? "" : `<g class="wst-roost" aria-hidden="true"${RDX ? ` transform="translate(${RDX},0)"` : ""}>${RO.svg}</g>`}
         ${Object.values(roosts).map(r=> `<g class="wst-roostpick" data-roost="${r.id}" transform="translate(${r.x - RP.cx},0)" aria-hidden="true">
           <ellipse class="wst-hit" cx="${RP.cx}" cy="380" rx="118" ry="112" fill="transparent"/>
           <ellipse class="wst-halo-ring" cx="${RP.cx}" cy="${RP.base + 2}" rx="112" ry="14" fill="none" stroke="#67c09b" stroke-width="2"/>
-          <g class="wst-roostsil">${ROOSTS[r.sil].svg}</g>
+          <g class="wst-roostsil"${ROOSTS[r.sil].pick ? ` transform="translate(${RP.cx},${RP.base}) scale(${ROOSTS[r.sil].pick}) translate(${-RP.cx},${-RP.base})"` : ""}>${ROOSTS[r.sil].svg}</g>
           <text class="wst-tag" x="${RP.cx}" y="252">${r.tag}</text>
         </g>`).join("")}
         ${cowsHtml}
@@ -557,11 +608,29 @@ function mount(host, opts){
     rivalEls[el.dataset.cow] = el.querySelector(".wst-res .wst-bat");
   });
   front.querySelectorAll(".wst-roostpick").forEach(el=>{ roostEls[el.dataset.roost] = el; });
-  /* where the player bat hangs at a picked roost (land units), following the roost's scale */
+  /* where the player bat hangs at a picked roost (land units), following the roost's scale.
+     REVAMP 2026-12: the tree's own pick scale first (about the slot's base centre), then the row's
+     phone scale k. The row's transform maps a local x to r.x + (x - RP.cx) k; the old formula
+     (r.x - RP.cx + x k) put the bat 120 (1 - k) units left of its branch on a phone. */
   function roostPerch(id){
     const r = roosts[id]; if(!r) return {x: PERCH.x, y: PERCH.y};
-    const p = ROOSTS[r.sil].perch;
-    return {x: r.x - RP.cx + p.x * r.k + (1 - r.k) * 0, y: RP.base + (p.y - RP.base) * r.k};
+    const R = ROOSTS[r.sil], ps = R.pick || 1;
+    /* a tree scales, the bat does not: scale the branch point (HANG_TOP above the anchor), then hang the
+       bat's full drop below it, so its feet stay on the branch at any row scale */
+    const top = R.dx !== undefined ? HANG_TOP : 0;
+    const lx = RP.cx + (R.perch.x - RP.cx) * ps, ly = RP.base + (R.perch.y - top - RP.base) * ps;
+    return {x: r.x + (lx - RP.cx) * r.k, y: RP.base + (ly - RP.base) * r.k + top};
+  }
+  /* REVAMP 2026-12: the engine circles the bat at 90 units over each roost's perch (P18). The trees hang
+     the bat low, under the canopy, so that point fell inside the leaves: keep a hover point 26 units
+     clear of the top of any roost silhouette it is over (half its slot width either side), and
+     36 units over that slot's name (its baseline at y 252), so the wings never cover the words */
+  function skyOver(x, y){
+    Object.values(roosts).forEach(r=>{
+      const R = ROOSTS[r.sil], ps = R.pick || 1, hw = (R.w || 120) * ps * r.k / 2;
+      if(Math.abs(x - r.x) < hw) y = Math.min(y, RP.base - (RP.base - R.top) * ps * r.k - 26, RP.base - (RP.base - 252) * r.k - 36);
+    });
+    return y;
   }
 
   /* ── state ── */
@@ -657,6 +726,18 @@ function mount(host, opts){
     // an in-flight camera pan keeps its remaining time instead of snapping to the target
     const left = (panT0 && panMs) ? Math.max(0, panMs - (performance.now() - panT0)) : 0;
     applyLook(left);
+    coverTree();
+  }
+  /* REVAMP 2026-12: on the title's attract scene (opts.cover) the home tree shows only when the frame holds
+     all of it: a wide laptop frame centred on the herd would cut its canopy at the edge, so it is left out
+     there (as the drawn snag fell outside that frame); a phone's frame shows it whole */
+  function coverTree(){
+    const g = opts.cover && front.querySelector(".wst-roost"), T = g && RO.dx !== undefined && TREES[{snag:"island", mango:"mango", outpost:"outpost"}[roostKey]];
+    if(!T) return;
+    const visW = cw / scale, cx = Math.max(visW/2, Math.min(VW - visW/2, lookX));
+    const band = visW < VW ? [cx - visW/2, cx + visW/2] : [vbX, vbX + vbW];
+    const l = RDX + 120 - T.w / 2, r = RDX + 120 + T.w / 2;
+    g.style.display = (l >= band[0] && r <= band[1]) ? "" : "none";
   }
   /* the board on the current frame: (1) phones: when the dealt herd (outer slots + HERD_PAD)
      is wider than the visible band (cw / scale units), compress the slot spread about the
@@ -1041,7 +1122,7 @@ function mount(host, opts){
   const addFx = o=>{ if(fxOn() && FXL.length < 24) FXL.push(o); };
   const seed = ()=> (Math.random() * 1e6) | 0;
   /* where the resident's rig sits (land units) and the point between the two bats in a face-off */
-  const resAt = id=>{ const c = cows[id]; return c ? {x: c.perch.x + RIVAL_OFFSET.x, y: c.perch.y + RIVAL_OFFSET.y - 4} : {x: batX, y: batY}; };
+  const resAt = id=>{ const c = cows[id]; return c ? {x: c.perch.x + RIVAL_OFFSET.x, y: c.perch.y + RIVAL_OFFSET.y + c.rdy - 4} : {x: batX, y: batY}; };
   const between = id=>{ const r = resAt(id); return {x: (batX + r.x) / 2, y: (batY + r.y) / 2}; };
   /* how far the wing-off punches in: the visible band down to about 400 x 150 land units */
   function faceoffZ(){
@@ -1286,6 +1367,9 @@ function mount(host, opts){
     leave(id){
       const el = cowEls[id]; if(dead || !el || el.dataset.leaving) return;
       el.dataset.leaving = "1";
+      /* REVAMP 2026-12: it walks off in the baked walk pose (forward: the cows face left) */
+      el.querySelectorAll(".wst-breathe use").forEach(x=> x.setAttribute("href", "#wst-cow-" + u + "-walk"));
+      el.dataset.pose = "walk";
       el.style.transition = "opacity 700ms ease, transform 700ms ease";
       el.style.transformOrigin = "center";
       el.style.opacity = "0";
@@ -1403,7 +1487,7 @@ function mount(host, opts){
       Object.values(roostEls).forEach(el=> el.classList.toggle("wst-sel", el.dataset.roost === String(id)));
     },
     /* P18: circle in the sky between roosts while the player has not picked one */
-    async hover(x, y, ms){ if(dead) return; st.pose("flap"); await st.arcTo(x, y, ms || 1200, EASE.drift); },
+    async hover(x, y, ms){ if(dead) return; st.pose("flap"); await st.arcTo(x, skyOver(x, y), ms || 1200, EASE.drift); },
     perchOf(id){ const r = roosts[id]; return r ? roostPerch(id) : null; },
     /* fly to a roost and hang there (the pick beat); instant under reduced motion */
     async goRoost(id, ms){
@@ -1597,7 +1681,9 @@ function mount(host, opts){
       zoomOut(800);
       st.pose("flap");
       await st.batTo(batX - 120, batY - 140, Math.round(ms*0.35), heavy ? EASE.anticipate : EASE.soft, Math.min(150, ms*0.08));
-      await st.batTo(PERCH.x + 40, PERCH.y - 60, Math.round(ms*0.45), EASE.drift, Math.min(100, ms*0.05));
+      /* REVAMP 2026-12: under a tree the last glide comes in low from the open side, not down through the leaves */
+      const IN = RO.dx !== undefined ? [62, 4] : [40, -60];
+      await st.batTo(PERCH.x + IN[0], PERCH.y + IN[1], Math.round(ms*0.45), EASE.drift, Math.min(100, ms*0.05));
       await st.batTo(PERCH.x, PERCH.y, Math.round(ms*0.20), EASE.act);
       st.pose("tuck");
     },
@@ -1632,5 +1718,5 @@ function mount(host, opts){
   return st;
 }
 
-window.WydStage = {mount, EASE, DY, COW_SLOTS, SNAG_PERCH, ROOSTS, LOOK_ROOST, PARALLAX, RIVAL_OFFSET, HOVER, HIT_PX};
+window.WydStage = {mount, EASE, DY, COW_SLOTS, SNAG_PERCH, ROOSTS, LOOK_ROOST, PARALLAX, RIVAL_OFFSET, HOVER, HIT_PX, COW_POSES, COW_PICK, TREES, backAt};
 })();

@@ -189,6 +189,9 @@
 .gpage.theme-bat .wst-cow .wst-halo-ring, .gpage.theme-bat .wst-roostpick .wst-halo-ring{ stroke:rgba(236,230,214,.45); }
 .gpage.theme-bat .wst-cow.wst-sel .wst-halo-ring, .gpage.theme-bat .wst-roostpick.wst-sel .wst-halo-ring{ stroke:var(--nf-cream); }
 .gpage.theme-bat .wst-roostpick.wst-sel .wst-tag, .gpage.theme-bat .wst-cow.wst-sel .wst-tag{ fill:var(--nf-cream); }
+/* stage pass (12/8): the cow tags are moon cream at reduced strength (amber left the palette); the picked one is full cream */
+.gpage.theme-bat .wst-cow .wst-tag{ fill:var(--nf-cream-lab); }
+.gpage.theme-bat .wst-choice .wst-cow:hover .wst-tag, .gpage.theme-bat .wst-choice .wst-cow:focus-visible .wst-tag{ fill:var(--nf-cream); }
 
 /* 5. The display face for the big moments ---- */
 .gpage.theme-bat .wyd-modal h3{ font-family:var(--nf-display); font-weight:700; font-size:1.6rem; letter-spacing:.01em; line-height:1.1; color:var(--nf-cream); }
