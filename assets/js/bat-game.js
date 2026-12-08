@@ -3335,13 +3335,17 @@ function netLabelPass(G, lay, only, fixed){
       perch at her place on the web. The bats you know (inner ring) get the full pose, all scaled down
       together only as far as needed so no two overlap (drFull); the bats you barely know (outer ring) are
       small hanging marks.
-   3. State by pose, scale and one tint, in the three inks only: starving = shrunk, pale, a red drop;
-      hungry = less pale, a smaller drop; coughing = hunched, with the icon set's virus mark; a bat you
-      barely know = dim; a visitor = the icon set's small flying bat; a dead bat = her empty perch and a
-      faint outline; picked = the roost pick's cream ring; you = your bat in moon cream, larger, at the
-      middle. The colors live in nf-skin.css section 15.
-   4. Bonds stay the threads from your bat (line.edge, the same widths). A slow sway (CSS transform only,
-      none under reduced motion). No dice: the small variety (lean, mirror, sway phase) comes from the id. */
+   3. Each bat is a SOLID light shape on the dark roost (second pass, 12/8: an ink bat with a cream rim read
+      as a mask). State by fill, pose and scale, in the three inks only: you = full moon cream, the largest;
+      a bat you know = cream at about 3/4; a bat you barely know and the outer ring = cream at about 1/3;
+      starving = shrunk and solid blood red, with a red drop; hungry = the cream body with a red drop;
+      coughing = hunched, with the icon set's virus mark in ink on her body; a visitor = a small cream pennant
+      on her perch (the icon set's flying bat read as a second bat); a dead bat = her empty perch and a dashed
+      outline; picked = the roost pick's cream ring. The colors live in nf-skin.css section 15.
+   4. Bonds stay the threads from your bat (line.edge, the same widths). Each bat is drawn over a slightly
+      larger ink copy of herself, so a thread stops at a thin dark gap round her body. A slow sway (CSS
+      transform only, none under reduced motion). No dice: the small variety (lean, mirror, sway phase) comes
+      from the id. */
 /* the hanging bat: one closed outline in sprite px (104 x 81) from the torso; the feet are at y -44 */
 const DR_BAT = "M-15.5 -43.6 -17.6 -41.6 -16.0 -36.9 -16.0 -32.2 -23.0 -22.3 -30.3 -14.2 -31.6 -16.3 -31.8 -20.6 -30.8 -25.8 -29.0 -29.3 -28.8 -32.3 -31.9 -36.6 -40.4 -39.8 -45.6 -39.6 -46.8 -37.8 -47.1 -32.6 -44.0 -25.6 -44.3 -23.3 -35.9 -12.8 -34.5 -8.4 -33.3 -7.2 -31.0 -6.8 -28.4 -4.6 -19.0 6.4 -17.6 12.2 -14.9 16.7 -15.1 29.7 -13.7 34.4 -11.5 33.8 -8.3 30.9 -3.8 23.2 -2.3 22.5 3.7 22.7 8.1 29.9 12.3 33.9 14.2 34.4 15.1 33.7 16.0 29.2 15.4 16.7 17.9 12.9 19.2 7.2 23.4 1.2 34.7 -9.5 36.3 -12.6 44.9 -23.1 44.3 -24.8 47.6 -32.3 46.9 -37.3 44.5 -39.8 40.7 -39.8 31.7 -36.7 29.4 -34.8 28.2 -33.1 28.1 -30.6 31.8 -21.3 31.7 -17.3 30.7 -16.3 23.2 -23.3 15.5 -33.1 17.0 -41.1 16.3 -42.8 13.2 -42.6 12.9 -34.1 7.8 -30.1 -6.3 -30.0 -12.8 -33.9 -13.9 -42.6Z";
 const DR_ICON = {
@@ -3386,7 +3390,8 @@ function drPerch(kind, y, s){
 }
 /* one bat at (x, y), her body there and her feet above it. o: kind, seed (the bat's id), size (the class:
    nf-full, nf-mid or nf-small, for the CSS and the tests), hunch, drop ("starving" | "hungry" | ""), cough,
-   visitor */
+   visitor, gone. The outer ring's small marks hang without a twig (at that size the twig read as a bow tie);
+   a dead bat keeps hers, as the empty perch is the mark */
 function drBat(x, y, s, o){
   const m = s / DR.full, ft = DR.top * s;
   const [hx, hy] = o.hunch ? DR.hunch : [1, 1];
@@ -3394,15 +3399,18 @@ function drBat(x, y, s, o){
   const lean = sd === null ? 0 : (((sd * 37) % 7) - 3) * 1.1;
   const fl = sd !== null && sd % 2 ? -1 : 1;
   const sway = sd === null ? 0 : ((sd * 1.7) % 6).toFixed(1);
-  const sil = `<use href="#nf-dr-bat" class="nf-batsil" transform="rotate(${drF(lean)}) scale(${(s * hx * fl).toFixed(3)} ${(s * hy).toFixed(3)}) translate(0 ${-DR.top})"/>`;
+  const tf = `rotate(${drF(lean)}) scale(${(s * hx * fl).toFixed(3)} ${(s * hy).toFixed(3)}) translate(0 ${-DR.top})`;
+  const sil = `<use href="#nf-dr-bat" class="nf-batgap" transform="${tf}"/><use href="#nf-dr-bat" class="nf-batsil" transform="${tf}"/>`;
   let marks = "";
+  /* the drop sits on her lower body; the virus mark on her chest, in ink; the visitor's pennant on her perch */
   if(o.drop){
-    const dh = (o.drop === "starving" ? 10.5 : 8) * m;
-    marks += `<use href="#nf-dr-blood" class="nf-mk nf-mk-drop ${o.drop}" x="${drF(11 * m)}" y="${drF(-1 * m)}" width="${drF(dh * 0.57)}" height="${drF(dh)}"/>`;
+    const dh = (o.drop === "starving" ? 17 : 13) * m;   // starving is shrunk (DR.starve), so her drop starts larger
+    marks += `<use href="#nf-dr-blood" class="nf-mk nf-mk-drop ${o.drop}" x="${drF((o.drop === "starving" ? 7 : 3.5) * m)}" y="${drF(-1 * m)}" width="${drF(dh * 0.57)}" height="${drF(dh)}"/>`;
   }
-  if(o.cough) marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(-24 * m)}" y="${drF(-2 * m)}" width="${drF(12 * m)}" height="${drF(10.5 * m)}"/>`;
-  if(o.visitor) marks += `<use href="#nf-dr-visit" class="nf-mk nf-mk-visit" x="${drF(12 * m)}" y="${drF(-24 * m)}" width="${drF(14 * m)}" height="${drF(5.8 * m)}"/>`;
-  return `<g class="nf-bat${o.size ? " " + o.size : ""}" transform="translate(${drF(x)} ${drF(y)})">${drPerch(o.kind, ft, s)}`
+  if(o.cough) marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(-9 * m)}" y="${drF(-13 * m)}" width="${drF(18 * m)}" height="${drF(15.8 * m)}"/>`;
+  if(o.visitor) marks += `<path class="nf-mk nf-mk-visit" d="M${drF(-0.6 * m)} ${drF(ft)}V${drF(ft - 10 * m)}h${drF(1.2 * m)}V${drF(ft)}ZM${drF(0.6 * m)} ${drF(ft - 10 * m)}l${drF(8 * m)} ${drF(2.6 * m)}l${drF(-8 * m)} ${drF(2.6 * m)}Z"/>`;
+  const perch = o.size !== "nf-small" || o.gone ? drPerch(o.kind, ft, s) : "";
+  return `<g class="nf-bat${o.size ? " " + o.size : ""}" transform="translate(${drF(x)} ${drF(y)})">${perch}`
     + `<g transform="translate(0 ${drF(ft)})"><g class="nf-sway"${sd === null ? "" : ` style="animation-delay:-${sway}s"`}>${sil}</g></g>${marks}</g>`;
 }
 /* the roost behind the bats: the dawn light and the ceiling, with its lit edge. Both run X0 past the web's own
@@ -3418,7 +3426,7 @@ function drRoost(kind, B){
     else if(kind === "mango") y = d - 2 + 6 * Math.sin(Math.PI * (mod(x, 46) / 46));
     else if(kind === "outpost") y = d + (i % 2 ? 5 : -2) + (i % 5 === 2 ? 5 : 0);
     else if(kind === "culvert") y = d + 10 * arc(x);
-    else if(kind === "barn") y = d - 3 + (mod(x, 64) < 12 ? 9 : 0);
+    else if(kind === "barn") y = d - 2;
     pts.push([x, y]);
   }
   /* splinters hanging from the hollow tree's ceiling */
@@ -3432,16 +3440,23 @@ function drRoost(kind, B){
   /* the culvert's pipe joints and the barn's roof boards: faint lines in the ceiling */
   let lines = "";
   if(kind === "culvert") for(let x = 50 - 75 * 3; x < w + X0; x += 75) lines += `M${x} -40V${drF(d + 10 * arc(x) - 1)}`;
-  if(kind === "barn") lines += `M${-X0} ${drF(d * 0.45)}H${w + X0}`;
+  if(kind === "barn"){
+    lines += `M${-X0} ${drF(d * 0.45)}H${w + X0}`;
+    for(let x = 20 - 64 * 4; x < w + X0; x += 64) lines += `M${x} -40V${drF(d - 2.5)}`;
+  }
+  /* the strip fades to nothing at both ends of the web's box (a laptop's picture column ends there) */
   return `<g class="nf-roostbg nf-roost-${kind}" aria-hidden="true"><rect class="nf-dr-glow" x="${-X0}" y="-40" width="${w + 2 * X0}" height="${B.h + 80}" fill="url(#nf-dr-glow)"/>`
-    + `<path class="nf-dr-ceil" d="${ceil}"/><path class="nf-dr-rim" d="${edge}"/>${lines ? `<path class="nf-dr-line" d="${lines}"/>` : ""}</g>`;
+    + `<g mask="url(#nf-dr-fade)"><path class="nf-dr-ceil" d="${ceil}"/><path class="nf-dr-rim" d="${edge}"/>${lines ? `<path class="nf-dr-line" d="${lines}"/>` : ""}</g></g>`;
 }
 /* the dawn light: one soft pool under the ceiling, in the web's own units so it is round on every box */
 const drDefs = B=> `<defs><radialGradient id="nf-dr-glow" gradientUnits="userSpaceOnUse" cx="${B.w / 2}" cy="${drF(B.h * 0.3)}" r="${drF(B.w * 0.62)}">`
   + `<stop offset="0" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:.14"/><stop offset=".6" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:.05"/>`
   + `<stop offset="1" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:0"/></radialGradient>`
+  + `<linearGradient id="nf-dr-fadeg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${B.w}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>`
+  + `<stop offset=".14" stop-color="#fff" stop-opacity="1"/><stop offset=".86" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+  + `<mask id="nf-dr-fade" maskUnits="userSpaceOnUse" x="-300" y="-60" width="${B.w + 600}" height="${B.h + 120}"><rect x="-300" y="-60" width="${B.w + 600}" height="${B.h + 120}" fill="url(#nf-dr-fadeg)"/></mask>`
   + `<path id="nf-dr-bat" d="${DR_BAT}" vector-effect="non-scaling-stroke"/>`
-  + `<symbol id="nf-dr-blood" viewBox="${DR_ICON.blood.vb}"><path d="${DR_ICON.blood.d}"/></symbol>`
+  + `<symbol id="nf-dr-blood" viewBox="${DR_ICON.blood.vb}"><path d="${DR_ICON.blood.d}" vector-effect="non-scaling-stroke"/></symbol>`
   + `<symbol id="nf-dr-virus" viewBox="${DR_ICON.virus.vb}"><path d="${DR_ICON.virus.d}"/></symbol>`
   + `<symbol id="nf-dr-visit" viewBox="${DR_ICON.bat.vb}"><path d="${DR_ICON.bat.d}"/></symbol></defs>`;
 function netSvg(){
@@ -3476,7 +3491,8 @@ function netSvg(){
     const s0 = small ? DR.small : full.has(p.id) ? DR.full * kIn : DR.mid;
     const size = small ? "nf-small" : full.has(p.id) ? "nf-full" : "nf-mid";
     if(!p.alive){
-      nodes += `<g class="node gone" aria-hidden="true">${drBat(x, y, s0, {kind, seed: p.id, size})}</g>`;
+      /* an empty place on the outer ring is drawn at the mid size: at the small size her perch was too faint to see */
+      nodes += `<g class="node gone" aria-hidden="true">${drBat(x, y, Math.max(s0, DR.mid), {kind, seed: p.id, size, gone: true})}</g>`;
       return;
     }
     edges += `<line class="edge" x1="${cx}" y1="${cy}" x2="${x.toFixed(0)}" y2="${y.toFixed(0)}"

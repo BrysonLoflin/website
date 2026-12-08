@@ -583,40 +583,46 @@
 }
 
 /* 15. The dawn roost (12/8, visual audit row 5): the network is drawn as the roost (bat-game.js drBat, drRoost).
-   Paint only, in the three inks: the layout, the node groups and their tap discs are unchanged. The bats are ink
-   cut-outs with a thin moonlit rim against the dawn light, hanging from cream perches under the ink ceiling; your
-   bat is moon cream. State: starving = pale and red-rimmed (the code also shrinks her and adds the red drop);
-   hungry = a little pale; coughing = hunched with the cream virus mark; barely known = dim; visiting = the small
-   cream flying bat; dead = an empty perch and a faint dashed outline; picked = the roost pick's cream ring and
-   pool (section 14). The bond threads are cream (no green on the dawn any more). The slow sway is a transform on
-   each bat's inner group; none under reduced motion. ---- */
+   Paint only, in the three inks: the layout, the node groups and their tap discs are unchanged. The bats are SOLID
+   light shapes on the dark roost (second pass: no rim), hanging from cream perches under the ink ceiling, each on a
+   slightly larger ink copy of herself (.nf-batgap) so the threads stop short of her body. The fill carries the
+   bond and the state: you = full cream; a bat you know = cream at .78; a bat you barely know and the outer ring =
+   cream at .36; starving = solid blood red (the code also shrinks her and adds the drop); hungry = the cream body
+   with the red drop; coughing = hunched with the virus mark in ink on her body; visiting = the cream pennant on her
+   perch; dead = her empty perch and a dashed outline; picked = the roost pick's cream ring and pool (section 14).
+   The bond threads are cream. The slow sway is a transform on each bat's inner group; none under reduced
+   motion. ---- */
 .gpage.theme-bat .wyd-net{ color:var(--nf-cream); }   /* the faint web between two bats (stroke="currentColor") */
 .gpage.theme-bat .wyd-net .edge{ stroke:var(--nf-cream); stroke-linecap:round; }
 .gpage.theme-bat .wyd-net .nf-dr-ceil{ fill:color-mix(in srgb, var(--nf-cream) 11%, var(--nf-ink)); }
 .gpage.theme-bat .wyd-net .nf-dr-rim{ fill:none; stroke:var(--nf-cream); stroke-opacity:.42; stroke-width:1.2; stroke-linejoin:round; }
 .gpage.theme-bat .wyd-net .nf-dr-line{ fill:none; stroke:var(--nf-cream); stroke-opacity:.14; stroke-width:1; }
 .gpage.theme-bat .wyd-net .nf-perch{ fill:none; stroke:var(--nf-cream); stroke-opacity:.55; stroke-linecap:round; }
-.gpage.theme-bat .wyd-net .nf-batsil{ fill:var(--nf-ink); stroke:var(--nf-cream); stroke-opacity:.72; stroke-width:1.1; stroke-linejoin:round; }
+.gpage.theme-bat .wyd-net .nf-batgap{ fill:var(--nf-ink); stroke:var(--nf-ink); stroke-width:2.6; stroke-linejoin:round; }
+.gpage.theme-bat .wyd-net .nf-batsil{ fill:var(--nf-cream); fill-opacity:.78; stroke:none; }
 .gpage.theme-bat .wyd-net .node .nf-bat{ pointer-events:none; }
-.gpage.theme-bat .wyd-net .node.far .nf-bat{ opacity:.5; }
-.gpage.theme-bat .wyd-net .node.hungry .nf-batsil{ fill:color-mix(in srgb, var(--nf-cream) 22%, var(--nf-ink)); }
-.gpage.theme-bat .wyd-net .node.starving .nf-batsil{ fill:color-mix(in srgb, var(--nf-cream) 50%, var(--nf-ink)); stroke:var(--nf-red); stroke-opacity:1; stroke-width:1.4; }
-.gpage.theme-bat .wyd-net .nf-mk-drop{ fill:var(--nf-red); }
-.gpage.theme-bat .wyd-net .nf-mk-drop.hungry{ opacity:.8; }
-.gpage.theme-bat .wyd-net .nf-mk-cough, .gpage.theme-bat .wyd-net .nf-mk-visit{ fill:var(--nf-cream); }
+.gpage.theme-bat .wyd-net .node.far .nf-batsil{ fill-opacity:.36; }
+.gpage.theme-bat .wyd-net .node.out .nf-batsil{ fill-opacity:.4; }   /* the small outer marks: a touch lighter, so the hooked wings show */
+.gpage.theme-bat .wyd-net .node.far .nf-perch, .gpage.theme-bat .wyd-net .node.out .nf-perch{ stroke-opacity:.3; }
+.gpage.theme-bat .wyd-net .node.hungry .nf-batsil, .gpage.theme-bat .wyd-net .node.cough .nf-batsil{ fill-opacity:.78; }
+.gpage.theme-bat .wyd-net .node.starving .nf-batsil{ fill:var(--nf-red); fill-opacity:1; }
+.gpage.theme-bat .wyd-net .nf-mk-drop{ fill:var(--nf-red); stroke:var(--nf-ink); stroke-width:1.2; paint-order:stroke; }
+.gpage.theme-bat .wyd-net .nf-mk-cough{ fill:var(--nf-ink); }
+.gpage.theme-bat .wyd-net .nf-mk-visit{ fill:var(--nf-cream); stroke:var(--nf-ink); stroke-width:.8; paint-order:stroke; stroke-linejoin:round; }
 /* your bat: moon cream, the word on her body in ink */
-.gpage.theme-bat .wyd-net .you .nf-batsil{ fill:var(--nf-cream); stroke:none; }
+.gpage.theme-bat .wyd-net .you .nf-batsil{ fill:var(--nf-cream); fill-opacity:1; stroke:none; }
 .gpage.theme-bat .wyd-net .you text{ fill:var(--nf-ink); font-family:var(--nf-display); font-weight:700; font-size:8.5px; letter-spacing:.04em;
   stroke:none; paint-order:normal; pointer-events:none; }
 .gpage.theme-bat .wyd-net-flat .you text{ font-size:9.5px; }
-/* a dead bat's place: her perch, empty, and a faint dashed outline where she hung */
-.gpage.theme-bat .wyd-net .node.gone .nf-batsil{ fill:none; stroke:var(--nf-cream); stroke-opacity:.3; stroke-dasharray:2 2.5; }
-.gpage.theme-bat .wyd-net .node.gone .nf-perch{ stroke-opacity:.3; }
+/* a dead bat's place: her perch, empty, and a dashed outline where she hung */
+.gpage.theme-bat .wyd-net .node.gone .nf-batgap{ display:none; }
+.gpage.theme-bat .wyd-net .node.gone .nf-batsil{ fill:none; stroke:var(--nf-cream); stroke-opacity:.45; stroke-width:1.1; stroke-dasharray:2.5 2; }
+.gpage.theme-bat .wyd-net .node.gone .nf-perch{ stroke-opacity:.8; }
 /* picked: the roost pick's ring and pool */
 .gpage.theme-bat .wyd-net .selring, .gpage.theme-bat .wyd-net .node circle.selring{ stroke:var(--nf-cream); fill:rgba(236,230,214,.16); }
 /* the night with no blood (begWait): the bat being asked gets a bright rim; one who came is drawn in blood red */
-.gpage.theme-bat .wyd-net .node.begasking .nf-batsil{ stroke-opacity:1; stroke-width:2.4; }
-.gpage.theme-bat .wyd-net .node.begyes .nf-batsil{ fill:var(--nf-red); stroke:var(--nf-cream); stroke-opacity:1; }
+.gpage.theme-bat .wyd-net .node.begasking .nf-batsil{ fill-opacity:1; stroke:var(--nf-cream); stroke-width:2.4; }
+.gpage.theme-bat .wyd-net .node.begyes .nf-batsil{ fill:var(--nf-red); fill-opacity:1; stroke:var(--nf-cream); stroke-width:1.2; }
 /* the slow sway: each bat swings a little from her feet (the inner group's origin), each at her own phase */
 .gpage.theme-bat .wyd-net .nf-sway{ transform-box:view-box; transform-origin:0 0; animation:nf-dr-sway 5.6s ease-in-out infinite alternate; }
 @keyframes nf-dr-sway{ from{ transform:rotate(-2.2deg); } to{ transform:rotate(2.2deg); } }
