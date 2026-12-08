@@ -15,6 +15,8 @@ project:
     - assets/cv/**
     - assets/photos.json
     - assets/css/wyd.css
+    - assets/css/nf-icons.css
+    - assets/css/nf-skin.css
     - assets/js/**
     - robots.txt
     - CNAME

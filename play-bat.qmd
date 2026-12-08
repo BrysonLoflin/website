@@ -16,17 +16,13 @@ aliases: [/play.html, /play-fish.html, /play-bee.html]
 <link rel="stylesheet" href="assets/css/nf-skin.css?v=30">
 <div class="gpage theme-bat">
 
-<section class="g-hero">
+<section class="g-hero nf-title">
 <div class="g-diorama" id="wyd-diorama" aria-hidden="true"></div>
 <div class="g-inner">
-<p class="g-kicker">A survival game · the odds come from real vampire bat studies</p>
-<h1>You are a vampire bat.</h1>
-<p class="g-lede">You are a young vampire bat. Each night, bite a sleeping cow or go hungry.
-<strong><span class="wyd-n" data-n="doorNights" data-f="W">Two</span> empty nights in a row and you have no blood left, so you have to beg or starve</strong>,
-and only the friends you groomed and fed will feed you. Choose where you sleep, who you groom, and who
-you save. Survive <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> nights.</p>
+<h1 class="nf-name"><span class="nf-name-1">NIGHT</span> <span class="nf-name-2">FLIGHT</span></h1>
+<p class="nf-pitch">Can you survive <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> nights as a vampire bat?</p>
 <div class="g-cta">
-<button class="g-start" id="wyd-start">🦇 Begin the first night</button>
+<button class="g-start" id="wyd-start">Begin the first night</button>
 <a class="g-learnlink" href="learn-bat.html">Learn the real science →</a>
 </div>
 <label class="g-tips"><input type="checkbox" id="wyd-tips" checked> <span id="wyd-tips-label">Show tips for the first two nights</span></label>
@@ -441,34 +437,4 @@ document.addEventListener("DOMContentLoaded", function(){
 <script src="assets/js/bat-stage.js?v=30"></script>
 <script src="assets/js/bat-game.js?v=30"></script>
 <script src="assets/js/bat-icons.js?v=30"></script>
-<script>
-/* P36 the attract scene: the game's own stage behind the intro, a bat looping over a sleeping
-   herd. Visual only: it reads no game state and never touches the dice. It is mounted while the
-   intro is on screen and destroyed when it is not (a run hides the intro), so only one stage loop
-   ever runs; reduced motion gets one still frame. */
-(function(){
-  var host = document.getElementById("wyd-diorama");
-  if(!host || !window.WydStage || !window.IntersectionObserver) return;
-  var st = null, gen = 0;
-  var PATH = [[540,214],[720,252],[870,200],[650,176],[430,238],[280,196]];
-  function loop(my){
-    var i = 0;
-    (function next(){
-      if(my !== gen || !st || st.dead) return;
-      var p = PATH[i++ % PATH.length];
-      st.batTo(p[0], p[1], 2600, WydStage.EASE.soft, 500).then(next);
-    })();
-  }
-  function mount(){
-    if(st) return;
-    host.innerHTML = "";
-    st = WydStage.mount(host, {cover:true, moon:"bright", phase:"night", look:"herd",
-      cows:[{id:"a", tier:"steer"}, {id:"b", tier:"calf"}, {id:"c", tier:"prime"}, {id:"d", tier:"steer"}], slots:[440, 575, 705, 865]});
-    var my = ++gen;
-    if(st.reduced){ st.batTo(640, 206, 0); st.pose("flap"); return; }
-    setTimeout(function(){ if(my !== gen || !st) return; st.pose("flap"); loop(my); }, 900);
-  }
-  function unmount(){ gen++; if(st){ st.destroy(); st = null; } }
-  new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) mount(); else unmount(); }); }).observe(host);
-})();
-</script>
+<script src="assets/js/bat-title.js?v=30"></script>

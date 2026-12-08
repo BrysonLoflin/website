@@ -2403,6 +2403,7 @@ const SCENE_BITE = {
     st.choice(false);
     st.commit(id);
     st.you(youPanelHtml(G)); R.board.forEach(c=> st.info(c.id, ""));
+    document.querySelectorAll("#wyd-stagehost .wst-mobinfo").forEach(el=> el.remove());   // 12/8: the phone card goes too, as in the standoff (it covered the bite flight)
     (async ()=>{
       const b = beatToken();
       const c = st.cows[id];

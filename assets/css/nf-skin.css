@@ -1,7 +1,8 @@
 /* nf-skin.css: the Cut Moon skin (revamp 2026-12, phase 3); loaded after wyd.css so it overrides it.
    Art direction "Cut Moon" (Bryson, 2026-12-08): a shadow-puppet diorama in three inks only.
      night ink #0b1221, moon cream #ece6d6, blood red #c6303c.
-   What this file does (paint only: no sizes that the fit tests own, no words, no DOM):
+   What this file does (paint only: no sizes that the fit tests own, no words, no DOM; section 10, the title
+   card, is the one exception and owns the title's layout):
      1. Primary buttons are a moon-cream paper tab with ink text and one clipped corner. Danger and
         "fly home" actions are blood red. Mint green is gone from every button, chip and box; it stays
         ONLY on the bond threads of the dawn network. Amber is gone from labels, the score and badges.
@@ -254,4 +255,67 @@
 /* 9. Reduced motion: the tab press does not move */
 @media (prefers-reduced-motion:reduce){
   .gpage.theme-bat .btnx--solid:active, .gpage.theme-bat .g-start:active{ transform:none; }
+}
+
+/* 10. The title card (12/8, the approved "Cut Moon" mockup): this section also owns the title's layout.
+   Laptop: the name left, huge, NIGHT in moon cream over FLIGHT in blood red; the cut moon right (bat-title.js
+   draws it into #wyd-diorama). Phone: the moon on top, the name, the line and the button under it. Begin and
+   the privacy line stay above the fold on a laptop (1366 x 657); Begin stays above the fold on a 390 x 844 phone.
+   The hero is night ink in both site themes (its own background, never the theme's). ---- */
+.gpage.theme-bat .g-hero.nf-title{ background:var(--nf-ink); min-height:calc(100svh - 80px); padding:clamp(.8rem, 3vh, 2.2rem) 0;
+  display:flex; flex-direction:column; justify-content:center; }
+.gpage.theme-bat .g-hero.nf-title::after{ content:none; }
+/* a run hides the title (wyd.css: .gpage.wyd-playing .g-hero), as before */
+.gpage.theme-bat.wyd-playing .g-hero.nf-title{ display:none; }
+.gpage.theme-bat .nf-title .g-diorama{ position:absolute; inset:auto; z-index:0; aspect-ratio:600 / 540; pointer-events:none;
+  top:50%; right:max(1rem, calc((100% - 1260px) / 2 + 1rem)); width:min(46vw, calc(100svh - 90px), 660px); transform:translateY(-50%); }
+.gpage.theme-bat .nf-title .g-diorama .nf-title-art{ display:block; width:100%; height:100%; }
+.gpage.theme-bat .nf-title .g-inner{ position:relative; z-index:2; }
+.gpage.theme-bat .nf-title .nf-name{ font-family:var(--nf-display); font-weight:700; text-transform:uppercase; margin:0;
+  font-size:min(14.5vw, 27svh, 15rem); line-height:.86; letter-spacing:-.01em; text-wrap:nowrap; }
+.gpage.theme-bat .nf-title .nf-name span{ display:block; }
+.gpage.theme-bat .nf-title .nf-name-1{ color:var(--nf-cream); }
+.gpage.theme-bat .nf-title .nf-name-2{ color:var(--nf-red); }
+.gpage.theme-bat .nf-title .nf-pitch{ margin:clamp(.6rem, 2.2vh, 1.2rem) 0 0; max-width:38ch; font-family:var(--f-disp); font-style:italic;
+  font-size:clamp(1.1rem, min(2vw, 3.6svh), 1.75rem); line-height:1.3; color:var(--nf-cream); }
+.gpage.theme-bat .nf-title .g-cta{ margin-top:clamp(.8rem, 2.6vh, 1.5rem); gap:.5rem; flex-direction:column; align-items:flex-start; }
+.gpage.theme-bat .nf-title .g-start{ font-size:clamp(1.1rem, min(1.9vw, 3.6svh), 1.6rem); padding:.85em 1.5em; letter-spacing:.05em; }
+/* the quiet row under Begin: the science link, the tips switch, the privacy line */
+.gpage.theme-bat .nf-title .g-learnlink{ margin-top:.15rem; font-size:.86rem; font-weight:500;
+  color:var(--nf-cream-2); border-bottom-color:rgba(236,230,214,.3); }
+.gpage.theme-bat .nf-title .g-learnlink:hover{ color:var(--nf-cream); border-bottom-color:var(--nf-cream); }
+.gpage.theme-bat .nf-title .g-tips{ margin-top:.45rem; font-size:.82rem; color:var(--nf-cream-2); }
+.gpage.theme-bat .nf-title .g-tips input{ width:.95rem; height:.95rem; }
+.gpage.theme-bat .nf-title .g-foot{ margin-top:.45rem; max-width:34rem; font-size:.74rem; line-height:1.45; color:var(--nf-cream-lab); }
+/* the bat's wingbeat: the sheet's 8 columns in a quarter second, its 2 rows in half a second (the stage's
+   0.5 s beat), and a slow bob; none of it under reduced motion, where frame 0 stands still */
+.gpage.theme-bat .nf-title-fx{ animation:nf-title-fx .25s steps(8) infinite; }
+.gpage.theme-bat .nf-title-fy{ animation:nf-title-fy .5s steps(2) infinite; }
+.gpage.theme-bat .nf-title-bob{ animation:nf-title-bob 3.2s ease-in-out infinite alternate; }
+@keyframes nf-title-fx{ to{ transform:translateX(-3320px); } }
+@keyframes nf-title-fy{ to{ transform:translateY(-692px); } }
+@keyframes nf-title-bob{ from{ transform:translate(-6px, 6px); } to{ transform:translate(6px, -8px); } }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .nf-title-fx, .gpage.theme-bat .nf-title-fy, .gpage.theme-bat .nf-title-bob{ animation:none; }
+}
+/* phones and narrow portrait screens: the moon on top, everything centered under it */
+@media (max-width:760px), (max-aspect-ratio:4/5){
+  .gpage.theme-bat .g-hero.nf-title{ min-height:0; justify-content:flex-start; padding:.6rem 0 1.6rem; }
+  .gpage.theme-bat .nf-title .g-diorama{ position:relative; top:auto; right:auto; transform:none; margin:0 auto .2rem;
+    width:min(80vw, 37svh, 420px); height:auto; }
+  .gpage.theme-bat .nf-title .g-inner{ text-align:center; }
+  .gpage.theme-bat .nf-title .nf-name{ font-size:min(29vw, 14svh, 10rem); }
+  .gpage.theme-bat .nf-title .nf-pitch{ margin-left:auto; margin-right:auto; max-width:22ch; font-size:1.18rem; }
+  .gpage.theme-bat .nf-title .g-cta{ align-items:center; }
+  .gpage.theme-bat .nf-title .g-start{ font-size:1.25rem; }
+  .gpage.theme-bat .nf-title .g-tips{ margin-left:auto; margin-right:auto; }
+  .gpage.theme-bat .nf-title .g-foot{ margin-left:auto; margin-right:auto; }
+}
+
+/* 11. Phone standoff (12/8): the verbs' display-face label is larger than wyd.css's phone label, so a long
+   label ("OTHER ANIMAL") pushed its chance line past the screen edge. The chance line now drops under the
+   label when the two do not fit on one line. Layout only. ---- */
+@media (max-width:600px){
+  .gpage.theme-bat .wyd-verbs .wyd-verb{ flex-wrap:wrap; row-gap:.1rem; min-width:0; }
+  .gpage.theme-bat .wyd-verbs .wyd-verb .lbl{ min-width:0; max-width:100%; }
 }
