@@ -28,6 +28,8 @@
      P38 effects + camera: st.hit(x, y, "small"|"medium"|"big", o) st.zoomTo(x, y, z, ms) st.zoomOut(ms)
       st.trail(ms) st.zoomed; st.shake(amp, ms) is now a noise shake. faceoff() punches the camera in,
       yield() / rebuff() after a wing-off are the big beats and release it (see the P38 block in mount)
+     REVAMP 12/8 stage moments: st.fall({head, num, line}) (death), st.rescue({aria}), st.barEnd(ms) (the
+      wing-off's bar is over: a phone eases back from PHONE_Z.bar to PHONE_Z.result before the result)
    batTo's `lead` (ms) resolves the promise that many ms BEFORE the move ends, so a chained
    leg starts while this one is still easing out (no stop at the seam; the CSS transition
    re-targets from the current position). Without a lead it resolves 40 ms after the move.
@@ -118,6 +120,16 @@ const HIT = {
   big:    {ring:54, ringLife:560, ringW:4.5, n:28, life:720, speed:.28, w:.85, shake:8,  shakeMs:440, punch:.06, flash:.28},
 };
 const PAPER = "#ece6d6", GOLD = "#f2c46d", GREEN = "#67c09b", CRIMSON = "#c6303c", DUST = "#8ea0bf";
+/* REVAMP 12/8 (visual audit row 2): the wing-off on a phone (slice host). The bar runs closer in (bar), and
+   the camera eases back (result) BEFORE the result plays, so the knock-back stays in the narrow frame (the
+   reason P38 held about 1.25x there). Laptops keep the P38 punch-in (faceoffZ). */
+const PHONE_Z = {bar:1.7, result:1.25};
+/* REVAMP 12/8 (audit row 4): the rescue. Where the roost-mate who saves you hangs, beside your bat (land
+   units), and the blood drops' stream between the two mouths (a hanging bat's mouth is below its anchor) */
+const FRIEND_DX = 50, MOUTH_DY = 13;
+/* how far the camera comes in for the death beat (on your bat) and the rescue (on the pair); the camera keeps
+   the view inside the frame the player already sees, so a close-up never shows the edge of the paper */
+const BEAT_Z = {fall:1.6, rescue:2.2};
 
 /* ── P38 (2026-11-10, Bryson: "make sure that you're using the full bat model"): the stage bats are the real
    3D bat, "Bat" by Dzimge (Sketchfab, CC BY 4.0), baked from the FULL model (not the thinned web copy) by
@@ -739,7 +751,7 @@ function mount(host, opts){
     fx.width = atmo.width; fx.height = atmo.height; fxDirty = false;
     meetNow = meet; camNow = -1;
     /* the engine's fitStage() resizes the stage right after faceoff(): the punch-in re-sizes to the new box */
-    if(fightId !== null && zm.z1 > 1.001){ const z = faceoffZ(); if(zm.ms) zm.z1 = z; else { zm.z0 = zm.z1 = z; } }
+    if(fightId !== null && zm.z1 > 1.001){ const z = fightZ(); if(zm.ms) zm.z1 = z; else { zm.z0 = zm.z1 = z; } }
     scale = meet ? Math.min(w/W, h/VH) : Math.max(w/W, h/VH);
     ox = (w - W*scale)/2 - vx*scale; oy = meet ? (h - VH*scale)/2 : h - VH*scale;
     vbX = vx; vbW = W;
@@ -751,6 +763,7 @@ function mount(host, opts){
     const left = (panT0 && panMs) ? Math.max(0, panMs - (performance.now() - panT0)) : 0;
     applyLook(left);
     coverTree();
+    if(reduced && rz) staticCam();   // 12/8: a reduced-motion close-up re-fits to the new box
   }
   /* REVAMP 2026-12: on the title's attract scene (opts.cover) the home tree shows only when the frame holds
      all of it: a wide laptop frame centred on the herd would cut its canopy at the edge, so it is left out
@@ -972,6 +985,9 @@ function mount(host, opts){
   /* the wing-off holds the camera in from faceoff() until its result (yield or rebuff) releases it;
      zoomHold is a time, so a fight that never resolves (an abandoned beat) still lets go */
   let zoomHold = 0, fightId = null;
+  /* 12/8: barZoom = the wing-off's bar is running (a phone holds PHONE_Z.bar until barEnd()); rz = the
+     reduced-motion close-up on a phone, {z, q}: a static frame, set and released without any motion */
+  let barZoom = false, rz = null;
   let camNow = -1, CAM = {a:1, e:0, f:0};
   /* the visible frame in viewBox units: centre and half sizes (slice hosts are bottom-anchored) */
   function frameBox(){
@@ -994,6 +1010,12 @@ function mount(host, opts){
   function cam(now){
     if(now === camNow) return CAM;
     camNow = now;
+    if(reduced && rz && scale){
+      const F = frameBox(), o = offOf(rz.q, F, now), s = rz.z, mx = F.hw - F.hw / s, my = F.hh - F.hh / s;
+      const ux = Math.max(-mx, Math.min(mx, o.x)), uy = Math.max(-my, Math.min(my, o.y));
+      CAM = {a:s, e: F.cx - s * (F.cx + ux), f: F.cy - s * (F.cy + uy)};
+      return CAM;
+    }
     const live = zoomed() || zm.ms || SHK.length || now - punchAt < 900;
     if(!live || reduced || !scale){ CAM = {a:1, e:0, f:0}; return CAM; }
     const F = frameBox(), Z = zoomState(now, F);
@@ -1119,6 +1141,20 @@ function mount(host, opts){
       }
       fxc.restore();
     },
+    /* 12/8 (audit row 4, PLAN item 7): a short stream of blood drops along a curve from (x0, y0) to (x1, y1),
+       sagging by o.sag: o.n drops, one every o.gap ms, each crossing in o.travel ms. Flat blood red, no glow. */
+    drops(o, d){
+      fxc.save(); fxc.fillStyle = CRIMSON;
+      for(let i = 0; i < o.n; i++){
+        const t = (d - i * o.gap) / o.travel; if(t < 0 || t > 1) continue;
+        const k = ioCubic(t), u = 1 - k;
+        const cx = (o.x0 + o.x1) / 2, cy = Math.max(o.y0, o.y1) + o.sag;
+        const px = u * u * o.x0 + 2 * u * k * cx + k * k * o.x1, py = u * u * o.y0 + 2 * u * k * cy + k * k * o.y1;
+        fxc.globalAlpha = Math.min(1, t * 6, (1 - t) * 6);
+        fxc.beginPath(); fxc.arc(px, py, o.r * (.75 + .25 * Math.sin(Math.PI * t)), 0, 6.2832); fxc.fill();
+      }
+      fxc.restore();
+    },
     /* a two-frame moonlight flash over the whole frame (screen space), then a quick fade */
     flash(o, d){
       const a = d < 34 ? o.peak : o.peak * (1 - outCubic(clamp01((d - 34) / 160)));
@@ -1158,6 +1194,15 @@ function mount(host, opts){
     const F = frameBox();
     return Math.max(1, Math.min(2.4, F.hw * 2 / 400, F.hh * 2 / 150));
   }
+  /* 12/8: the fight's zoom right now. A laptop (meet) keeps faceoffZ; a phone (slice) runs the bar at
+     PHONE_Z.bar and the result at PHONE_Z.result */
+  const fightZ = ()=> meetNow ? faceoffZ() : barZoom ? PHONE_Z.bar : PHONE_Z.result;
+  /* 12/8: reduced motion has no loop, so its static close-up is applied here (the svgs and the atmosphere) */
+  function staticCam(){
+    if(dead || !reduced) return;
+    camNow = -1; applyCam(performance.now()); draw(performance.now(), 0);
+  }
+  function releaseStatic(){ if(rz){ rz = null; staticCam(); } }
   function zoomTo(x, y, z, ms){
     if(dead || reduced) return;
     const now = performance.now(), F = frameBox(), cur = zoomState(now, F);
@@ -1172,6 +1217,7 @@ function mount(host, opts){
      cut beat can not leave the camera stuck in) */
   let pendingOut = null;
   const zoomOut = (ms, force)=>{
+    releaseStatic();
     if(!zoomed()) return;
     ms = ms === undefined ? 700 : ms;
     if(!force && performance.now() < zoomHold){ pendingOut = ms; return; }
@@ -1195,7 +1241,8 @@ function mount(host, opts){
   /* ?debug=stage: the live effect kinds and the camera, for the tests */
   if(DEBUG) window.__wstFx = ()=> ({fx: FXL.map(o=> o.kind), shakes: SHK.length, zoom: zm.z1, cam: CAM, fight: fightId,
     box: [cw, ch, root.clientWidth, root.clientHeight], vb: front.getAttribute("viewBox"), bat: [batX, batY],
-    sprites: sprOn, poses: sprites.map(r=> r.pose)});
+    sprites: sprOn, poses: sprites.map(r=> r.pose), bar: barZoom, rz: rz ? rz.z : 0, perch: [PERCH.x, PERCH.y],
+    friend: friend ? [friend.x, friend.y, friend.hung] : null});
   function trail(el, bx, by, ms, color, width){
     if(!fxOn() || !el) return;
     const now = performance.now();
@@ -1211,6 +1258,50 @@ function mount(host, opts){
   sprites.push(sprRec(bat, false, null));
   Object.keys(rivalEls).forEach(id=> sprites.push(sprRec(rivalEls[id], true, resEls[id])));
   let sprOn = false;
+  /* 12/8 (audit row 4): the roost-mate who saves you, made on the first rescue() only (no cost before):
+     a second ink bat beside yours, {g, el, x, y, hung} */
+  let friend = null;
+  function friendRig(){
+    if(friend) return friend;
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "wst-friend"); g.setAttribute("aria-hidden", "true");
+    g.innerHTML = `<g class="wst-bat wst-flap">${RIG}</g>`;
+    move.parentNode.insertBefore(g, move);   // behind your bat
+    const el = g.firstElementChild, rec = sprRec(el, false, null);
+    rec.friend = true; sprites.push(rec);
+    friend = {g, el, x:0, y:0, hung:false};
+    return friend;
+  }
+  function setFriend(x, y, ms, ease){
+    friend.x = x; friend.y = y;
+    friend.g.style.transition = (reduced || !ms) ? "none" : "transform " + ms + "ms " + (ease || EASE.act);
+    void friend.g.getBoundingClientRect();
+    friend.g.style.transform = "translate(" + x + "px," + y + "px)";
+  }
+  function friendPose(p){
+    ["wst-flap", "wst-tuck", "wst-flare"].forEach(c=> friend.el.classList.remove(c));
+    friend.el.classList.add("wst-" + p);
+    if(reduced) syncSprites(performance.now());
+  }
+  /* 12/8: the engine's words, large over the stage (aria-hidden: the card under the stage keeps the same
+     words for screen readers). o = {head, num, line}; every word comes from the engine (bat-copy.js). */
+  function beatWords(kind, o){
+    let w = root.querySelector(".wst-words");
+    if(!w){ w = document.createElement("div"); w.className = "wst-words"; w.setAttribute("aria-hidden", "true"); root.appendChild(w); }
+    w.dataset.kind = kind; w.classList.remove("wst-on"); w.textContent = "";
+    [["wst-w-head", o.head], ["wst-w-num", o.num], ["wst-w-line", o.line]].forEach(([c, t])=>{
+      if(!t) return;
+      const p = document.createElement("p"); p.className = c; p.textContent = t; w.appendChild(p);
+    });
+    return w;
+  }
+  /* 12/8: the drain: an ink sheet between the sky (back svg + atmosphere) and the front layer, so the sky and the
+     moon go out while the tree and your bat's moonlit rim stay readable */
+  function beatDrain(){
+    let d = root.querySelector(".wst-drain");
+    if(!d){ d = document.createElement("div"); d.className = "wst-drain"; d.setAttribute("aria-hidden", "true"); root.insertBefore(d, front); }
+    return d;
+  }
   /* the player hangs (upside down) only at its roost; tucked anywhere else it crouches */
   function atRoost(){
     const p = nearRoost !== null && roosts[nearRoost] ? roostPerch(nearRoost) : PERCH;
@@ -1225,7 +1316,7 @@ function mount(host, opts){
       /* the wobble is a rock on top of a pose (the CSS rotates .wst-bob), never a pose of its own: a tucked
          bat that is knocked about stays folded (outside review, 11/10: wobble outranking tuck left the bat
          flapping on the grass, and for good when a cut beat dropped the wobble's removal timer) */
-      const pose = cl.contains("wst-flare") ? "flare" : cl.contains("wst-tuck") ? ((!r.rival && atRoost()) ? "hang" : "crouch")
+      const pose = cl.contains("wst-flare") ? "flare" : cl.contains("wst-tuck") ? ((r.friend ? friend.hung : (!r.rival && atRoost())) ? "hang" : "crouch")
         : (cl.contains("wst-flap") || cl.contains("wst-wobble")) ? "fly" : "crouch";
       const m = SPR.poses[look + pose];
       let f = 0;
@@ -1605,7 +1696,7 @@ function mount(host, opts){
          the small version. Dust and a thud shake on landing either way, then the camera eases out. */
       const fight = fightId !== null && zoomed();
       if(fight) zoomHold = performance.now() + 1100;
-      fightId = null;
+      fightId = null; barZoom = false; releaseStatic();
       // a phone's frame is narrow: the knock-back would leave it, so the camera eases out as you tumble
       if(fight && !meetNow){ zoomHold = 0; zoomOut(650, true); }
       /* the blow lands on your bat (on the pasture the animal you lost at walks off at the same moment) */
@@ -1635,7 +1726,7 @@ function mount(host, opts){
          lands between you, she lifts away with a speed trail, green motes rise off the wound, and the
          camera eases back out while she climbs. A resident that simply leaves (the wait) stays quiet. */
       const fight = fightId !== null && zoomed();
-      fightId = null;
+      fightId = null; barZoom = false; releaseStatic();
       if(fight){
         const p = between(id), a = resAt(id);
         hit(p.x, p.y, "big", {color:GOLD, ring:PAPER});
@@ -1676,7 +1767,12 @@ function mount(host, opts){
          meet on a small hit. */
       const fx0 = c.neck.x + HOVER.dx * 0.55, fy0 = c.perch.y + HOVER.dy * 0.45, ra = resAt(id);
       if(!reduced){ fightId = id; zoomHold = performance.now() + 9000; }
-      zoomTo((fx0 + ra.x) / 2, (fy0 + ra.y) / 2 - 8, faceoffZ(), 620);
+      /* 12/8 (audit row 2): a phone runs the bar closer in (PHONE_Z.bar) until barEnd(); under reduced motion a
+         phone gets the same close-up as one static frame (a laptop under reduced motion never zooms, as before) */
+      barZoom = !meetNow;
+      const qx = (fx0 + ra.x) / 2, qy = (fy0 + ra.y) / 2 - 8;
+      if(reduced){ if(!meetNow){ rz = {z:PHONE_Z.bar, q:{x:qx, y:qy}}; staticCam(); } }
+      else zoomTo(qx, qy, fightZ(), 620);
       await st.batTo(fx0, fy0, 260, EASE.act);
       if(dead) return;
       const p = between(id);
@@ -1685,6 +1781,15 @@ function mount(host, opts){
     /* the tap: a quick dart at the resident and back. P38 (PLAN item 4): how = "in" (the tap landed in
        the green: gold flecks, a ring, a punch and a shake on the contact frame) or "out" (a soft puff
        of dust and a nudge). The crimson pulse ring stays the engine's. */
+    /* 12/8 (audit row 2): the bar is over (a tap, or the window ran out). A phone eases the camera back from
+       PHONE_Z.bar to PHONE_Z.result over ms (default 300), inside the engine's hold BEFORE the result plays,
+       so the knock-back stays in frame. Reduced motion: the static close-up steps to the same zoom. */
+    barEnd(ms){
+      if(dead || !barZoom) return;
+      barZoom = false;
+      if(reduced){ if(rz){ rz.z = PHONE_Z.result; staticCam(); } return; }
+      if(fightId !== null && zoomed() && zm.q1) zoomTo(zm.q1.x, zm.q1.y, fightZ(), ms || 300);
+    },
     async lunge(id, how){
       const c = cows[id]; if(dead || !c) return;
       const x0 = batX, y0 = batY;
@@ -1737,6 +1842,61 @@ function mount(host, opts){
       nearCow = id;
       setMove(c.perch.x, c.perch.y, 0); st.pose("tuck");
       if(fed) st.blood(id);
+    },
+    /* REVAMP 12/8 (visual audit row 4): the death beat, on the roost stage under the death card.
+       1. 0 ms: the sky drains toward ink (beatDrain, 900 ms, drift).
+       2. 260 ms: your bat lets go of the branch (folded) and drops out of the frame (620 ms, a gravity ease-in).
+       3. 820 ms: the engine's words come up large over the stage: o = {head, num, line} (the head, the one big
+          number, its sentence; every word from bat-copy.js). The bat is gone from the branch (hidden) at 900 ms.
+       About 1.2 s in all, presentation only (nothing waits on it; the card's own button leaves at any time).
+       Reduced motion: the end frame at once. A second call shows the end frame (the bat already fell). */
+    fall(o){
+      if(dead) return;
+      o = o || {};
+      const again = /^fall/.test(root.dataset.moment || "");
+      const words = beatWords("fall", o), drain = beatDrain();
+      if(o.head) root.setAttribute("aria-label", [o.head, o.line].filter(Boolean).join(" "));
+      const end = ()=>{ move.style.visibility = "hidden"; root.dataset.moment = "fall-end"; };
+      root.dataset.moment = "fall";
+      if(reduced || again){ drain.classList.add("wst-on"); words.classList.add("wst-on"); end(); return; }
+      void drain.offsetWidth; drain.classList.add("wst-on");
+      zoomTo(batX, batY - 30, BEAT_Z.fall, 520);   // a slow push in on your bat (a laptop frame shows it small)
+      later(260, ()=>{
+        st.pose("tuck");
+        setMove(batX + 6, batY + 300, 620, "cubic-bezier(.55,0,.9,.45)");
+      });
+      later(820, ()=> words.classList.add("wst-on"));
+      later(900, end);
+    },
+    /* REVAMP 12/8 (audit row 4): the rescue beat, on the roost stage over the rescue card.
+       1. The roost-mate who saves you flies in from the moon side (a drift glide, then the act settle) and
+          hangs beside your bat (FRIEND_DX), 1000 ms.
+       2. A short stream of blood drops crosses from her mouth to yours (the drops painter: 8 drops, 1000 ms).
+       About 1.9 s, presentation only. Reduced motion: the end frame (the two bats side by side), no drops.
+       o.aria (optional) names the moment for screen readers (the engine's own words). */
+    rescue(o){
+      if(dead) return;
+      o = o || {};
+      const f = friendRig(), hx = batX + FRIEND_DX, hy = batY;
+      if(o.aria) root.setAttribute("aria-label", o.aria);
+      root.dataset.moment = "rescue";
+      const end = ()=>{ f.hung = true; friendPose("tuck"); root.dataset.moment = "rescue-end"; };
+      /* the camera comes in on the pair (a laptop frame shows two hanging bats at a few px); reduced motion: the
+         same close-up as one static frame */
+      const q = {x: batX + FRIEND_DX / 2, y: batY - 6};
+      if(reduced){ rz = {z:BEAT_Z.rescue, q}; staticCam(); }
+      else zoomTo(q.x, q.y, BEAT_Z.rescue, 700);
+      if(reduced || friend.hung){ setFriend(hx, hy, 0); end(); return; }
+      f.hung = false; friendPose("flap");
+      setFriend(hx + 300, hy - 400, 0);   // above the frame, toward the moon
+      void f.g.getBoundingClientRect();   // apply the start with no transition, so the glide starts there
+      setFriend(hx + 34, hy - 46, 700, EASE.drift);
+      later(700, ()=> setFriend(hx, hy, 300, EASE.act));
+      later(1000, ()=>{
+        end();
+        addFx({kind:"drops", at:performance.now() + 60, life:1000, n:8, gap:65, travel:520, r:3.2, sag:18,
+               x0:hx - 3, y0:hy + MOUTH_DY, x1:batX + 3, y1:batY + MOUTH_DY});
+      });
     },
     destroy(){
       if(dead) return;

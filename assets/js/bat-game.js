@@ -471,7 +471,7 @@ function stageOn(opts){
   const h = stageHost();
   if(!h || !window.WydStage) return null;
   h.hidden = false;
-  delete h.dataset.beat; delete h.dataset.outcome;
+  delete h.dataset.beat; delete h.dataset.outcome; delete h.dataset.words;
   STAGE = WydStage.mount(h, opts);
   return STAGE;
 }
@@ -479,7 +479,7 @@ function stageOff(){
   if(STAGE){ STAGE.destroy(); STAGE = null; }
   STAGE_KEY = ""; STAGE_AT = null; STAGE_DECOR = false;
   const h = $("#wyd-stagehost");
-  if(h){ h.hidden = true; delete h.dataset.beat; delete h.dataset.outcome; delete h.dataset.decor; }
+  if(h){ h.hidden = true; delete h.dataset.beat; delete h.dataset.outcome; delete h.dataset.decor; delete h.dataset.words; }
 }
 stageHost();
 /* P37 (cross-browser): the play state mirrored onto <html> as classes, so layout rules that matter
@@ -2220,6 +2220,7 @@ function startWingoff(G, st, id){
     if(tapped && Date.now() < wo.armed) return;          // the press that opened the wing-off is not a tap
     const tapAt = tapped ? (wo.hold !== null ? wo.hold : wo.pos) : null;
     stopWingoff();
+    if(st && st.barEnd) st.barEnd();   // 12/8: a phone's camera eases back from the bar's close-up before the result
     const s = tapped && !rm ? Math.round(wingoffShift(base, tapAt) * 100) / 100 : 0;
     const inZone = tapped && !rm && Math.abs(tapAt - 0.5) <= wingoffHalf(base);
     const res = {t: tapped ? 1 : 0, s, in: inZone ? 1 : 0, rm: rm ? 1 : 0};
@@ -2911,6 +2912,12 @@ const SCENE_RESCUE = {
       ${realLifeHtml(COPY.rescueReal, `${CITES.wilkinson1984} · ${CITES.carter2013}`)}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.rescueBtn}</button></div>`;
   },
+  /* REVAMP 12/8 (visual audit row 4): on the roost stage above the card (desktop), the roost-mate who saved you
+     flies in and a short stream of blood crosses to you. Presentation only: no G writes, nothing waits on it. */
+  wire(G){
+    const st = STAGE_DECOR && STAGE && !STAGE.dead ? STAGE : null;
+    if(st && st.rescue) st.rescue({aria: fill(COPY.chipSavedBy, {name: G.run.savior || ""})});
+  },
   choices: ()=> [{id:"wyd-next", apply: flyHome, goto:"dawn"}],   // P37 A11: the button no longer says "Fly home at dawn" (you begged at the roost)
 };
 
@@ -2923,11 +2930,23 @@ const SCENE_DEATH = {
     const R = G.run;
     const tried = R.tried && R.tried.length ? fill(COPY.deathTried, {names: R.tried.join(" and ")}) : COPY.deathNoOne;
     return `<div class="wyd-round">${roundLabel(G, COPY.roundNoBlood)}</div>
-      <h3>${COPY.deathHead}</h3>
-      ${chipRow([`<span class="wyd-ptag wyd-roll hot">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`])}
+      <h3 class="nf-endhead">${COPY.deathHead}</h3>
+      <div class="nf-odds"><b class="nf-odds-n" aria-hidden="true">${fmtP(R.pAny)}</b>${chipRow([`<span class="wyd-ptag wyd-roll hot">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`])}</div>
       <p class="wyd-story">${fill(COPY.starveLine, {tried: esc(tried)})}</p>
       ${realLifeHtml(COPY.deathReal, CITES.wilkinson1984)}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.deathBtn}</button></div>`;
+  },
+  /* REVAMP 12/8 (visual audit row 4): death gets its own stage beat (desktop, the roost stage above the card):
+     the sky drains, your bat lets go and drops out of the frame, then the head and the chance (one big number,
+     its sentence small) come up over the stage (bat-stage fall()). host[data-words] tells the CSS to hide the
+     card's own head and chance while the stage shows them (the card keeps them for screen readers). Phones have
+     no stage here: the card shows the same words large. Presentation only: no G writes, nothing waits on it. */
+  wire(G){
+    const st = STAGE_DECOR && STAGE && !STAGE.dead ? STAGE : null, h = $("#wyd-stagehost");
+    if(!st || !st.fall || !h) return;
+    const R = G.run;
+    h.dataset.words = "1";
+    st.fall({head: COPY.deathHead, num: fmtP(R.pAny), line: fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})});
   },
   choices: ()=> [{id:"wyd-next", goto:"end"}],
 };

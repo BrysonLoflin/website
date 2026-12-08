@@ -82,9 +82,7 @@
 .gpage.theme-bat .wyd-winbar b{ background:var(--nf-cream); }
 /* the hunt choices at dusk */
 .gpage.theme-bat .btnx.wyd-huntopt{ animation:none; }
-/* the wing-off bar: a cream zone, not a green one */
-.gpage.theme-bat .wyd-wozone{ background:rgba(236,230,214,.2); border-color:var(--nf-cream); }
-.gpage.theme-bat .wyd-wobar{ border-color:transparent; background:rgba(236,230,214,.06); }
+/* the wing-off bar: see section 12 (12/8: ink track, cream rule, blood-red zone, a bat marker) */
 .gpage.theme-bat .wyd-wingoff.wo-bad .wyd-woout{ color:#ef7b85; }
 .gpage.theme-bat .wyd-wingoff.wo-bad .wyd-womark{ background:var(--nf-red); }
 
@@ -318,4 +316,56 @@
 @media (max-width:600px){
   .gpage.theme-bat .wyd-verbs .wyd-verb{ flex-wrap:wrap; row-gap:.1rem; min-width:0; }
   .gpage.theme-bat .wyd-verbs .wyd-verb .lbl{ min-width:0; max-width:100%; }
+}
+
+/* 12. Stage moments (12/8, visual audit rows 2 and 4). Paint only: the bar keeps every size, position and
+   hit area of wyd.css (the marker's centre stays on its left %, so its travel is the same); the words over
+   the stage are the engine's (bat-stage fall()); no new words. ---- */
+/* the wing-off bar: an ink track with a thin cream rule along it, the target zone in blood red, and the
+   moving marker a small cream bat (the icon set's "bat", nf-icons.svg) in place of the plain bar */
+.gpage.theme-bat .wyd-wobar{ background:var(--nf-ink); border-color:transparent; border-radius:0; box-shadow:none; }
+.gpage.theme-bat .wyd-wobar::before{ content:""; position:absolute; left:0; right:0; top:50%; height:1px; margin-top:-.5px;
+  background:var(--nf-rule); pointer-events:none; }
+/* the rule's two end stops, so the track's length reads on the ink page */
+.gpage.theme-bat .wyd-wobar::after{ content:""; position:absolute; left:0; right:0; top:50%; height:14px; margin-top:-7px;
+  border-left:2px solid var(--nf-cream); border-right:2px solid var(--nf-cream); pointer-events:none; }
+.gpage.theme-bat .wyd-wozone{ background:var(--nf-red); border-left:0; border-right:0; }
+.gpage.theme-bat .wyd-womark{ top:50%; bottom:auto; width:44px; height:19px; margin:-9.5px 0 0 -22px; border-radius:0; z-index:1;
+  box-shadow:none; background:var(--nf-cream);
+  -webkit-mask:var(--nf-wo-bat) center/contain no-repeat; mask:var(--nf-wo-bat) center/contain no-repeat;
+  --nf-wo-bat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='11.1 154.1 489.7 202.7'%3E%3Cpath d='M26 168 44 168 83 181 120 189 159 208 182 225 194 226 196 228 196 237 205 246 203 265 206 268 217 266 217 226 219 224 234 225 253 255 260 255 262 253 279 225 293 224 295 226 295 265 300 268 306 268 309 265 307 246 316 237 316 228 318 226 330 225 353 208 382 193 395 188 429 181 468 168 487 169 487 184 481 191 458 219 446 218 437 222 430 229 426 243 410 249 398 242 388 242 379 246 370 257 370 275 357 285 351 286 346 281 340 279 330 279 321 283 312 294 311 304 301 308 299 325 288 337 272 343 240 343 224 337 215 329 212 322 211 308 201 304 200 294 191 283 182 279 172 279 166 281 161 286 157 286 142 275 142 257 130 244 114 242 102 249 86 243 82 229 72 220 66 218 54 219 25 184z'/%3E%3C/svg%3E"); }
+.gpage.theme-bat .wyd-wingoff.wo-good .wyd-womark, .gpage.theme-bat .wyd-wingoff.wo-even .wyd-womark{ background:var(--nf-cream); }
+.gpage.theme-bat .wyd-wingoff.wo-bad .wyd-womark{ background:var(--nf-cream); }
+@media (max-width:600px){ .gpage.theme-bat .wyd-womark{ width:38px; height:16px; margin:-8px 0 0 -19px; } }
+/* the death beat over the stage: the drain (ink between the sky and the front layer) and the engine's words */
+.gpage.theme-bat .wst-drain{ position:absolute; inset:0; background:var(--nf-ink); opacity:0; pointer-events:none;
+  transition:opacity .9s var(--e-drift, cubic-bezier(.37,.1,.63,.9)); }
+.gpage.theme-bat .wst-drain.wst-on{ opacity:.9; }
+.gpage.theme-bat .wst-words{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:.15rem; padding:0 1rem; text-align:center; pointer-events:none; }
+.gpage.theme-bat .wst-words p{ margin:0; opacity:0; transform:translateY(8px);
+  transition:opacity .36s var(--e-act, ease-out), transform .36s var(--e-act, ease-out); }
+.gpage.theme-bat .wst-words.wst-on p{ opacity:1; transform:none; }
+.gpage.theme-bat .wst-words.wst-on .wst-w-num{ transition-delay:.16s; }
+.gpage.theme-bat .wst-words.wst-on .wst-w-line{ transition-delay:.28s; }
+.gpage.theme-bat .wst-w-head{ font-family:var(--nf-display); font-weight:700; font-size:clamp(1.6rem, 3.4vw, 3rem); line-height:1;
+  letter-spacing:.01em; color:var(--nf-cream); }
+.gpage.theme-bat .wst-w-num{ font-family:var(--nf-display); font-weight:700; font-size:clamp(2.6rem, 5.4vw, 4.6rem); line-height:.95;
+  margin-top:.12em !important; color:var(--nf-red); font-variant-numeric:tabular-nums; }
+.gpage.theme-bat .wst-w-line{ font-size:.82rem; line-height:1.3; color:var(--nf-cream-2); max-width:34em; }
+/* the death card: the head large in the display face and the chance as one big number with its sentence small
+   (phones, and a laptop whose stage stepped aside). While the stage shows the same words (host[data-words]),
+   the card's copies leave the view but stay for screen readers (the stage's words are aria-hidden). */
+.gpage.theme-bat #wyd-scene h3.nf-endhead{ font-family:var(--nf-display); font-weight:700; font-size:2rem; line-height:1;
+  letter-spacing:.01em; margin:.15rem 0 .25rem; }
+.gpage.theme-bat #wyd-scene .nf-odds{ display:flex; align-items:center; gap:.65rem; margin:.1rem 0 .35rem; }
+.gpage.theme-bat #wyd-scene .nf-odds-n{ font-family:var(--nf-display); font-weight:700; font-size:2.6rem; line-height:.9; color:var(--nf-red); }
+.gpage.theme-bat #wyd-scene .nf-odds .wyd-chips{ margin:0; }
+.gpage.theme-bat #wyd-scene .nf-odds .wyd-ptag.hot{ background:none; border:0; padding:0; color:var(--nf-cream-2); font-weight:400;
+  text-transform:none; letter-spacing:0; font-size:.84rem; line-height:1.3; white-space:normal; }
+.gpage.theme-bat #wyd-stagehost[data-words]:not([hidden]) + #wyd-scene .nf-endhead,
+.gpage.theme-bat #wyd-stagehost[data-words]:not([hidden]) + #wyd-scene .nf-odds{ position:absolute; width:1px; height:1px; margin:0;
+  padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .wst-drain, .gpage.theme-bat .wst-words p{ transition:none; }
 }
