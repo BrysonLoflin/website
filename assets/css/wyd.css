@@ -1778,18 +1778,28 @@ body:has(.gpage.wyd-playing) main.content{ margin-bottom:0; }
 .nf-tabs button[data-nf-kind=give][aria-selected=true]{background:#472b36;border-color:#ed9da8;}
 .nf-tabs button:focus-visible,.nf-about:focus-visible{outline:3px solid #f4bd75;outline-offset:2px;}
 .nf-partner [role=tabpanel][hidden]{display:none!important;}
-.nf-partner .wyd-bar{display:grid;grid-template-columns:1fr auto;grid-template-areas:'top top' 'range range' 'sub sub' 'go go';gap:5px 10px;background:transparent;border:0;padding:0;}
+.nf-partner .wyd-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'top top top' 'you range her' 'sub sub sub' 'go go go';gap:5px 0;background:transparent;border:0;padding:0;}
+/* REVAMP 12/8 (visual audit row 15): the range sits between a small bat at each end (bat-game.js feedBat) */
+.nf-partner .wyd-bar .nf-feed{position:relative;width:24px;align-self:stretch;}
+.nf-partner .wyd-bar .nf-feed-you{grid-area:you;}
+.nf-partner .wyd-bar .nf-feed-her{grid-area:her;}
+.nf-partner .wyd-bar .nf-feed svg{position:absolute;left:0;top:calc(50% - 1px);width:100%;height:auto;overflow:visible;}
+.nf-partner .wyd-bar.off .nf-feed{display:none;}
 .nf-partner .wyd-bar .bar-top{grid-area:top;display:flex;justify-content:space-between;align-items:baseline;}
 .nf-partner .wyd-bar .bar-lab{display:inline;font-size:13px;font-weight:400;color:#c6d6dc;}
 .nf-partner .wyd-bar .bar-lab-s{display:none;}
 .nf-partner .wyd-bar .bar-val{font-size:23px;color:#f3c580;}
 .nf-partner .wyd-bar .bar-range{grid-area:range;width:100%;height:44px;margin:0;}
 .nf-partner .wyd-bar .bar-cap{grid-area:top;justify-self:center;margin:5px 0 0;font-size:11px;color:#99b0bc;pointer-events:none;}
-.nf-partner .wyd-bar .bar-sub{grid-area:sub;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;overflow:visible;-webkit-line-clamp:unset;color:#cbd9df;font-size:13px;line-height:1.35;}
-.nf-metric{flex:1;display:flex;flex-direction:column;border-left:1px solid #3a525b;padding-left:10px;min-width:0;}
+.nf-partner .wyd-bar .bar-sub{grid-area:sub;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin:0 0 4px;overflow:visible;-webkit-line-clamp:unset;color:#cbd9df;font-size:13px;line-height:1.35;}
+/* REVAMP 12/8 (visual audit row 15): the four big numbers are ONE summary line: number and label side by side,
+   a thin vertical rule between the items (no middots); the words bat-game.js NF_CUT wraps in .nf-cut are hidden
+   from sight only, so a screen reader still reads each label whole */
+.nf-metric{flex:none;display:inline-flex;align-items:baseline;gap:4px;border-left:1px solid #3a525b;padding:0 9px;min-width:0;white-space:nowrap;line-height:1.1;}
 .nf-metric:first-child{border-left:0;padding-left:0;}
-.nf-metric strong{font-size:25px;color:#eaf4ee;font-weight:650;}
+.nf-metric strong{font-size:16px;color:#eaf4ee;font-weight:650;}
 .nf-metric>span{font-size:12px;color:#b0c6ce;}
+.nf-cut{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;}
 .nf-spill{font-size:11px;flex-basis:100%;color:#ddb887;}
 .nf-partner .wyd-bar .btnx{grid-area:go;min-height:44px;width:100%;margin-top:5px;font-size:13px;border-radius:6px;}
 .nf-partner .wyd-bar[data-kind=give] .btnx--solid{background:#b65469;border-color:#b65469;color:#fff;}
@@ -1826,8 +1836,10 @@ body:has(.gpage.wyd-playing) main.content{ margin-bottom:0; }
  .nf-partner .wyd-bar .bar-cap{display:block;margin-top:3px;font-size:10px;}
  .nf-partner .wyd-bar .bar-lab{font-size:12px;}
  .nf-partner .wyd-bar .bar-range{height:34px;}
- .nf-metric strong{font-size:21px;}
+ .nf-metric strong{font-size:14px;}
  .nf-metric>span{font-size:11px;}
+ .nf-metric{padding:0 7px;gap:3px;}
+ .nf-partner .wyd-bar .nf-feed{width:22px;}
  .nf-partner .wyd-bar .bar-sub{margin-bottom:3px;}
  .nf-partner .wyd-bar .btnx{min-height:40px;margin-top:4px;}
  .nf-footer{gap:6px;align-items:stretch;flex-direction:column;padding-top:6px;}

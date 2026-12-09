@@ -3757,7 +3757,11 @@ function recipMods(G, p, pr){
   return pr;
 }
 /* what a groom of this size buys, in the words the player reads under the bar */
-const nfMetric = (label,value,sign)=> `<span class="nf-metric"><strong>${+value === 0 ? "" : sign}${value}</strong><span>${label}</span></span>`;   // P37 A12: never "-0"
+/* REVAMP 12/8 (visual audit row 15): the readout is ONE summary line ("-50 stamina | +0.11 bond | 35% grooms you back").
+   Each metric keeps its element and its full label; the words in NF_CUT are hidden from sight only (.nf-cut is
+   clipped, not display:none), so the label's text, the screen-reader description and the tests read it unchanged. */
+const NF_CUT = /\s(spent|gained)\b/g;
+const nfMetric = (label,value,sign)=> `<span class="nf-metric"><strong>${+value === 0 ? "" : sign}${value}</strong><span>${String(label).replace(NF_CUT, '<span class="nf-cut"> $1</span>')}</span></span>`;   // P37 A12: never "-0"
 function groomReadout(G, p, f){
   const wm = warmMult(G), gm = eventMult(p, false) * wm * mods(G).groomMult;
   const gain = groomGainAt(f) * gm * (1 - BAT.dimReturns * p.trust);
@@ -3781,6 +3785,68 @@ function giveReadout(G, p, f){
     + (!onPhone() && capped ? `<span class="nf-spill nf-bondcap">${fill(COPY.slGiveBondCap, {mark: giftMarkPct()})}</span>` : "")
     + (!onPhone() && lift > room + 0.05 ? `<span class="nf-spill">${COPY.slGiveSpill}</span>` : "");
 }
+/* REVAMP 12/8 (visual audit row 15): the bar is a feeding line. A small hanging bat at each end of the range (YOU
+   on the left, HER on the right; the roost picture's DR_BAT outline), each hanging from a stub of the thread so
+   the range's track reads as one thread between the two bats. Pictures only (aria-hidden); the range is unchanged. */
+const feedBat = (who, cls)=> `<span class="nf-feed nf-feed-${who}${cls}" aria-hidden="true"><svg viewBox="-52 -47 104 83" focusable="false">`
+  + `<path class="nf-feed-stub" d="M${who === "you" ? "0 -44H52" : "-52 -44H0"}"/><path class="nf-feed-bat" d="${DR_BAT}"/></svg></span>`;
+/* REVAMP 12/8 (visual audit row 15): the amount, drawn live on the roost picture while a bat is picked and her
+   open bar can be spent. Give blood: a row of red drops on the thread from YOU toward her, one drop per GIFT_DROP
+   blood, filling from your end as the bar fills from yours (at a full crop the row reaches her). Groom: a cream
+   thread over her bond thread, thicker and brighter with the amount. Built once per picture, bat and bar; a
+   slider move only toggles classes and two attributes (no layout). Under the bats, aria-hidden, no dice. The
+   action redraws the dawn, and her spent bar is then closed, so the preview is gone before the give or groom
+   stream (emitStream) starts. */
+const GIFT_DROP = 10;   // blood points per drop (BLOOD_MAX 100 = 10 drops)
+const GIFT_SLOTS = BLOOD_MAX / GIFT_DROP;
+function giftPreview(){
+  const svg = document.querySelector("#wyd-scene .wyd-net");
+  if(!svg) return;
+  let g = svg.querySelector(".nf-gift");
+  const p = G.selected !== null ? G.partners[G.selected] : null;
+  const kind = DAWN_VIEW.kind;
+  const r = p && p.alive ? document.getElementById("wyd-" + kind + "range") : null;
+  if(!r || r.disabled){ if(g) g.remove(); return; }
+  const key = p.id + ":" + kind;
+  if(!g || g.dataset.key !== key){
+    if(g) g.remove();
+    const B = netBox(), q = nodePos(p.id), ax = B.cx, ay = B.cy;
+    const dx = q.x - ax, dy = q.y - ay, len = Math.hypot(dx, dy) || 1;
+    g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", "nf-gift nf-gift-" + kind); g.setAttribute("aria-hidden", "true"); g.dataset.key = key;
+    if(kind === "groom"){
+      g.innerHTML = `<line class="nf-gift-thread" x1="${drF(ax)}" y1="${drF(ay)}" x2="${drF(q.x)}" y2="${drF(q.y)}"/>`;
+    } else {
+      /* the drops run between the two bodies: past an ellipse round your bat and one round hers (her drawn scale) */
+      const clear = (hw, hh)=> 1 / Math.max(1e-6, Math.hypot(dx / hw, dy / hh));
+      const sil = svg.querySelector(`.node[data-pid="${p.id}"] .nf-batsil`);
+      const m = sil && /scale\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(sil.getAttribute("transform") || "");
+      const sx = m ? Math.abs(+m[1]) : DR.full, sy = m ? Math.abs(+m[2]) : DR.full;
+      let t0 = clear(DR.w * DR.you * 0.42, DR.h * DR.you * 0.5), t1 = 1 - clear(DR.w * sx * 0.42, DR.h * sy * 0.5);
+      if(t1 - t0 < 0.2){ t0 = 0.3; t1 = 0.7; }
+      const gap = (t1 - t0) * len / GIFT_SLOTS, sz = Math.max(1.2, Math.min(3.6, gap * 0.34));   // upright drops: 2.5 sz wide along a flat thread
+      const d = `M0,${drF(-sz*1.9)} C${drF(sz*1.1)},${drF(-sz*.5)} ${drF(sz*1.25)},${drF(sz*.6)} ${drF(sz*.7)},${drF(sz*1.2)} C${drF(sz*.3)},${drF(sz*1.6)} ${drF(-sz*.3)},${drF(sz*1.6)} ${drF(-sz*.7)},${drF(sz*1.2)} C${drF(-sz*1.25)},${drF(sz*.6)} ${drF(-sz*1.1)},${drF(-sz*.5)} 0,${drF(-sz*1.9)} Z`;
+      let h = "";
+      for(let i = 0; i < GIFT_SLOTS; i++){
+        const t = t0 + (i + 0.5) / GIFT_SLOTS * (t1 - t0);
+        h += `<g class="nf-gift-slot" transform="translate(${drF(ax + dx * t)} ${drF(ay + dy * t - sz * 0.2)})"><path class="nf-gift-drop" d="${d}" style="animation-delay:${(i * 0.14).toFixed(2)}s"/></g>`;
+      }
+      g.innerHTML = h;
+    }
+    svg.insertBefore(g, svg.querySelector(".node.you"));
+  }
+  const f = Math.max(0, Math.min(1, (+r.value) / 100));
+  if(kind === "groom"){
+    const l = g.firstChild;
+    l.setAttribute("stroke-width", (2 + 10 * f).toFixed(2));
+    l.setAttribute("opacity", f > 0 ? (0.55 + 0.45 * f).toFixed(2) : "0");
+  } else {
+    const blood = bp(Math.min(f * BAT.energyCap, G.energy));
+    const n = Math.min(GIFT_SLOTS, Math.ceil(blood / GIFT_DROP - 1e-9));
+    g.dataset.drops = n;
+    [...g.children].forEach((s, i)=> s.classList.toggle("on", i < n));
+  }
+}
 /* one bar: label, live percentage, the range itself, what it buys, and the button that spends it.
    data-* carries the same numbers for the test harness, so it never has to read prose. */
 function sliderRow(G, p, kind, val, cap, enabled, why){
@@ -3794,9 +3860,9 @@ function sliderRow(G, p, kind, val, cap, enabled, why){
   const blood = Math.min(val * BAT.energyCap, G.energy);
   return `<div class="wyd-bar ${enabled ? "" : "off"}" data-kind="${kind}" data-pct="${pctI(val)}" data-cap="${pctI(cap)}"${isG ? "" : ` data-blood="${bp(blood)}" data-left="${bp(Math.max(0, G.energy - blood))}" data-bond="${giftBond(G, p, blood).toFixed(4)}" data-mark="${giftMarkPct()}"`}>
     <div class="bar-top"><span class="bar-lab">${isG ? COPY.nfSpendStamina : COPY.nfSpendBlood}</span><span class="bar-lab-s">${shortLab}</span><output class="bar-val" id="wyd-${kind}val" for="wyd-${kind}range">${fill(COPY.slPct, {pct: pctI(val)})}</output></div>
-    <input type="range" class="bar-range" id="wyd-${kind}range" min="0" max="100" step="${pctI(S.step)}" value="${pctI(val)}"
-      style="--cap:${pctI(cap)}%${isG ? "" : `;--markf:${(SL().gainCapBlood / BAT.energyCap).toFixed(4)}`}" data-cap="${pctI(cap)}" aria-valuemax="${pctI(cap)}"
-      ${enabled ? "" : "disabled"} aria-label="${esc(lab)}" aria-describedby="wyd-${kind}sub">
+    ${feedBat("you", "")}<input type="range" class="bar-range" id="wyd-${kind}range" min="0" max="100" step="${pctI(S.step)}" value="${pctI(val)}"
+      style="--cap:${pctI(cap)}%;--capf:${(pctI(cap) / 100).toFixed(2)};--vf:${(pctI(val) / 100).toFixed(2)}${isG ? "" : `;--markf:${(SL().gainCapBlood / BAT.energyCap).toFixed(4)}`}" data-cap="${pctI(cap)}" aria-valuemax="${pctI(cap)}"
+      ${enabled ? "" : "disabled"} aria-label="${esc(lab)}" aria-describedby="wyd-${kind}sub">${feedBat("her", p.starving && !p.shared ? " starving" : "")}
     <p class="bar-cap">${enabled ? fill(COPY.nfLimit,{n:pctI(cap)}) : ""}</p>
     <p class="bar-sub" id="wyd-${kind}sub">${sub}</p>
     <button class="btnx ${enabled ? "btnx--solid" : ""}" id="wyd-${kind}go" ${enabled && val > 0 ? "" : "disabled"}>${go}</button>
@@ -4076,6 +4142,8 @@ const SCENE_DAWN = {
           }
         }
         if(go) go.disabled = !(+r.value > 0);
+        r.style.setProperty("--vf", ((+r.value) / 100).toFixed(2));   // REVAMP 12/8 (audit row 15): the track's filled part
+        giftPreview();   // and the amount on the roost picture
         /* P29: one quiet blip per stop while dragging, and only when the value actually moved */
         if(r.dataset.last !== r.value){
           r.dataset.last = r.value;
@@ -4100,6 +4168,7 @@ const SCENE_DAWN = {
         tab.setAttribute("aria-selected",String(k===kind));tab.tabIndex=!tab.disabled && (k===kind || document.getElementById("nf-tab-"+kind)?.disabled)?0:-1;panel.hidden=k!==kind;
         if(k===kind && focus){if(tab.disabled)document.querySelector(".nf-feedback")?.focus({preventScroll:true});else tab.focus({preventScroll:true});}
       });
+      giftPreview();   // REVAMP 12/8 (audit row 15): the roost picture shows the open bar's amount
     };
     document.querySelectorAll("[data-nf-kind]").forEach(tab=>{
       tab.onclick=()=>choose(tab.dataset.nfKind,false);

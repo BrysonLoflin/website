@@ -631,3 +631,66 @@
 @media (prefers-reduced-motion:reduce){
   .gpage.theme-bat .wyd-net .nf-sway{ animation:none; }
 }
+
+/* 16. The dawn gift and groom (12/8, visual audit row 15): the bar is a feeding line, and the roost picture shows the
+   amount. The range input stays the one control (its id, steps, keys, aria text and handlers are unchanged); this
+   section draws it. The track is a cream thread from a small YOU bat at the left end to a small bat for HER at the
+   right end (bat-game.js feedBat, the DR_BAT outline); the filled part, from your end to the thumb, is the amount
+   (blood red for blood, cream for stamina); past your limit the thread is faint; the give bar's full-crop mark is a
+   short cream tick. The thumb is a blood drop (give) or a cream mark (groom), on a transparent 44 px tall box (44 px
+   wide on a phone) so the tap target does not shrink. The fill follows --vf (bat-game.js paint sets it); the thumb
+   center at value v is tw/2 + v * (width - tw), and the fill, the tick and the limit use that same formula. On the
+   roost picture: .nf-gift (bat-game.js giftPreview), upright red drops on the thread from YOU toward her (a swell runs along them), or a cream thread
+   over her bond thread. Under reduced motion the drops appear without a fade or a flow. ---- */
+.gpage.theme-bat .nf-partner .wyd-bar{ --tw:30px; --bh:44px;
+  --thumb-give:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Cpath d='M8 1.2C6.2 5.6 2.2 9.6 2.2 14.2a5.8 5.8 0 0 0 11.6 0C13.8 9.6 9.8 5.6 8 1.2Z' fill='%23c6303c' stroke='%23ece6d6' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M5.2 14.4c.1 1.6 1 2.7 2.3 3.1' fill='none' stroke='%23ece6d6' stroke-opacity='.75' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  --thumb-groom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Ccircle cx='8' cy='11' r='6.4' fill='%23ece6d6' stroke='%230b1221' stroke-width='1.6'/%3E%3Cpath d='M5.6 9.2v3.6M8 8.4v5.2M10.4 9.2v3.6' stroke='%230b1221' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  --fillc:var(--nf-cream); }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give]{ --fillc:var(--nf-red); }
+@media (min-width:601px) and (max-height:750px){ .gpage.theme-bat .nf-partner .wyd-bar{ --bh:36px; } }
+@media (max-width:600px){ .gpage.theme-bat .nf-partner .wyd-bar{ --tw:44px; --bh:44px; } }
+/* the track: the thread, the filled amount, and (give) the full-crop tick */
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-webkit-slider-runnable-track{ height:var(--bh); border:0; border-radius:0;
+  background:
+    linear-gradient(var(--nf-cream), var(--nf-cream)) no-repeat calc(var(--tw) / 2 + var(--markf, -1) * (100% - var(--tw)) - 1px) 50% / 2px 12px,
+    linear-gradient(var(--fillc), var(--fillc)) no-repeat 0 50% / calc(var(--tw) / 2 + var(--vf, 0) * (100% - var(--tw))) 4px,
+    linear-gradient(to right, rgba(236,230,214,.6) 0 calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))), rgba(236,230,214,.2) calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))) 100%) no-repeat 0 50% / 100% 2px; }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-moz-range-track{ height:var(--bh); border:0; border-radius:0;
+  background:
+    linear-gradient(var(--nf-cream), var(--nf-cream)) no-repeat calc(var(--tw) / 2 + var(--markf, -1) * (100% - var(--tw)) - 1px) 50% / 2px 12px,
+    linear-gradient(var(--fillc), var(--fillc)) no-repeat 0 50% / calc(var(--tw) / 2 + var(--vf, 0) * (100% - var(--tw))) 4px,
+    linear-gradient(to right, rgba(236,230,214,.6) 0 calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))), rgba(236,230,214,.2) calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))) 100%) no-repeat 0 50% / 100% 2px; }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-moz-range-progress{ background:transparent; }
+/* the thumb: a transparent box the height of the bar, the drop or the cream mark drawn in its middle */
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:var(--tw); height:var(--bh); margin-top:0;
+  border:0; border-radius:0; box-shadow:none; background:var(--thumb-groom) no-repeat 50% 50% / 16px 22px; }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-moz-range-thumb{ width:var(--tw); height:var(--bh);
+  border:0; border-radius:0; box-shadow:none; background:var(--thumb-groom) no-repeat 50% 50% / 16px 22px; }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .bar-range::-webkit-slider-thumb{ background-image:var(--thumb-give); }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .bar-range::-moz-range-thumb{ background-image:var(--thumb-give); }
+@media (max-width:600px){
+  .gpage.theme-bat .nf-partner .wyd-bar .bar-range::-webkit-slider-thumb{ background-size:18px 25px; }
+  .gpage.theme-bat .nf-partner .wyd-bar .bar-range::-moz-range-thumb{ background-size:18px 25px; }
+}
+/* the two bats at the ends: you in full cream, her at the roost picture's 3/4 (blood red when she is starving) */
+.gpage.theme-bat .nf-partner .nf-feed .nf-feed-bat{ fill:var(--nf-cream); }
+.gpage.theme-bat .nf-partner .nf-feed-her .nf-feed-bat{ fill-opacity:.78; }
+.gpage.theme-bat .nf-partner .nf-feed-her.starving .nf-feed-bat{ fill:var(--nf-red); fill-opacity:1; }
+.gpage.theme-bat .nf-partner .nf-feed .nf-feed-stub{ fill:none; stroke:rgba(236,230,214,.6); stroke-width:2px; vector-effect:non-scaling-stroke; }
+/* the summary line: numbers in the number face, labels quiet, the rules between them faint cream */
+.gpage.theme-bat .nf-partner .wyd-bar .nf-metric{ border-left-color:rgba(236,230,214,.28); }
+.gpage.theme-bat .nf-partner .wyd-bar .nf-metric strong{ color:var(--nf-cream); }
+.gpage.theme-bat .nf-partner .wyd-bar .nf-metric>span{ color:var(--nf-cream-lab); }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .nf-metric:first-child strong{ color:var(--nf-cream); }
+/* the amount on the roost picture */
+.gpage.theme-bat .wyd-net .nf-gift{ pointer-events:none; }
+.gpage.theme-bat .wyd-net .nf-gift-slot{ opacity:0; transition:opacity .18s ease-out; }
+.gpage.theme-bat .wyd-net .nf-gift-slot.on{ opacity:1; }
+.gpage.theme-bat .wyd-net .nf-gift-drop{ fill:var(--nf-red); stroke:var(--nf-ink); stroke-width:.8; paint-order:stroke; transform-box:fill-box; transform-origin:50% 60%; animation:nf-gift-flow 1.4s ease-in-out infinite; }
+/* each drop swells in turn, your end first (bat-game.js staggers the delays), so a pulse runs along the row to her */
+@keyframes nf-gift-flow{ 0%, 60%, 100%{ transform:scale(.88); } 25%{ transform:scale(1.14); } }
+.gpage.theme-bat .wyd-net .nf-gift-thread{ stroke:var(--nf-cream); stroke-linecap:round; transition:stroke-width .15s ease-out, opacity .15s ease-out; }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .wyd-net .nf-gift-slot, .gpage.theme-bat .wyd-net .nf-gift-thread{ transition:none; }
+  .gpage.theme-bat .wyd-net .nf-gift-drop{ animation:none; }
+}
