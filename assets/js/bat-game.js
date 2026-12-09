@@ -1722,7 +1722,10 @@ function roostDetail(G, id){
   const trade = roostTrade(G, r);
   /* the trade's sentences share one row: on a laptop each sits on its own line with its icon, on a phone they
      run on as one paragraph (nf-skin.css section 14), so the card is no taller than the P37 box was */
-  if(trade) rows.push(`<li class="nf-rr nf-rr--w nf-rr--trade">${trade.parts.map(p=> `<span class="nf-tp"><span class="nf-ico" data-i="${p.i}"></span><span class="nf-rr-v">${p.t}</span></span>`).join(" ")}</li>`);
+  /* 12/8 (the leftover sweep): a number keeps its next word on its line ("-3 blood"): the pair is wrapped in a
+     no-wrap span (nf-skin.css section 17); the words and their spaces are unchanged */
+  const keep = s=> String(s).replace(/(^|\s)([-+]?\d[\d.,]*%?) ([A-Za-z]+)/g, `$1<span class="nf-nb">$2 $3</span>`);
+  if(trade) rows.push(`<li class="nf-rr nf-rr--w nf-rr--trade">${trade.parts.map(p=> `<span class="nf-tp"><span class="nf-ico" data-i="${p.i}"></span><span class="nf-rr-v">${keep(p.t)}</span></span>`).join(" ")}</li>`);
   if(!r.known && !guard){
     const voice = roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust)[0];
     const k = COPY.roostRumor.indexOf("{name}");
@@ -3350,7 +3353,7 @@ function netLabelPass(G, lay, only, fixed){
 const DR_BAT = "M-15.5 -43.6 -17.6 -41.6 -16.0 -36.9 -16.0 -32.2 -23.0 -22.3 -30.3 -14.2 -31.6 -16.3 -31.8 -20.6 -30.8 -25.8 -29.0 -29.3 -28.8 -32.3 -31.9 -36.6 -40.4 -39.8 -45.6 -39.6 -46.8 -37.8 -47.1 -32.6 -44.0 -25.6 -44.3 -23.3 -35.9 -12.8 -34.5 -8.4 -33.3 -7.2 -31.0 -6.8 -28.4 -4.6 -19.0 6.4 -17.6 12.2 -14.9 16.7 -15.1 29.7 -13.7 34.4 -11.5 33.8 -8.3 30.9 -3.8 23.2 -2.3 22.5 3.7 22.7 8.1 29.9 12.3 33.9 14.2 34.4 15.1 33.7 16.0 29.2 15.4 16.7 17.9 12.9 19.2 7.2 23.4 1.2 34.7 -9.5 36.3 -12.6 44.9 -23.1 44.3 -24.8 47.6 -32.3 46.9 -37.3 44.5 -39.8 40.7 -39.8 31.7 -36.7 29.4 -34.8 28.2 -33.1 28.1 -30.6 31.8 -21.3 31.7 -17.3 30.7 -16.3 23.2 -23.3 15.5 -33.1 17.0 -41.1 16.3 -42.8 13.2 -42.6 12.9 -34.1 7.8 -30.1 -6.3 -30.0 -12.8 -33.9 -13.9 -42.6Z";
 const DR_ICON = {
   blood: {vb:"132.6 27.3 260.2 460.4", d:"M263.844 40.344C234.1 213.202 145.594 248.03 145.594 369.22c0 60.804 60.106 105.5 118.25 105.5 59.45 0 115.937-41.803 115.937-99.533 0-116.332-85.2-162.312-115.936-334.843zm-58.28 217.094c-27.963 75.53-5.105 154.567 54.25 179.375 15.185 6.348 31.724 7.714 47.905 6.28-116.134 49.787-185.836-79.816-102.158-185.656z"},
-  virus: {vb:"6.4 27.5 501.6 440.3", d:"M158.03 41.656c-19.755 22.934-31.78 52.76-31.78 85.406 0 23.544 6.228 45.667 17.125 64.782-22.02.108-44.312 5.78-64.72 17.562-28.266 16.32-48.113 41.64-58.093 70.22 9.484-15.492 23.012-28.562 39.844-38.282 23.238-13.417 49.246-17.604 73.813-13.72a126.215 126.215 0 0 0-3.907 31.22c0 57.436 38.516 106.03 91.062 121.375-9.005 22.822-25.49 42.892-48.406 56.124-16.838 9.722-35.253 14.313-53.407 14.78 29.763 5.674 61.89 1.723 90.187-14.624 20.317-11.732 36.307-28.117 47.406-47.03 11.1 18.922 27.08 35.325 47.406 47.06 28.296 16.35 60.422 20.268 90.188 14.595-18.163-.466-36.574-5.03-53.406-14.75-22.99-13.275-39.514-33.43-48.5-56.344 52.175-15.572 90.312-64.01 90.312-121.186a126.33 126.33 0 0 0-3.875-31.063c24.812-4.113 51.127.025 74.626 13.595 16.832 9.725 30.362 22.788 39.844 38.28-9.978-28.58-29.826-53.896-58.094-70.217-20.29-11.718-42.444-17.393-64.344-17.563 10.906-19.12 17.157-41.258 17.157-64.813 0-32.68-12.678-62.462-32.47-85.406 8.668 15.962 13.906 34.184 13.906 53.625 0 27.412-9.775 52.516-26.03 72.032-22.69-21.61-53.39-34.906-87.126-34.906-33.412 0-63.84 13.036-86.47 34.28-15.94-19.424-25.5-44.29-25.5-71.405 0-19.44 4.58-37.662 13.25-53.624zm98.72 109.438c28.748 0 54.833 11.19 74.125 29.47-17.373 14.994-39.375 24.76-63.594 26.874v19.812c12.912 3.6 22.283 15.35 22.283 29.47 0 2.39-.272 4.708-.782 6.936l17.44 9.5c14.018-19.577 33.415-33.477 54.967-40.844a108.363 108.363 0 0 1 3.282 26.532c0 48.918-32.41 90.075-76.97 103.28-5.058-23.923-2.37-49.563 9.125-72.905l-17.438-9.5c-5.385 4.726-12.45 7.592-20.25 7.592-8.056 0-15.342-3.05-20.78-8.062l-20.032 10.78c11.2 23.207 13.728 48.628 8.656 72.345-44.973-12.95-77.78-54.324-77.78-103.53 0-9.25 1.163-18.223 3.344-26.783 22.14 7.39 42.055 21.663 56.28 41.875l20.345-10.968a31.05 31.05 0 0 1-.626-6.25c0-13.38 8.396-24.635 20.25-28.845V207.53c-24.962-1.917-47.63-11.958-65.375-27.5 19.238-17.95 45.074-28.936 73.53-28.936z"},
+  virus: {vb:"6.4 27.5 501.6 440.3", d:"M135.2 247.7A122 122 0 1 1 379.2 247.7A122 122 0 1 1 135.2 247.7ZM358.4 264.7L428.6 293.8L411 336.3L340.8 307.2ZM379.7 315.8A42 42 0 1 1 463.7 315.8A42 42 0 1 1 379.7 315.8ZM316.7 331.2L345.8 401.5L303.3 419.1L274.2 348.8ZM283.3 412.1A42 42 0 1 1 367.3 412.1A42 42 0 1 1 283.3 412.1ZM240.2 348.8L211.1 419.1L168.6 401.5L197.7 331.2ZM147.1 412.1A42 42 0 1 1 231.1 412.1A42 42 0 1 1 147.1 412.1ZM173.6 307.2L103.4 336.3L85.8 293.8L156 264.7ZM50.7 315.8A42 42 0 1 1 134.7 315.8A42 42 0 1 1 50.7 315.8ZM156 230.6L85.8 201.5L103.4 159L173.6 188.1ZM50.7 179.5A42 42 0 1 1 134.7 179.5A42 42 0 1 1 50.7 179.5ZM197.7 164.1L168.6 93.8L211.1 76.2L240.2 146.5ZM147.1 83.2A42 42 0 1 1 231.1 83.2A42 42 0 1 1 147.1 83.2ZM274.2 146.5L303.3 76.2L345.8 93.8L316.7 164.1ZM283.3 83.2A42 42 0 1 1 367.3 83.2A42 42 0 1 1 283.3 83.2ZM340.8 188.1L411 159L428.6 201.5L358.4 230.6ZM379.7 179.5A42 42 0 1 1 463.7 179.5A42 42 0 1 1 379.7 179.5Z"},
   bat: {vb:"11.1 154.1 489.7 202.7", d:"M26 168 44 168 83 181 120 189 159 208 182 225 194 226 196 228 196 237 205 246 203 265 206 268 217 266 217 226 219 224 234 225 253 255 260 255 262 253 279 225 293 224 295 226 295 265 300 268 306 268 309 265 307 246 316 237 316 228 318 226 330 225 353 208 382 193 395 188 429 181 468 168 487 169 487 184 481 191 458 219 446 218 437 222 430 229 426 243 410 249 398 242 388 242 379 246 370 257 370 275 357 285 351 286 346 281 340 279 330 279 321 283 312 294 311 304 301 308 299 325 288 337 272 343 240 343 224 337 215 329 212 322 211 308 201 304 200 294 191 283 182 279 172 279 166 281 161 286 157 286 142 275 142 257 130 244 114 242 102 249 86 243 82 229 72 220 66 218 54 219 25 184z"},
 };
 /* full = an inner-ring bat at k = 1 (40 x 31.6 net units, the old disc and ears' footprint); a roomy dawn
@@ -3475,7 +3478,7 @@ function netSvg(){
     if(G.selected !== null) full.add(G.selected);
   }
   const kIn = drFull(lay, full);
-  let pp = "", edges = "", nodes = "";
+  let pp = "", edges = "", nodes = "", labTop = "";
   /* P11: the faint web behind the bats is drawn only between two named (inner) bats, or where the
      friendship is a strong one; at 16 present bats every pair drawn read as noise */
   for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){
@@ -3512,14 +3515,19 @@ function netSvg(){
       ${drBat(x, y, s, {kind, seed: p.id, size, hunch: !!p.cough, drop: begState, cough: !!p.cough, visitor: !!p.visitor})}
       ${lab ? `<text class="${lab.small ? "small" : ""}" x="${lab.x.toFixed(0)}" y="${lab.y.toFixed(0)}">${esc(lab.txt)}</text>` : ""}
     </g>`;
+    if(lab) labTop += `<text class="${lab.small ? "small" : ""}" x="${lab.x.toFixed(0)}" y="${lab.y.toFixed(0)}">${esc(lab.txt)}</text>`;
   });
   const many = lay.crowded;
+  /* 12/8 (the leftover sweep): on a crowded dawn a bat drawn later could cover part of an earlier bat's name. The
+     names are drawn once more in one group after every bat, at the same places (aria-hidden copies: each node keeps
+     its own label for the tests and the screen reader). Only on the dawn: the beg wait restyles its labels live. */
+  const labsAbove = many && G.scene === "dawn" && labTop ? `<g class="nf-labtop" aria-hidden="true">${labTop}</g>` : "";
   return `<svg class="wyd-net${many ? " wyd-net-many" : ""}${netPhone() ? " wyd-net-flat" : ""}" viewBox="0 0 ${B.w} ${B.h}" role="img"${many ? ' style="font-size:.82em"' : ""}
     aria-label="The roost's network tonight: you in the center, bats you know on the inner ring, the rest around them. Ring color shows who is hungry, line thickness your bond. A starving bat may die if nobody feeds her.">
     ${drDefs(B)}${drRoost(kind, B)}
     ${pp}${edges}
     <g class="node you">${drBat(cx, cy, DR.you, {kind, size: "nf-you"})}<text x="${cx}" y="${cy + 3}">YOU</text></g>
-    ${nodes}</svg>
+    ${nodes}${labsAbove}</svg>
     <p class="wyd-netlegend">${COPY.netLegend}</p>`;
 }
 /* the bat-ear node motif from the approved prototype (two small triangles above the circle). Retired from the

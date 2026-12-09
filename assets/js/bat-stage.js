@@ -133,7 +133,20 @@ const FRIEND_DX = 50, MOUTH_DY = 13;
    your branch, so she takes the low branch on the trunk's other side; the mango's canopy ends at you, so she hangs
    under its lower leaves on the trunk side. The culvert: its top bar, before the post. The barn: the wall under the
    eaves, as before. A negative dx is the trunk side, and she flies in from the open sky on that side. */
-const FRIEND_AT = {snag:{dx:46, dy:-10}, outpost:{dx:-60, dy:12}, mango:{dx:-50, dy:18}, culvert:{dx:44, dy:0}, barn:{dx:FRIEND_DX, dy:0}};
+/* The leftover sweep (12/8): three roosts also get their own fly-in, each point {dx, dy} from her landing spot, dx on
+   her side (mirrored when she lands on the trunk side): from = where she starts, via = where the glide ends, land =
+   where her landing flare ends, before her wings fold and her feet take the perch. The flare's spread wings (126
+   units wide, about 55 above her anchor) must stay clear of your hanging bat (52 wide, 22 above its anchor):
+   the hollow: she flares ABOVE her spot, so her wings pass over your head, not into you;
+   the outpost: she comes in low from the open side under the dead tree's branches, not through them, and flares a
+   wingspan out from you;
+   the barn: she hangs in the door's opening (its top edge is her perch), not on the dark wall, so her body shows
+   against the opening as yours does against the window.
+   The mango and the culvert keep the first fly-in (no path: from 320/-140, via 74/-40, the flare onto the spot). */
+const FRIEND_AT = {snag:{dx:46, dy:-10, path:{from:[320, -150], via:[64, -74], land:[6, -36]}},
+  outpost:{dx:-60, dy:12, path:{from:[300, 70], via:[118, 30], land:[44, 4]}},
+  mango:{dx:-50, dy:18}, culvert:{dx:44, dy:0},
+  barn:{dx:52, dy:38, path:{from:[300, -170], via:[104, -56], land:[48, -22]}}};
 /* how far the camera comes in for the death beat (on your bat) and the rescue (on the pair); the camera keeps
    the view inside the frame the player already sees, so a close-up never shows the edge of the paper */
 const BEAT_Z = {fall:1.6, rescue:2.2};
@@ -1897,11 +1910,20 @@ function mount(host, opts){
       else zoomTo(q.x, q.y, BEAT_Z.rescue, 700);
       if(reduced || friend.hung){ setFriend(hx, hy, 0); end(); return; }
       f.hung = false; friendPose("flap");
-      setFriend(hx + side * 320, hy - 140, 0);   // out over the open sky on her side, high
+      const fp = fa.path;   // the leftover sweep (12/8): this roost's own fly-in (FRIEND_AT), else the first one
+      const at2 = (pt)=> [hx + side * pt[0], hy + pt[1]];
+      const p0 = fp ? at2(fp.from) : [hx + side * 320, hy - 140], p1 = fp ? at2(fp.via) : [hx + side * 74, hy - 40];
+      setFriend(p0[0], p0[1], 0);   // out over the open sky on her side
       void f.g.getBoundingClientRect();   // apply the start with no transition, so the glide starts there
-      setFriend(hx + side * 74, hy - 40, 700, EASE.drift);   // a wingspan out from you and above your head: the spread wings stay clear
-      later(700, ()=>{ friendPose("flare"); setFriend(hx, hy, 300, EASE.act); });   // the landing flare, wings up
-      later(860, ()=>{ f.hung = true; friendPose("tuck"); });   // the wings fold as her feet take hold, before they could reach you
+      setFriend(p1[0], p1[1], 700, EASE.drift);   // a wingspan out from you: the spread wings stay clear
+      if(fp){
+        const p2 = at2(fp.land);
+        later(700, ()=>{ friendPose("flare"); setFriend(p2[0], p2[1], 160, EASE.act); });   // the landing flare, clear of you
+        later(860, ()=>{ f.hung = true; friendPose("tuck"); setFriend(hx, hy, 140, EASE.act); });   // wings folded, her feet take the perch
+      } else {
+        later(700, ()=>{ friendPose("flare"); setFriend(hx, hy, 300, EASE.act); });   // the landing flare, wings up
+        later(860, ()=>{ f.hung = true; friendPose("tuck"); });   // the wings fold as her feet take hold, before they could reach you
+      }
       later(1000, ()=>{
         end();
         addFx({kind:"drops", at:performance.now() + 60, life:1000, n:8, gap:65, travel:520, r:3.2, sag:18,

@@ -694,3 +694,39 @@
   .gpage.theme-bat .wyd-net .nf-gift-slot, .gpage.theme-bat .wyd-net .nf-gift-thread{ transition:none; }
   .gpage.theme-bat .wyd-net .nf-gift-drop{ animation:none; }
 }
+
+/* 17. The leftover sweep (12/8): paint only (color, border, radius, background, font), no new words, no size that makes a
+   scene taller. Meaning colors: warning or bad news = blood red, emphasis = cream, quiet = cream at lower alpha.
+   The sweep's list of what needs more than paint: build_nightflight/revamp_2026-12/sweep/leftovers.md. ---- */
+/* the two line tokens were navy-blue (#24375a, #36507a): the leaderboard table and its select, the closed
+   panels under the game, the sound switches and the beg wait's roost box. Now ink mixed with cream. */
+.gpage.theme-bat{ --g-line:color-mix(in srgb, var(--nf-cream) 14%, var(--nf-ink)); --g-line2:color-mix(in srgb, var(--nf-cream) 24%, var(--nf-ink)); }
+/* the give bar's warning ("some of this would be wasted") was amber: a light blood red (5.8:1 on the ink); the
+   bond-cap note beside it is quiet */
+.gpage.theme-bat .nf-spill{ color:color-mix(in srgb, var(--nf-red) 62%, var(--nf-cream)); }
+.gpage.theme-bat .nf-spill.nf-bondcap{ color:var(--nf-cream-2); }
+/* the dawn's tabs and "Her story" / "Roost details" kept an amber keyboard ring */
+.gpage.theme-bat .nf-tabs button:focus-visible, .gpage.theme-bat .nf-about:focus-visible{ outline-color:var(--nf-cream); }
+/* square corners on the boxes that kept a round one (the HUD's year and event coins and the end card's seals and
+   moons stay round: they are discs, not boxes) */
+.gpage.theme-bat .wyd-riskbar, .gpage.theme-bat .wyd-winbar, .gpage.theme-bat #wyd-lbsrc, .gpage.theme-bat .wyd-sheet .wyd-ev,
+.gpage.theme-bat .wyd-sw .sw-track, .gpage.theme-bat .wyd-sw .sw-knob{ border-radius:0; }
+/* the small labels (HUD, the standoff's odds) were uppercase at 8 to 9 px: sentence case at the same size reads
+   better and takes less width */
+.gpage.theme-bat .wyd-ghud .gl, .gpage.theme-bat .wyd-ghud .wyd-of, .gpage.theme-bat .wyd-verbs .gl{ text-transform:none; letter-spacing:.02em; }
+/* the roost card's trade: a number keeps its next word on its line (bat-game.js roostDetail wraps the pair) */
+.gpage.theme-bat .nf-nb{ white-space:nowrap; }
+/* the dawn gift (part 2d): the groom mark gets an ink ring and an ink center, so it reads on the cream fill and
+   on the faint thread alike */
+.gpage.theme-bat .nf-partner .wyd-bar{
+  --thumb-groom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Ccircle cx='8' cy='11' r='6.3' fill='%23ece6d6' stroke='%230b1221' stroke-width='2.4'/%3E%3Ccircle cx='8' cy='11' r='2.1' fill='%230b1221'/%3E%3C/svg%3E"); }
+/* on a phone the drops on the roost picture were about 5 px wide: 1.4 times that (the drop's own center stays put,
+   so the row still ends short of your wing and her body) */
+@media (max-width:600px){ .gpage.theme-bat .wyd-net-flat .nf-gift-drop{ scale:1.4; } }
+/* the crowded dawn (part 2e): the names drawn again above every bat (bat-game.js netSvg .nf-labtop), styled as the
+   node labels are */
+.gpage.theme-bat .wyd-net .nf-labtop text{ font-family:var(--f-ui); font-size:11px; font-weight:600; fill:var(--nf-cream); text-anchor:middle;
+  pointer-events:none; paint-order:stroke; stroke:var(--nf-ink); stroke-width:3px; }
+.gpage.theme-bat .wyd-net .nf-labtop text.small{ font-size:8.5px; opacity:.85; }
+.gpage.theme-bat .wyd-net-flat .nf-labtop text{ font-size:14px; }
+.gpage.theme-bat .wyd-net-flat .nf-labtop text.small{ font-size:11px; }
