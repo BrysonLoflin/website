@@ -691,7 +691,7 @@ function popupHost(){
   m = document.createElement("div");
   m.id = "wyd-modal"; m.className = "wyd-modal"; m.hidden = true;
   m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-labelledby", "wyd-modal-title");
-  m.innerHTML = `<div class="wyd-modal__card"><button type="button" class="wyd-modal__x" id="wyd-modal-x" aria-label="${esc(COPY.popClose)}">✕</button><p class="wyd-modal__kicker" id="wyd-modal-kicker"></p><h3 id="wyd-modal-title"></h3>
+  m.innerHTML = `<div class="wyd-modal__card"><button type="button" class="wyd-modal__x" id="wyd-modal-x" aria-label="${esc(COPY.popClose)}">✕</button><div class="nf-popart" id="wyd-modal-art" aria-hidden="true" hidden></div><p class="wyd-modal__kicker" id="wyd-modal-kicker"></p><h3 id="wyd-modal-title"></h3>
     <div class="wyd-modal__body" id="wyd-modal-body"></div>
     <div class="wyd-choices"><button type="button" class="btnx btnx--solid" id="wyd-ok">${COPY.popOk}</button></div></div>`;
   (document.getElementById("wyd-play") || document.body).appendChild(m);
@@ -701,6 +701,12 @@ function popupHost(){
   m.addEventListener("keydown", e=>{ if(e.key === "Escape"){ e.preventDefault(); closePopup(); } });
   return m;
 }
+/* revamp 12/8 (visual audit row 12): two families of card, by kind. A MOMENT (something happened to you) is a
+   cream paper card with the event's silhouette large in a picture band (#wyd-modal-art, aria-hidden); a
+   REFERENCE (you asked to read something) is a flat ink card. Paint and motion: nf-skin.css section 18. The band
+   shows the icon the popup already carries (its event card's icon, or spec.art), else the kind's own pick. */
+const POP_MOMENT = new Set(["event", "hazard", "dawnev", "year", "season", "rival", "mate", "share", "groom"]);
+const POP_ART = {event:"❔", season:"\u{1F317}", rival:"\u{1F620}", mate:"\u{1F987}", share:"\u{1FA78}", groom:"♥"};
 function popup(spec){ POPQ.push(spec); if(!POP_OPEN) nextPopup(); }
 function nextPopup(){
   const spec = POPQ.shift();
@@ -711,6 +717,12 @@ function nextPopup(){
   m.querySelector("#wyd-modal-kicker").innerHTML = spec.kicker || "";
   const t = m.querySelector("#wyd-modal-title"); t.innerHTML = spec.title || ""; t.hidden = !spec.title;
   m.querySelector("#wyd-modal-body").innerHTML = spec.body || "";
+  const card = m.querySelector(".wyd-modal__card"), art = m.querySelector("#wyd-modal-art"), moment = POP_MOMENT.has(spec.kind);
+  const ic = moment && m.querySelector("#wyd-modal-body .wyd-evcard__icon");
+  const glyph = moment ? (spec.art || (ic ? ic.textContent.trim() : "") || POP_ART[spec.kind] || "") : "";
+  if(art){ art.textContent = glyph; art.hidden = !glyph; }
+  card.classList.toggle("nf-pop-moment", moment); card.classList.toggle("nf-pop-ref", !moment);
+  card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";   // a queued card plays its entrance again
   m.hidden = false;
   if(spec.sound) sfx(spec.sound);
   const ok = m.querySelector("#wyd-ok");
@@ -736,7 +748,7 @@ function seasonPopup(G){ popup({kind:"season", kicker: COPY.seasonHead, title: "
 /* a surprise the night it lands (sound), or again from its icon (silent) */
 function eventPopup(G, ev, again){
   const E = EVENTS[ev.key], K = cap(ev.key), h = eventHud(ev);
-  if(!ev.fired || !ev.text){ popup({kind:"event", kicker: fill(COPY.evHeader, {night: ev.night}), title: h.title, body: `<p class="wyd-story">${esc(h.sub)}</p>`}); return; }
+  if(!ev.fired || !ev.text){ popup({kind:"event", art: E.icon, kicker: fill(COPY.evHeader, {night: ev.night}), title: h.title, body: `<p class="wyd-story">${esc(h.sub)}</p>`}); return; }
   popup({kind:"event", kicker: again ? fill(COPY.evHeader, {night: ev.night}) : fill(COPY.evPopKicker, {night: ev.night}), title: COPY["ev" + K + "Title"], sound: again ? null : "event",
          body: `${evCard(E.icon, "", ev.text)}${again ? "" : `<p class="wyd-story wyd-modal__note">${COPY.evPopIcons}</p>`}`});
 }
@@ -761,7 +773,7 @@ function hazardLines(G, hz){
 function hazardPopup(G, hz){
   const lines = hazardLines(G, hz);
   if(!lines.length) return;
-  popup({kind:"hazard", kicker: COPY.hzKicker, title: hz.sick && hz.hurt ? COPY.hzHeadBoth : hz.sick ? COPY.hzHeadSick : hz.hurt ? COPY.hzHeadHurt : COPY.hzHeadHealed,
+  popup({kind:"hazard", art: hz.sick ? "\u{1F912}" : hz.hurt ? "\u{1FA79}" : "✚", kicker: COPY.hzKicker, title: hz.sick && hz.hurt ? COPY.hzHeadBoth : hz.sick ? COPY.hzHeadSick : hz.hurt ? COPY.hzHeadHurt : COPY.hzHeadHealed,
          body: `<p class="wyd-story wyd-hazard">${lines.map(esc).join(" ")}</p>`});
 }
 const DE_ICON = {squabble:"💢", pup:"🐣", stranger:"🦇", coldsnap:"❄"};
