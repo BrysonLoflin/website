@@ -41,6 +41,26 @@
 (function(){
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
+/* ── STAGE B (picked by Bryson 12/10 from the 12/8 mock): the big moon backdrop. Flat ink sky and ground, a very
+   large cream moon low behind the herd or the roost (as on the title card), ink cut-outs in front. The stage root
+   gets the class nf-stage-b; its CSS is section 19 of nf-skin.css. Every paint the CSS cannot reach (the sky stops,
+   the hill fills, the canvas fog, fireflies, rain, grain and tints, the effect colors) is read from STAGE_PAINT.
+   ?stage=blue shows the old blue stage (for before and after pictures only). The A and C mock code is gone; the
+   patches stay in build_nightflight/revamp_2026-12/stage_mock/. ── */
+const STAGE_OPT = (()=>{
+  try{ return (new URLSearchParams(location.search).get("stage") || "").toLowerCase() === "blue" ? "" : "b"; }
+  catch(e){ return "b"; }
+})();
+const INK_RGB = [11, 18, 33], CREAM_RGB = [236, 230, 214];
+/* t = the cream share in an ink and cream mix (0 = night ink, 1 = moon cream) */
+const mixHex = t=> "#" + INK_RGB.map((v, i)=> Math.round(v + (CREAM_RGB[i] - v) * t).toString(16).padStart(2, "0")).join("");
+const STAGE_PAINT = {
+  /* B. sky and ground flat ink; the moon is drawn by bigMoon() in mount */
+  b: {sky:[mixHex(0), mixHex(0), mixHex(0)], skyStorm:[mixHex(0), mixHex(0), mixHex(0)],
+      planes:[mixHex(0), mixHex(0), mixHex(0)], planesStorm:[mixHex(0), mixHex(0), mixHex(0)],
+      hole:mixHex(.08), fog:"236,230,214", fogK:.3, fly:"236,230,214", rain:"236,230,214", rainK:1,
+      tint:{dusk:[236,230,214,.04], dawn:[236,230,214,.05]}, lift:"236,230,214", grain:null},
+}[STAGE_OPT] || null;
 /* P25 finding 2: the tag under an occupied animal used to read "· occupied", which players read
    as "taken". The sentence lives in bat-copy.js like every other line the player can read. */
 const OCC_TAG = ()=> (typeof COPY !== "undefined" && COPY.occTag) || "";
@@ -120,6 +140,10 @@ const HIT = {
   big:    {ring:54, ringLife:560, ringW:4.5, n:28, life:720, speed:.28, w:.85, shake:8,  shakeMs:440, punch:.06, flash:.28},
 };
 const PAPER = "#ece6d6", GOLD = "#f2c46d", GREEN = "#67c09b", CRIMSON = "#c6303c", DUST = "#8ea0bf";
+/* STAGE B: the effect colors in the inks (the gold flash and green motes become cream, the dust a cream mix;
+   the blood drops stay blood red) */
+const FX_GOLD = STAGE_PAINT ? PAPER : GOLD, FX_GREEN = STAGE_PAINT ? PAPER : GREEN;
+const FX_DUST = STAGE_PAINT ? mixHex(.6) : DUST, FX_CRIMSON = CRIMSON;
 /* REVAMP 12/8 (visual audit row 2): the wing-off on a phone (slice host). The bar runs closer in (bar), and
    the camera eases back (result) BEFORE the result plays, so the knock-back stays in the narrow frame (the
    reason P38 held about 1.25x there). Laptops keep the P38 punch-in (faceoffZ). */
@@ -244,10 +268,12 @@ const PLANES = [
   [392, 16, 9, 2.1, 2.0, "#243b60", "#1b2a42"],
   [452, 7, 21, 1.2, 1.6, "#172a47", "#121f35"],
 ];
-function planes(storm){
-  return PLANES.map(p=>{
+function planes(storm, only){
+  return PLANES.map((p, i)=>{
+    if(only && !only.includes(i)) return "";   // STAGE B: draws the far ridge behind the moon, the rest in front
     const d = deckle(p[0], p[1], p[2], p[3], p[4]);
-    return `<g class="wst-plane">` +
+    if(STAGE_PAINT) p = p.slice(0, 5).concat([STAGE_PAINT.planes[i], STAGE_PAINT.planesStorm[i]]);
+    return `<g class="wst-plane wst-plane${i}">` +
       `<path d="${d.fill}" fill="#03060c" opacity=".22" transform="translate(0,-6)"/>` +
       `<path d="${d.fill}" fill="#03060c" opacity=".32" transform="translate(0,-2.5)"/>` +
       `<path d="${d.fill}" fill="${storm ? p[6] : p[5]}"/><path class="wst-edge" d="${d.edge}"/></g>`;
@@ -397,7 +423,7 @@ const SNAG_PERCH = {x:215.25, y:388};   // where the player bat hangs at dusk (u
    scale on the roost pick, where a slot is 240 units wide; dx = the shift of the home roost alone on the stage; top and w = the silhouette's top y and
    width (the circling bat stays over them). The main shape keeps class wst-snag (run-p5
    checks for it). */
-const HOLE = "#22375a";
+const HOLE = STAGE_PAINT ? STAGE_PAINT.hole : "#22375a";   // STAGE B: the openings in the culvert and the barn
 const HANG_TOP = SPR.poses.sil_hang.ay * SPR_SCALE.hang;   // the hang sprite's top (the feet) above its anchor, 22.4
 /* the roost pick on a phone scales the row down (k to .42): the player bat scales with it, but not below this,
    so it stays readable on a small screen (chosen from phone pictures) */
@@ -438,6 +464,8 @@ const TINT = {
   night: {top:[168,104,62,0],   lift:0},
   dawn:  {top:[196,140,88,.12], lift:.06},
 };
+/* STAGE B: the dusk and dawn tints in the inks */
+if(STAGE_PAINT){ TINT.dusk.top = STAGE_PAINT.tint.dusk; TINT.night.top = STAGE_PAINT.tint.dusk.slice(0, 3).concat([0]); TINT.dawn.top = STAGE_PAINT.tint.dawn; }
 
 /* meet / slice follows the SAME media query as the CSS height rule (.wyd-stage at
    max-width:600px in wyd.css), so the JS framing and the CSS height never disagree */
@@ -501,7 +529,7 @@ function mount(host, opts){
 
   /* ── DOM ── */
   const root = document.createElement("div");
-  root.className = "wyd-stage" + (reduced ? " wst-static" : "");
+  root.className = "wyd-stage" + (reduced ? " wst-static" : "") + (STAGE_OPT ? " nf-stage-" + STAGE_OPT : "");   // STAGE B switch
   root.setAttribute("role", "img");
   root.setAttribute("aria-label", "Night over the pasture");
   root.dataset.moon = moon; root.dataset.storm = storm ? "1" : "0"; root.dataset.far = far ? "1" : "0";
@@ -519,7 +547,9 @@ function mount(host, opts){
   const moonShape = moon === "bright"
     ? `<circle cx="790" cy="120" r="${moonR}"/>`
     : `<path d="M790,${120 - moonR} A${moonR},${moonR} 0 0 1 790,${120 + moonR} A${moonR * .28},${moonR} 0 0 1 790,${120 - moonR} Z"/>`;
-  const moonG = moon === "dark" ? "" :
+  /* STAGE B: the small moon is not drawn; bigMoon below takes its place */
+  const moonG = STAGE_OPT === "b" ? "" :
+    moon === "dark" ? "" :
     `<g class="wst-moon" opacity="${moonOp}">
       <g transform="translate(3,4)" class="wst-moonshadow">${moonShape}</g>
       <g class="wst-moondisc">${moonShape}</g>
@@ -531,6 +561,22 @@ function mount(host, opts){
   const clouds = cl("wst-drift1", CLOUD1) + cl("wst-drift2", CLOUD2) +
     (storm ? cl("wst-cloud-storm wst-drift2", `<g transform="translate(-60,-24) scale(1.15,1)">${CLOUD1}${CLOUD2}</g>`) +
              cl("wst-cloud-storm wst-drift1", `<g transform="translate(220,-60) scale(1.3,1.1)">${CLOUD1}</g>`) : "");
+  /* STAGE B: the big moon, low behind the herd (or the roost row, or your home roost), cut by the ground ridge.
+     1. Full moon: the whole disc cream. Half moon: the lit part cream, the rest ink with a faint cream outline.
+        No moon: only the faint outline ring, and a faint cream haze along the horizon so the silhouettes still read.
+     2. Storm: the disc dims (the same moonOp as today) and two ink cloud bands cross it; the rain is cream (canvas). */
+  let bigMoon = "", bigHaze = "", bigBands = "";
+  if(STAGE_OPT === "b"){
+    const cs = Object.values(cows), bx = cs.length ? cs.reduce((a, c)=> a + c.x, 0) / cs.length : (roostsIn ? VW / 2 : PERCH.x + 30);
+    const cx = Math.round(Math.max(roostsIn ? 0 : 200, Math.min(760, bx))), cy = 352, r = roostsIn ? 300 : 285;
+    const lit = moon === "bright" ? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`
+      : `<path d="M${cx},${cy - r} A${r},${r} 0 0 1 ${cx},${cy + r} A${r * .28},${r} 0 0 1 ${cx},${cy - r} Z"/>`;
+    bigMoon = `<g class="wst-moon wst-bigmoon" opacity="${storm ? .45 : 1}">` +
+      `<circle class="wst-bigring" cx="${cx}" cy="${cy}" r="${r}"/>` +
+      (moon === "dark" ? "" : `<g class="wst-moondisc">${lit}</g>`) + `</g>`;
+    if(moon === "dark") bigHaze = `<rect class="wst-haze" x="-1400" y="${cy - 170}" width="3760" height="160" fill="url(#wst-haze-${u})"/>`;
+    if(storm) bigBands = cl("wst-cloud-storm wst-drift1", `<path d="${cloud(cx - 280, cy - 92, 560, 1.7)}"/><path d="${cloud(cx - 170, cy - 30, 440, 1.2)}"/>`);
+  }
   const back = document.createElementNS(NS, "svg");
   back.setAttribute("class", "wst-back");
   back.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
@@ -539,9 +585,13 @@ function mount(host, opts){
   back.innerHTML = `
     <defs>
       <linearGradient id="wst-sky-${u}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${SKY_Y2}">
-        <stop offset="0"   stop-color="${storm ? "#0c121d" : "#101a2e"}"/>
-        <stop offset="${SKY_MID}" stop-color="${storm ? "#18243a" : "#22385a"}"/>
-        <stop offset="1"   stop-color="${storm ? "#2b3c58" : "#4f6f99"}"/>
+        <stop offset="0"   stop-color="${STAGE_PAINT ? STAGE_PAINT[storm ? "skyStorm" : "sky"][0] : storm ? "#0c121d" : "#101a2e"}"/>
+        <stop offset="${SKY_MID}" stop-color="${STAGE_PAINT ? STAGE_PAINT[storm ? "skyStorm" : "sky"][1] : storm ? "#18243a" : "#22385a"}"/>
+        <stop offset="1"   stop-color="${STAGE_PAINT ? STAGE_PAINT[storm ? "skyStorm" : "sky"][2] : storm ? "#2b3c58" : "#4f6f99"}"/>
+      </linearGradient>
+      <linearGradient id="wst-haze-${u}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="rgba(236,230,214,0)"/>
+        <stop offset="1" stop-color="rgba(236,230,214,.3)"/>
       </linearGradient>
       <radialGradient id="wst-moonglow-${u}" cx=".5" cy=".5" r=".5">
         <stop offset="0"  stop-color="rgba(240,235,215,.55)"/>
@@ -554,10 +604,11 @@ function mount(host, opts){
     <g class="wst-pan wst-pan-back">
     <g class="wst-stars">${stars}</g>
     <circle class="wst-halo" cx="790" cy="120" r="150" fill="url(#wst-moonglow-${u})" opacity="${haloOp}"/>
+    ${STAGE_OPT === "b" ? `<g class="wst-land" transform="translate(0,${DY})">${planes(storm, [0])}</g>${bigMoon}${bigHaze}` : ""}
     ${moonG}
-    ${clouds}
+    ${clouds}${bigBands}
     <g class="wst-land" transform="translate(0,${DY})">
-      ${planes(storm)}
+      ${STAGE_OPT === "b" ? planes(storm, [2]) : planes(storm)}
     </g>
     </g>
     </g>`;
@@ -923,7 +974,8 @@ function mount(host, opts){
       const x = f.x + Math.sin(t*0.07 + f.ph)*40 + Math.sin(t*0.013*f.v)*60;
       const y = f.y + Math.sin(t*0.11 + f.ph)*4;
       const gr = ctx.createRadialGradient(x, y, 0, x, y, f.rx);
-      gr.addColorStop(0, `rgba(150,175,205,${f.a})`); gr.addColorStop(1, "rgba(150,175,205,0)");
+      const fc = STAGE_PAINT ? STAGE_PAINT.fog : "150,175,205", fa = STAGE_PAINT ? f.a * STAGE_PAINT.fogK : f.a;   // STAGE B
+      gr.addColorStop(0, `rgba(${fc},${fa})`); gr.addColorStop(1, `rgba(${fc},0)`);
       ctx.fillStyle = gr;
       ctx.save(); ctx.translate(x, y); ctx.scale(1, f.ry/f.rx); ctx.beginPath();
       ctx.arc(0, 0, f.rx, 0, 6.2832); ctx.fill(); ctx.restore();
@@ -933,9 +985,9 @@ function mount(host, opts){
       const a = Math.max(0, Math.sin(t*f.w + f.ph));
       if(a < .05) continue;
       const x = f.x + Math.sin(t*0.23 + f.ph)*f.vx, y = f.y + Math.cos(t*0.19 + f.ph)*f.vy;
-      ctx.fillStyle = `rgba(232,173,100,${(a*a*.85).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${STAGE_PAINT ? STAGE_PAINT.fly : "232,173,100"},${(a*a*.85).toFixed(3)})`;
       ctx.beginPath(); ctx.arc(x, y, f.r, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = `rgba(232,173,100,${(a*a*.18).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${STAGE_PAINT ? STAGE_PAINT.fly : "232,173,100"},${(a*a*.18).toFixed(3)})`;
       ctx.beginPath(); ctx.arc(x, y, f.r*3, 0, 6.2832); ctx.fill();
     }
     ctx.restore();
@@ -945,7 +997,7 @@ function mount(host, opts){
       for(const r of rain){
         r.y += r.v*dt; r.x += r.v*dt*0.18;
         if(r.y > VH + 30){ r.y = rnd(-60, -10); r.x = rnd(vbX - 80, vbX + vbW + 40); }
-        ctx.strokeStyle = `rgba(190,215,235,${r.a})`;
+        ctx.strokeStyle = STAGE_PAINT ? `rgba(${STAGE_PAINT.rain},${Math.min(1, r.a * STAGE_PAINT.rainK)})` : `rgba(190,215,235,${r.a})`;
         ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.l*0.18, r.y - r.l); ctx.stroke();
       }
     }
@@ -960,7 +1012,7 @@ function mount(host, opts){
       g.addColorStop(1, `rgba(${top[0]|0},${top[1]|0},${top[2]|0},0)`);
       ctx.fillStyle = g; ctx.fillRect(-VW, -VH, VW*3, VH*3);
     }
-    if(lift > .002){ ctx.fillStyle = `rgba(200,210,230,${lift.toFixed(3)})`; ctx.fillRect(-VW, -VH, VW*3, VH*3); }
+    if(lift > .002){ ctx.fillStyle = `rgba(${STAGE_PAINT ? STAGE_PAINT.lift : "200,210,230"},${lift.toFixed(3)})`; ctx.fillRect(-VW, -VH, VW*3, VH*3); }
     // grain, very light
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if(!grainPat) grainPat = ctx.createPattern(grain, "repeat");
@@ -1164,7 +1216,7 @@ function mount(host, opts){
     /* 12/8 (audit row 4, PLAN item 7): a short stream of blood drops along a curve from (x0, y0) to (x1, y1),
        sagging by o.sag: o.n drops, one every o.gap ms, each crossing in o.travel ms. Flat blood red, no glow. */
     drops(o, d){
-      fxc.save(); fxc.fillStyle = CRIMSON;
+      fxc.save(); fxc.fillStyle = FX_CRIMSON;
       for(let i = 0; i < o.n; i++){
         const t = (d - i * o.gap) / o.travel; if(t < 0 || t > 1) continue;
         const k = ioCubic(t), u = 1 - k;
@@ -1251,7 +1303,7 @@ function mount(host, opts){
     if(L.ring) addFx({kind:"ring", at:now, life:L.ringLife, x, y, maxR:L.ring, width:L.ringW, color:o.ring || PAPER, squash:o.squash});
     if(L.n) addFx({kind:"sparks", at:now, life:L.life, x, y, n:L.n, speed:L.speed, width:L.w, gravity:.00035,
                    color:o.color || PAPER, hot:o.hot || "#fff6dc", spread:o.spread, seed:seed()});
-    if(o.dust) addFx({kind:"dust", at:now, life:800, x, y: y + (o.dustDy || 0), n:12, speed:.12, size:9, alpha:.42, color:DUST, seed:seed()});
+    if(o.dust) addFx({kind:"dust", at:now, life:800, x, y: y + (o.dustDy || 0), n:12, speed:.12, size:9, alpha:.42, color:FX_DUST, seed:seed()});
     if(L.flash) addFx({kind:"flash", at:now, life:220, peak:L.flash});
     const amp = o.shake || L.shake;
     if(amp) SHK.push({at:now, amp, dur:L.shakeMs + (o.shake ? 80 : 0), s:Math.random() * 100});
@@ -1547,7 +1599,7 @@ function mount(host, opts){
       puff.classList.remove("wst-go"); void puff.getBoundingClientRect(); puff.classList.add("wst-go");
       /* P38 (PLAN item 5): the dust and the shake land ON the thud frame (the shake used to fire at the
          kick, before the bat had even left the cow) */
-      hit(x, y + 6, "small", {dust:true, ring:DUST, squash:.35, shake:5});   // kicked off is a medium beat (PLAN restraint rule): one shake
+      hit(x, y + 6, "small", {dust:true, ring:FX_DUST, squash:.35, shake:5});   // kicked off is a medium beat (PLAN restraint rule): one shake
       st.pose("tuck");
     },
     /* the cow's resident rig: show it in a pose (tuck | flare | flap), or hide it */
@@ -1582,6 +1634,22 @@ function mount(host, opts){
       if(aria || text) root.setAttribute("aria-label", aria || text);
       if(!text) return;
       later(60, ()=>{ cap.textContent = text; cap.classList.add("wst-on"); });
+    },
+    /* 12/10 (PLAN #3): the wing-off intro card over the stage. Letterbox bars close in, the title slams onto the
+       hit frame, then all of it lifts away. full = the first wing-off of a run (1.5 s), else the quick one (0.65 s);
+       reduced motion = a short fade. Pointer events pass through, so the bar under the stage is live at once.
+       Words from bat-copy.js (woIntro, woIntroSub). */
+    introCard(title, sub, full){
+      if(dead || !title) return;
+      const old = root.querySelector(".nf-woin"); if(old) old.remove();
+      const c = document.createElement("div");
+      c.className = "nf-woin " + (full ? "nf-woin-full" : "nf-woin-quick");
+      c.setAttribute("aria-hidden", "true");
+      c.innerHTML = `<i class="nf-wol nf-wol-t"></i><i class="nf-wol nf-wol-b"></i><div class="nf-woin-w"><p class="nf-woin-t"></p>${sub ? `<p class="nf-woin-s"></p>` : ""}</div>`;
+      c.querySelector(".nf-woin-t").textContent = title;
+      if(sub) c.querySelector(".nf-woin-s").textContent = sub;
+      root.appendChild(c);
+      later(full ? 1500 : 650, ()=> c.remove());
     },
     /* ── the cow board (P4) ── */
     /* choice mode: cows become buttons (role, tabindex, hover / focus halo, tags on desktop);
@@ -1730,7 +1798,7 @@ function mount(host, opts){
       if(dead) return;
       puff.setAttribute("transform", `translate(${gx},${gy + 8})`);
       puff.classList.remove("wst-go"); void puff.getBoundingClientRect(); puff.classList.add("wst-go");
-      hit(gx, gy + 6, "small", {dust:true, ring:DUST, squash:.35});
+      hit(gx, gy + 6, "small", {dust:true, ring:FX_DUST, squash:.35});
       st.pose("tuck");
       if(c) setRival(id, "tuck");
       zoomHold = 0; zoomOut(900, true);
@@ -1749,8 +1817,8 @@ function mount(host, opts){
       fightId = null; barZoom = false; releaseStatic();
       if(fight){
         const p = between(id), a = resAt(id);
-        hit(p.x, p.y, "big", {color:GOLD, ring:PAPER});
-        addFx({kind:"motes", at:performance.now() + 120, life:1400, x:a.x, y:a.y, n:9, color:GREEN, seed:seed()});
+        hit(p.x, p.y, "big", {color:FX_GOLD, ring:PAPER});
+        addFx({kind:"motes", at:performance.now() + 120, life:1400, x:a.x, y:a.y, n:9, color:FX_GREEN, seed:seed()});
         trail(r, a.x, a.y, 1500, PAPER, 2);
         zoomHold = performance.now() + 700;
         later(700, ()=> zoomOut(1100, true));
@@ -1816,8 +1884,8 @@ function mount(host, opts){
       await st.batTo(x0 + 18, y0 + 6, 80, EASE.act);
       if(dead) return;
       const p = between(id);
-      if(how === "in") hit(p.x, p.y, "medium", {color:GOLD, ring:GOLD});
-      else hit(p.x, p.y, "small", {dust:true, ring:DUST});
+      if(how === "in") hit(p.x, p.y, "medium", {color:FX_GOLD, ring:FX_GOLD});
+      else hit(p.x, p.y, "small", {dust:true, ring:FX_DUST});
       await st.batTo(x0, y0, 220, EASE.soft);
     },
     /* the wait beat: the resident's feeding bead pulses at half speed */

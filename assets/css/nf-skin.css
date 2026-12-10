@@ -351,7 +351,7 @@
 .gpage.theme-bat .wst-w-head{ font-family:var(--nf-display); font-weight:700; font-size:clamp(1.6rem, 3.4vw, 3rem); line-height:1;
   letter-spacing:.01em; color:var(--nf-cream); }
 .gpage.theme-bat .wst-w-num{ font-family:var(--nf-display); font-weight:700; font-size:clamp(2.6rem, 5.4vw, 4.6rem); line-height:.95;
-  margin-top:.12em !important; color:var(--nf-red); font-variant-numeric:tabular-nums; }
+  margin-top:.12em !important; color:#e65a64; font-variant-numeric:tabular-nums; }   /* 12/10: a lighter blood red, 5.3:1 on ink (was 3.5:1) */
 .gpage.theme-bat .wst-w-line{ font-size:.82rem; line-height:1.3; color:var(--nf-cream-2); max-width:34em; }
 /* the death card: the head large in the display face and the chance as one big number with its sentence small
    (phones, and a laptop whose stage stepped aside). While the stage shows the same words (host[data-words]),
@@ -359,7 +359,7 @@
 .gpage.theme-bat #wyd-scene h3.nf-endhead{ font-family:var(--nf-display); font-weight:700; font-size:2rem; line-height:1;
   letter-spacing:.01em; margin:.15rem 0 .25rem; }
 .gpage.theme-bat #wyd-scene .nf-odds{ display:flex; align-items:center; gap:.65rem; margin:.1rem 0 .35rem; }
-.gpage.theme-bat #wyd-scene .nf-odds-n{ font-family:var(--nf-display); font-weight:700; font-size:2.6rem; line-height:.9; color:var(--nf-red); }
+.gpage.theme-bat #wyd-scene .nf-odds-n{ font-family:var(--nf-display); font-weight:700; font-size:2.6rem; line-height:.9; color:#e65a64; }   /* 12/10: same lighter red as .wst-w-num */
 .gpage.theme-bat #wyd-scene .nf-odds .wyd-chips{ margin:0; }
 .gpage.theme-bat #wyd-scene .nf-odds .wyd-ptag.hot{ background:none; border:0; padding:0; color:var(--nf-cream-2); font-weight:400;
   text-transform:none; letter-spacing:0; font-size:.84rem; line-height:1.3; white-space:normal; }
@@ -853,3 +853,65 @@
 @media (prefers-reduced-motion:reduce){
   .gpage.theme-bat .wyd-modal__card.nf-pop-moment, .gpage.theme-bat .wyd-modal__card.nf-pop-ref{ animation:nf-popfade .16s var(--e-act, cubic-bezier(.2,.9,.3,1)) both; }
 }
+
+/* 19. STAGE B (Bryson's pick 12/10 from the 12/8 mock): the big moon backdrop. Flat ink sky and ground, a very large
+   cream moon low behind the herd or the roost, ink cut-outs in front. bat-stage.js puts the class nf-stage-b on the
+   stage root (?stage=blue drops it, for before and after pictures only). The sky stops, the hill fills and the canvas
+   colors are in bat-stage.js STAGE_PAINT. ---- */
+.gpage.theme-bat .wyd-stage.nf-stage-b{ background:var(--nf-ink); --wst-sil:#070b13; --wst-moon:var(--nf-cream);
+  --wst-rim:#92918e;                                                   /* ink + 60% cream: the thin rim that carries a no-moon night */
+  --nf-moonrim:#707172; }                                              /* ink + 45% cream: the rim light on the animals and the trees */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-star{ fill:var(--nf-cream); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-edge{ stroke:var(--nf-cream); opacity:.6; }
+.gpage.theme-bat .wyd-stage.nf-stage-b[data-storm="1"] .wst-edge{ opacity:.35; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-lip{ fill:var(--nf-ink); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-crater{ fill:var(--nf-ink); opacity:.1; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-hollow{ stroke:var(--wst-rim); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-puff circle{ fill:var(--nf-cream); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-eye{ fill:var(--nf-cream); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-halo{ display:none; }
+/* the moon's unlit part (and the whole disc on a no-moon night) is a faint lighter ink, so a silhouette in front of it
+   still has an edge; the cream ring marks the disc */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-bigring{ fill:#1d2331; stroke:rgba(236,230,214,.34); stroke-width:1.6; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cloud{ fill:var(--nf-ink); opacity:.94; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cloud .wst-cloudshadow{ display:none; }
+/* the trees are baked in the inks (assets/img/stage, ink with a grey moon rim); the animals get the same rim light
+   as a 1 px glow, so they read on the ink sky at every moon phase */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cow use.wst-cowsil{
+  filter:drop-shadow(0 0 .6px var(--wst-rim)) drop-shadow(0 0 .5px var(--nf-moonrim)); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cow use.wst-cowshadow{ display:none; }
+/* the words over the stage sit on cream (the disc) or on ink (the sky): a solid ink outline carries both */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cow .wst-tag, .gpage.theme-bat .wyd-stage.nf-stage-b .wst-roostpick .wst-tag{
+  paint-order:stroke; stroke:var(--nf-ink); stroke-width:6px; stroke-linejoin:round; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cow .wst-tag{ fill:var(--nf-cream); }
+/* on a phone the caption can sit on the cream disc: an ink plate behind it */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cap{ background:var(--nf-ink); padding:2px 7px; text-shadow:none; }
+
+/* 20. The wing-off intro card (12/10, PLAN #3; words are a DRAFT for Bryson): bat-stage.js introCard() puts .nf-woin
+   over the stage for 1.5 s (the first wing-off of a run) or 0.65 s (later ones). Ink letterbox bars close in, the
+   title slams onto the hit frame with a blood red rule under it, then all of it lifts away. No pointer events: the bar
+   under the stage is live at once. ---- */
+.gpage.theme-bat .nf-woin{ position:absolute; inset:0; pointer-events:none; z-index:6; overflow:hidden; }
+.gpage.theme-bat .nf-wol{ position:absolute; left:0; right:0; height:16%; background:var(--nf-ink); }
+.gpage.theme-bat .nf-wol-t{ top:0; transform-origin:top; }
+.gpage.theme-bat .nf-wol-b{ bottom:0; transform-origin:bottom; }
+.gpage.theme-bat .nf-woin-w{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.gpage.theme-bat .nf-woin-t{ margin:0; font-family:var(--nf-display); font-weight:700; text-transform:uppercase; letter-spacing:.02em;
+  font-size:clamp(2rem, 4.6vw, 4rem); line-height:1; color:var(--nf-cream); transform:rotate(-2deg);
+  text-shadow:.05em .06em 0 rgba(0,0,0,.55); padding-bottom:.12em; border-bottom:.08em solid var(--nf-red); }
+.gpage.theme-bat .nf-woin-s{ margin:.45em 0 0; font-family:var(--nf-display); font-weight:700; text-transform:uppercase;
+  letter-spacing:.06em; font-size:clamp(.8rem, 1.6vw, 1.1rem); color:var(--nf-cream); }
+.gpage.theme-bat .nf-woin-full .nf-wol{ animation:nf-wol-full 1.5s var(--e-act, cubic-bezier(.2,.9,.3,1)) both; }
+.gpage.theme-bat .nf-woin-full .nf-woin-w{ animation:nf-woin-full 1.5s linear both; }
+.gpage.theme-bat .nf-woin-quick .nf-wol{ animation:nf-wol-quick .65s var(--e-act, cubic-bezier(.2,.9,.3,1)) both; }
+.gpage.theme-bat .nf-woin-quick .nf-woin-w{ animation:nf-woin-quick .65s linear both; }
+@keyframes nf-wol-full{ 0%{ transform:scaleY(0); } 25%, 79%{ transform:scaleY(1); } 100%{ transform:scaleY(0); } }
+@keyframes nf-woin-full{ 0%, 31%{ opacity:0; transform:scale(2.6); } 37%{ opacity:1; transform:scale(1); animation-timing-function:ease-out; }
+  40%{ transform:scale(1.06); } 44%, 79%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(1.3); } }
+@keyframes nf-wol-quick{ 0%{ transform:scaleY(0); } 37%, 74%{ transform:scaleY(1); } 100%{ transform:scaleY(0); } }
+@keyframes nf-woin-quick{ 0%, 28%{ opacity:0; transform:scale(2.2); } 40%, 74%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(1.25); } }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .nf-woin .nf-wol{ animation:none; }
+  .gpage.theme-bat .nf-woin-full .nf-woin-w, .gpage.theme-bat .nf-woin-quick .nf-woin-w{ animation:nf-woin-rm .65s linear both; }
+}
+@keyframes nf-woin-rm{ 0%{ opacity:0; } 25%, 75%{ opacity:1; } 100%{ opacity:0; } }

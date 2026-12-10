@@ -1647,7 +1647,8 @@ function roostCards(G){
     }
     const sel = locked ? r.id === selR : (picked && r.id === selR);
     const guard = !locked && guarded.has(r.id);
-    const short = r.known ? fill(COPY.roostShortKnown, {n: roostTonight(G, r.id).length, f: roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).length}) : COPY.roostShortNew;   // P19: the phone card's stat; P37 A4: tonight
+    const nf = r.known ? roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).length : 0;
+    const short = r.known ? fill(nf === 1 && COPY.roostShortKnownOne ? COPY.roostShortKnownOne : COPY.roostShortKnown, {n: roostTonight(G, r.id).length, f: nf}) : COPY.roostShortNew;   // 12/10: "1 friend"   // P19: the phone card's stat; P37 A4: tonight
     const trade = roostTrade(G, r);   // P37 C3/B4: what sleeping here changes, in the engine's numbers
     /* 12/8 (visual audit row 16): the locked night's one card shows the same rows as the picked roost's card;
        its sentences stay in it for screen readers (nf-skin.css section 14 hides them from the eye) */
@@ -1724,7 +1725,7 @@ function roostDetail(G, id){
   const guard = roostGuarded(G).has(r.id);
   if(r.known){
     const res = roostTonight(G, r.id), friends = res.filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust);
-    const [nPart, fPart] = COPY.roostShortKnown.split(" · ");
+    const [nPart, fPart] = (friends.length === 1 && COPY.roostShortKnownOne ? COPY.roostShortKnownOne : COPY.roostShortKnown).split(" · ");   // 12/10: "1 friend"
     rows.push(row("bat", fill(nPart, {n: `<b>${res.length}</b>`})));
     if(fPart) rows.push(row("heart", fill(fPart, {f: `<b>${friends.length}</b>`})
       + (friends.length ? ` <span class="nf-rr-names">${friends.slice(0,3).map(p=> esc(p.name)).join(", ") + (friends.length > 3 ? ` and ${friends.length-3} more` : "")}</span>` : "")));
@@ -2268,6 +2269,9 @@ function startWingoff(G, st, id){
   beat("wingoff");
   sfx("pick");
   if(st){ st.caption(COPY.capWingoff, "Your bat and the resident face each other, wings flared"); st.faceoff(id); }
+  /* 12/10 (PLAN #3, words DRAFTED for Bryson): the intro card over the stage, the full one on the first wing-off of a run,
+     the quick one after; the bar below is live from the start (the card never delays it) */
+  if(st && st.introCard){ st.introCard(COPY.woIntro, COPY.woIntroSub, !G.woIntroSeen); G.woIntroSeen = true; }
   try{ bar.focus({preventScroll:true}); }catch(e){}
   fitStage();
   const loop = ()=>{
@@ -4522,6 +4526,9 @@ function batEnd(){
   }
   /* P37: wydEnd centres the card, which on a short screen puts its top (the score and the verdict)
      above the fold. Its first screen is the score, the verdict and Play again, so it starts at the top. */
+  /* 12/10: Play again is the main (cream) button on the end card; Post to leaderboard steps back to the plain one */
+  { const again = document.getElementById("wyd-e-again"), post = document.getElementById("wyd-e-post");
+    if(again) again.classList.add("btnx--solid"); if(post) post.classList.remove("btnx--solid"); }
   const endEl = document.getElementById("wyd-end");
   if(endEl){ const top = ()=>{ try{ endEl.scrollIntoView({block:"start", behavior:"auto"}); }catch(e){} }; top(); requestAnimationFrame(top); }
 }

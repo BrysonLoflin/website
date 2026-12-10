@@ -77,6 +77,7 @@ const COPY = {
   roostPickWait: "Pick a roost first, on the picture",
   roostPickWaitShort: "Pick a roost first",   // P26: on a phone the cards are right under the button, so the long version is two wasted lines
   roostShortKnown: "{n} here tonight · {f} friends",   // the phone card's one stat line; {n} {f}
+  roostShortKnownOne: "{n} here tonight · {f} friend",   // 12/10: the same line when {f} is 1; {n} {f}
   roostShortNew: "not visited yet",   // the disabled button before a pick
   helpRoostHead: "Choosing where to sleep",   // the one-time explainer on the first night you get the choice
   helpRoostText: "Every night from now on you choose where to sleep. Only the bats hanging beside you can feed you if you run out of blood. Tap a roost on the picture to size it up, then sleep there.",
@@ -174,7 +175,7 @@ const COPY = {
   leaveSubNoHours:"no dark hours left: home with an empty stomach",   // (test) keep "empty"
   joinTolerated: "{Subj} lets you in. Shoulder to shoulder, you both feed.",   // (test) keep "shoulder to shoulder"
   rebuff:        "A rattling scream. This cow is done with all of you tonight.",   // (test) keep "rattling scream"
-  displaceWin:   "{Subj} gives up the wound and lifts away. Nobody gets hurt. That's how dominance usually works!",
+  displaceWin:   "{Subj} gives up the wound and lifts away. Nobody gets hurt.",   // 12/10: Bryson cut "That's how dominance usually works!"
   displaceLose:  "{Subj} rears up and knocks you back. The fight took the hour.",   // (test) keep "rears"
   waitSuccess:   "{Subj} finally has enough and flies off. Your turn!",
   waitStill:     "{Subj} is still there, and you lost a dark hour.",   // (test) keep "still there"
@@ -183,12 +184,14 @@ const COPY = {
   rollTolerated: "tolerated", rollRefused:"refused", rollYields:"{subj} gives way", rollHolds:"{subj} holds", rollLeaves:"{subj} leaves", rollStill:"still there",   // (test)
   winJoin:       "lets you in", winShove:"gives way", winWait:"leaves this hour",   // P37: labels on the green chance-of-success bars under each verb
   /* P37 the wing-off (Bryson: "I like the tap one"): pressing Shove starts a two-second face-off */
-  woHead:        "Wing-off! Tap in the green.",
+  woHead:        "Wing-off! Tap in the red.",   // 12/10: the zone is red now (was "green")
+  woIntro:       "Wing-off!",   // 12/10 DRAFT for Bryson (option 1 of 3): the intro card over the stage, set in capitals
+  woIntroSub:    "",   // the intro card's small line under the title; empty = no line (options 2 and 3 fill it)
   woHeadStill:   "Tap to shove.",   // reduced motion: the marker sits still
   woBase:        "Your odds: {p}%.",   // {p}
   woNoteStill:   "Reduced motion: the marker stays still and a tap rolls the shown odds, {p}%.",   // {p}
-  woBarAria:     "Wing-off bar: tap, or press Space, while the marker is in the green",
-  woIn:          "In the green: +{n}.", woOut:"Outside the green: {n}.", woNone:"No tap: the shown odds.", woStill:"The shown odds.",   // {n} points moved
+  woBarAria:     "Wing-off bar: tap, or press Space, while the marker is in the red",
+  woIn:          "In the red: +{n}.", woOut:"Outside the red: {n}.", woNone:"No tap: the shown odds.", woStill:"The shown odds.",   // {n} points moved
   woOdds:        "Your odds now: {p}%.",   // {p}
   capWingoff:    "the wing-off",
   chipShoveLost: "{name} held on and the fight took the hour",   // P37 night summary: a lost shove on the last dark hour; {name}
@@ -309,7 +312,7 @@ const COPY = {
 
   /* ── Dawn: the partner panel ── */
   panelPickHead: "Pick a roost-mate",
-  panelPickText: "Tap a bat. Green lines are <strong>your</strong> bonds, the bats most likely to feed you when a night goes wrong. Every bond fades -{decay} a night if you leave it alone, grooming builds it back up, and a bat you groom often grooms you back.",   // {decay}
+  panelPickText: "Tap a bat. Cream lines are <strong>your</strong> bonds, the bats most likely to feed you when a night goes wrong. Every bond fades -{decay} a night if you leave it alone, grooming builds it back up, and a bat you groom often grooms you back.",   // {decay}
   panelWarmFast: " The bats here take to you quickly.",
   panelWarmSlow: " The bats here are slow to take to you.",
   panelStarvWarn:"",   // P37 A10
