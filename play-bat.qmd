@@ -19,14 +19,12 @@ aliases: [/play.html, /play-fish.html, /play-bee.html]
 <section class="g-hero nf-title">
 <div class="g-diorama" id="wyd-diorama" aria-hidden="true"></div>
 <div class="g-inner">
-<h1 class="nf-name"><span class="nf-name-1">NIGHT</span> <span class="nf-name-2">FLIGHT</span></h1>
-<p class="nf-pitch">Can you survive <span class="wyd-n" data-n="BAT.nights" data-f="w">ten</span> nights as a vampire bat?</p>
+<h1 class="nf-name"><span class="nf-name-1">You are a</span> <span class="nf-name-2">vampire bat</span></h1>
 <div class="g-cta">
 <button class="g-start" id="wyd-start">Begin the first night</button>
 <a class="g-learnlink" href="learn-bat.html">Learn the real science →</a>
 </div>
 <label class="g-tips"><input type="checkbox" id="wyd-tips" checked> <span id="wyd-tips-label">Show tips for the first two nights</span></label>
-<p class="g-foot">Every run is recorded anonymously: your choices, never your name. The logs describe how people play and will one day let the other bats hunt with real players' strategies.</p>
 </div>
 </section>
 
