@@ -73,7 +73,7 @@ season, these parts just make the game more fun from a user perspective.</p>
 <h2>How much to give?</h2>
 <p>Donations aren't all-or-nothing. Donors regurgitate for varying durations, and the amount
 transferred varies with the relationship and the donor's own condition
-<sup><a href="#ref-1">1</a>,<a href="#ref-2">2</a></sup>. The sip / meal / full-crop choice in
+<sup><a href="#ref-1">1</a>,<a href="#ref-2">2</a></sup>. The sip / meal / full-meal choice in
 the game reflects the bat's choice in generosity. Bigger gifts build bonds faster but cost
 more of your own safety margin, so are more of a gamble!</p>
 

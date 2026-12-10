@@ -561,21 +561,35 @@ function mount(host, opts){
   const clouds = cl("wst-drift1", CLOUD1) + cl("wst-drift2", CLOUD2) +
     (storm ? cl("wst-cloud-storm wst-drift2", `<g transform="translate(-60,-24) scale(1.15,1)">${CLOUD1}${CLOUD2}</g>`) +
              cl("wst-cloud-storm wst-drift1", `<g transform="translate(220,-60) scale(1.3,1.1)">${CLOUD1}</g>`) : "");
-  /* STAGE B: the big moon, low behind the herd (or the roost row, or your home roost), cut by the ground ridge.
-     1. Full moon: the whole disc cream. Half moon: the lit part cream, the rest ink with a faint cream outline.
-        No moon: only the faint outline ring, and a faint cream haze along the horizon so the silhouettes still read.
-     2. Storm: the disc dims (the same moonOp as today) and two ink cloud bands cross it; the rain is cream (canvas). */
+  /* STAGE B moon, v2 (12/10, Bryson: "the moon in that page is too big / unclear that its even a moon"). The 12/10
+     big disc behind the herd read as an arch. The moon is now a small disc up in the sky (radius 56 of the 400-unit
+     frame, so about 28% of the stage height, never cut by the ground), in the same place on every stage.
+     1. Full moon: a cream disc with a soft glow and faint craters. Half moon: the lit part cream, the rest the faint
+        lighter ink inside a faint cream ring, a weaker glow. No moon: only the faint dark disc and ring, no glow.
+     2. Every phase keeps a faint cream haze along the horizon, so the animals (which carry a thin rim light) still
+        read against the ground line without a disc behind them.
+     3. Storm: the moon dims (opacity .45) and two ink cloud bands cross it; the rain is cream (canvas).
+     The classes stay (wst-bigmoon, wst-bigring, wst-moondisc, wst-haze) so the tests and the CSS still find them. */
   let bigMoon = "", bigHaze = "", bigBands = "";
   if(STAGE_OPT === "b"){
-    const cs = Object.values(cows), bx = cs.length ? cs.reduce((a, c)=> a + c.x, 0) / cs.length : (roostsIn ? VW / 2 : PERCH.x + 30);
-    const cx = Math.round(Math.max(roostsIn ? 0 : 200, Math.min(760, bx))), cy = 352, r = roostsIn ? 300 : 285;
+    /* a phone shows only about x 230 to 730 of the frame (slice), and the picked animal's card covers the top right:
+       there the moon sits left of center, below the card's band */
+    const narrow = NARROW_MQ.matches, cs = Object.values(cows);
+    const bx = cs.length ? cs.reduce((a, c)=> a + c.x, 0) / cs.length : (roostsIn ? VW / 2 : PERCH.x);
+    const cx = narrow ? Math.round(Math.max(260, Math.min(700, bx - 170))) : 800, cy = roostsIn ? 78 : narrow ? 160 : 108, r = roostsIn ? (narrow ? 42 : 48) : narrow ? 46 : 56;   // a roost row's names sit higher: the moon goes up
     const lit = moon === "bright" ? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`
       : `<path d="M${cx},${cy - r} A${r},${r} 0 0 1 ${cx},${cy + r} A${r * .28},${r} 0 0 1 ${cx},${cy - r} Z"/>`;
+    const craters = moon === "bright"
+      ? [[-18, -14, 10], [16, 20, 7], [12, -20, 4.5], [-10, 22, 3.5], [24, -2, 3]]
+      : moon === "dim" ? [[16, -14, 7], [24, 18, 4.5], [10, 26, 3]] : [];
+    const glowOp = moon === "bright" ? 1 : moon === "dim" ? .5 : 0;
     bigMoon = `<g class="wst-moon wst-bigmoon" opacity="${storm ? .45 : 1}">` +
+      (glowOp ? `<circle class="wst-moonglow" cx="${cx}" cy="${cy}" r="${r * 2.6}" fill="url(#wst-moonglow-${u})" opacity="${glowOp}"/>` : "") +
       `<circle class="wst-bigring" cx="${cx}" cy="${cy}" r="${r}"/>` +
-      (moon === "dark" ? "" : `<g class="wst-moondisc">${lit}</g>`) + `</g>`;
-    if(moon === "dark") bigHaze = `<rect class="wst-haze" x="-1400" y="${cy - 170}" width="3760" height="160" fill="url(#wst-haze-${u})"/>`;
-    if(storm) bigBands = cl("wst-cloud-storm wst-drift1", `<path d="${cloud(cx - 280, cy - 92, 560, 1.7)}"/><path d="${cloud(cx - 170, cy - 30, 440, 1.2)}"/>`);
+      (moon === "dark" ? "" : `<g class="wst-moondisc">${lit}</g>` +
+        craters.map(c=> `<circle class="wst-crater" cx="${cx + c[0]}" cy="${cy + c[1]}" r="${c[2]}"/>`).join("")) + `</g>`;
+    bigHaze = `<rect class="wst-haze" x="-1400" y="182" width="3760" height="160" fill="url(#wst-haze-${u})" opacity="${moon === "dark" ? 1 : moon === "dim" ? .75 : .6}"/>`;
+    if(storm) bigBands = cl("wst-cloud-storm wst-drift1", `<path d="${cloud(cx - 150, cy - 18, 300, 1.2)}"/><path d="${cloud(cx - 90, cy + 26, 230, 1)}"/>`);
   }
   const back = document.createElementNS(NS, "svg");
   back.setAttribute("class", "wst-back");
@@ -641,7 +655,7 @@ function mount(host, opts){
       <circle class="wst-bead wst-bead-you" cx="${nx}" cy="${ny}" r="4"/>
       <text class="wst-tag" x="0" y="${c.tagY}">${c.tag}${c.occupied ? " " + OCC_TAG() : ""}</text>
       <circle class="wst-pulse" cx="${hx}" cy="${py.toFixed(1)}" r="${pr.toFixed(1)}"/>
-      <foreignObject class="wst-info" x="-185" y="${(c.tagY - 118).toFixed(0)}" width="370" height="104" style="display:none"><div xmlns="http://www.w3.org/1999/xhtml" class="wst-infobox"></div></foreignObject>
+      <foreignObject class="wst-info" x="-198" y="${(c.tagY - 118).toFixed(0)}" width="396" height="104" style="display:none"><div xmlns="http://www.w3.org/1999/xhtml" class="wst-infobox"></div></foreignObject>
     </g>`;
   }).join("");
   const front = document.createElementNS(NS, "svg");

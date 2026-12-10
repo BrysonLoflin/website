@@ -122,7 +122,7 @@ const BAT = {
      diminishing returns as grooming (x (1 - dimReturns x trust)) */
   shares:[ {key:"sip",  label:"a sip",       blood:0.15, gain:0.08, ptsStarv:20, ptsHun:7},
            {key:"meal", label:"a meal",      blood:0.30, gain:0.15, ptsStarv:34, ptsHun:11},
-           {key:"gen",  label:"a full crop", blood:0.50, gain:0.25, ptsStarv:54, ptsHun:16} ],
+           {key:"gen",  label:"a full meal", blood:0.50, gain:0.25, ptsStarv:54, ptsHun:16} ],
   /* P26 the two dawn sliders (Bryson: "a slider where you click on a bat then choose how much to
      give ... the bars should be capped by how much you have"). Grooming and giving are chosen on
      two bars in 5% steps instead of picked from five fixed buttons. The groom bar spends a

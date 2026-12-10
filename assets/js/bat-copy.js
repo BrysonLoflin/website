@@ -48,8 +48,8 @@ const COPY = {
   huntFarLabel:  "Push to the far valley",
   /* P29, Bryson's own wording: "Meals worth 1.3x, less bats, cows are 7% harder to bite, lose 50
      blood if you don't feed." The numbers stay filled from the data so the card cannot drift. */
-  huntFarStats:  "+{pts} points a meal. Meals worth {farYield}x (your crop has room for {room} tonight), {farFree}% fewer bats. But cows are {farFail}% harder to bite, and you lose {burnHard} blood if you don't feed.",   // P37: Bryson's P29 line plus the points and the room; {pts} {farYield} {room} {farFree} {farFail} {burnHard}
-  huntFarStatsScouted:"+{pts} points a meal. Meals worth {farYield}x (your crop has room for {room} tonight), {farFree}% fewer bats. Cows are {odds} to bite (you scouted them from the outpost), and you lose {burnHard} blood if you don't feed.",   // {pts} {farYield} {room} {farFree} {odds} {burnHard}
+  huntFarStats:  "+{pts} points a meal. Meals worth {farYield}x (room for {room} more blood tonight), {farFree}% fewer bats. But cows are {farFail}% harder to bite, and you lose {burnHard} blood if you don't feed.",   // P37: Bryson's P29 line plus the points and the room; {pts} {farYield} {room} {farFree} {farFail} {burnHard}
+  huntFarStatsScouted:"+{pts} points a meal. Meals worth {farYield}x (room for {room} more blood tonight), {farFree}% fewer bats. Cows are {odds} to bite (you scouted them from the outpost), and you lose {burnHard} blood if you don't feed.",   // {pts} {farYield} {room} {farFree} {odds} {burnHard}
   huntFarSub:    "fat animals (meals x{farYield}) and about {farFree}% fewer bats at the wounds. But your bite is {farFail}% more likely to fail, and a hungry night costs {burnHard} blood",   // {farFail} {burnHard}
   huntFarScouted:"{n} fat animals (meals x{farYield}), about {farFree}% fewer bats at the wounds. You scouted this herd from the outpost, so a bite is only {scoutPct}% more likely to fail than at home, not {farFail}%. A hungry night still costs {burnHard} blood",   // {n} {scoutPct} {farFail} {burnHard} ({scout} = the signed form, unused now)
   huntStormSub:  "one to three animals, {ticks} dark hours",   // {ticks}
@@ -129,21 +129,23 @@ const COPY = {
   intelEmpty:    "Tap an animal to size it up.",
   intelMeal:     "meal +{yield}",   // (test) {yield}
   intelMealFits: "",   // P37 A3: under the meal when your crop cannot take all of it; {fits}
-  stageMealFits: "+{fits} fits",   // P37 A3: the animal's tag on the stage when your crop is nearly full; {fits}
+  stageMealFits: "+{n}",   // 12/10: unused (the tag shows the whole meal, never what fits); {n}
   termSkill:     "your skill", termMoon:"{moon} moon", termSquall:"squall", termStorm:"storm", termRich:"easy night",
   termFar:       "far valley", termScout:"scouted", termHerd:"the herd is below you", termCalf:"thin calf skin", termWound:"open wound", termDamper:"unfed streak", termSick:"feverish",
   termHungry:    "hungry",   // (test) P10: an empty crop makes you a worse hunter
   occUnknown:    "another bat is already drinking here, and you don't know her.",   // (test)
   occKnown:      "a bat you know is already drinking here: {name}",   // {name}
-  occStar:       "★ another bat is already feeding here, investigate?",   // P28: the small star on a picked animal that someone is already on
+  occStar:       "★ another bat is already feeding here, investigate?",   // P28: the small star on a picked animal that someone is already on (a bat the card does not name)
+  occStarMate:   "★ {name} is already feeding here, investigate?",   // 12/10 Bryson: "if it is quinoa who is on that cow make that clearer"; {name} a roost-mate the game already names
+  occBond:       "your bond with {name}",   // 12/10: the bond row under a roost-mate on the animal; {name}
   occTag:        "· a bat is drinking",   // (test) the tag under an occupied animal on the stage
-  occDeal:       "Only sharing the wound loses the fed-alone bonus.",   // (test) P37: the prime case, where the bonus exists
+  occDeal:       "",   // 12/10 Bryson: "get rid of the only sharing... etc text" (was "Only sharing the wound loses the fed-alone bonus.")
   occDealPlain:  "",   // P37: an occupied calf or steer (no fed-alone bonus to talk about)
   occLocked:     "this cow is done with you tonight",   // (test) keep "done with you"
   approach:      "Approach {name}",   // (test) keep "Approach the"; {name}
   approachDefault:"Approach",
   approachSub:   "one dark hour · one bite a night",
-  occDealShort:  "Only sharing the wound loses the fed-alone bonus.",   // P32 phones, P37 corrected: a won shove or a wait still pays it (prime only)
+  occDealShort:  "",   // 12/10 Bryson: cut, as occDeal
   meterGetIn:    "get in {p}%",   // P37: the bar over an occupied animal, your best single try at getting to the wound; {p}
   approachNone:  "no dark hours left",
   flyHome:       "Fly home empty",
@@ -233,7 +235,7 @@ const COPY = {
   hungerWarn:    " <strong>One more unfed night and you'll be begging for your life.</strong>",
   mitesCost:     " The <strong>mites</strong> cost you an extra -{drain} 🩸 tonight.",   // {drain}
   mitesIn:       " Nobody has groomed you in too long: <strong>bat mites have moved in</strong>. They'll drain -{drain} 🩸 every night until a roost-mate grooms them off you.",   // {drain}
-  nextDawn:      "Fly home at dawn →",
+  nextDawn:      "Fly home →",   // 12/10 Bryson: "instead of fly home at dawn just say fly home"
 
   /* ── No blood left: saved, or not ── */
   rescueHead:    "Saved!",   // (test) keep "Saved"
@@ -408,7 +410,7 @@ const COPY = {
   slGiveLabSave: "Save her life",
   slPct:         "{pct}",   // P27: the bars read as a number out of 100, not a per cent
   slGroomSub:    "Bond +{gain}, and she grooms you back about {p}% of the time.",   // P27: the bar beside it already says how much; {gain} {p}
-  slGiveSub:     "{blood} \ud83e\ude78 of your crop, which leaves you {left} of {cap} and costs the same {pct} of tonight's stamina.",   // {blood} {left} {cap} {pct}
+  slGiveSub:     "{blood} \ud83e\ude78, which leaves you {left} of {cap} and costs the same {pct} of tonight's stamina.",   // {blood} {left} {cap} {pct}
   /* P26 phones. The bar's own percentage sits right beside these lines, so repeating it there is
      wasted space; what is left is only what the bar cannot show you. */
   slGroomSubShort:"bond +{gain} · groom-back {p}%",   // P27 phones, as short as it can be and still say both; {gain} {p}
@@ -427,7 +429,7 @@ const COPY = {
   mitesGone:     " The mites are gone!",
   actSave:       "{name} feeds from your mouth: {label}, -{blood} 🩸. <strong>You just saved her life!</strong> Bats remember that more than anything.",   // {name} {label} {blood}
   actShare:      "{name} feeds from your mouth: {label}, -{blood} 🩸. Bats remember how much you gave.",   // {name} {label} {blood}
-  slAmount:      "{pct} of a crop",   // P26/P27: what the tier labels used to say, now the bar's own reading; {pct}
+  slAmount:      "{pct} of a full meal",   // P26/P27: what the tier labels used to say, now the bar's own reading; {pct}
   slGroomActShort:"You work through {name}'s fur.",   // P29 phones: the bar said how much, so this is only what happened; {name}
   slGroomAct:    "You spend {pct} of the night on {name}'s fur.",   // P26; {pct} {name}
   dawnFriendFed: "On the way in, <strong>{name}</strong> brought up part of her own meal for you. You came home empty and she noticed.",   // (test) P10 lever 1; {name}
@@ -513,7 +515,7 @@ const COPY = {
         first-dusk popup, then icons top right of the status bar for the whole season ── */
   yrKicker:      "The season ahead",   // (test) P37: the header of the year briefing, on the night-2 dusk now
   yrHead:        "Welcome to bat world!",   // (test) Bryson's words, 2026-09-04; P37: the night-1 flight's headline
-  yrLead:        "These hold all season. Tap one for the numbers.",   // (test) P37: shortened for the night-2 dusk
+  yrLead:        "These apply all season. Click to find out more.",   // (test) 12/10 Bryson's words (was "These hold all season. Tap one for the numbers.")
   yrAgain:       "This one holds all season. Tap its icon in the status bar to read it again.",   // (test) the note under a year popup
   yrHudHead:     "This year",   // (test) the header in a year icon's hover text
   yrRoughTitle:  "A rough year", yrRoughHud:"angry bats in every roost; animals x{occ} as likely to be taken",
@@ -551,7 +553,7 @@ const COPY = {
   coachPasture:  "Tap an animal to size it up: calves are easy, prime cows are big.",
   coachApproach: "Tap Approach to bite. You get one bite a night.",
   coachNight:    "Blood is your fuel: what you carry lasts {n} empty night{s}, then you must beg.",   // {n} {s}
-  coachNightFull:"Blood is your fuel: a full crop lasts {n} empty night{s}, then you must beg.",   // P37: said only when the crop is full; {n} {s}
+  coachNightFull:"Blood is your fuel: full blood lasts {n} empty night{s}, then you must beg.",   // P37: said only when the crop is full; {n} {s}
   coachNightEmpty:"You're out of blood, so you have to beg a roost-mate to feed you.",
   coachDawnGive: "{name} came home empty. Share blood with her: bats remember who fed them.",   // {name}
   coachDawnGroom:"Tap a bat to groom her: bonds are what feed you when you run dry.",
@@ -571,7 +573,7 @@ const COPY = {
   helpKicker:    "How it works",   // (test)
   helpDawnHead:  "The roost at dawn",
   skillKicker:   "Your hunting",   // (test) the Skill popup header
-  skillTitle:    "On {who}, about {p} bites in a hundred land tonight",   // (test) {p} {who}
+  skillTitle:    "Feeding success on {who} tonight: about {p}%",   // (test) {p} {who}
   skillIntro:    "You get better with practice, and the night, the animal and any bat at the wound all change it too. A plus makes the bite likelier to fail, a minus makes it likelier to land.",
   skillFail:     "So about {p}% of your bites go wrong tonight and wake the animal.",   // {p}
   skillOwn:      "your skill {p}%",   // {p} the first item in the hover strip
@@ -585,7 +587,7 @@ const COPY = {
   /* ── P11 (Bryson): the night summary is the outcome word plus a row of change chips.
      Every number the old prose carried is one chip; nothing else is on the screen. ── */
   chipMeal:      "+{meal} 🩸 from {cow}",   // (test) {cow} {meal}
-  chipMealFull:  "+{meal} 🩸 from {cow}, and your crop is full",   // P37 A3: the meal was bigger than the room left; {meal} = what went in; {cow}
+  chipMealFull:  "+{meal} 🩸 from {cow}, and you are full",   // P37 A3: the meal was bigger than the room left; {meal} = what went in; {cow}
   chipPts:       "+{pts} points: you fed tonight",   // {pts}
   chipPrimeSolo: "+{pts} points: prime cow, fed alone",   // {pts}
   chipFarFed:    "+{pts} points: far valley meal",   // {pts}
@@ -655,14 +657,14 @@ const COPY = {
   tipSick:       "Feverish: {n} more dawn{s} of fewer actions, fewer groom-backs, no sharing, and a worse bite.",   // {n} {s}
   tipHurt:       "Wounded: {n} more dawn{s} of one less action.",   // {n} {s}
   tipSeason:     "What this season is like. Tap to read it in full.",
-  tipSkill:      "How often your bite lands tonight, on {who}. Every animal is different, so this number moves when you pick another one. Tap for the full breakdown.",   // (test) {who}
+  tipSkill:      "Your feeding success tonight, on {who}. Every animal is different, so this number moves when you pick another one. Tap for the full breakdown.",   // (test) {who}
   skillWho:      "this {tier}",   // {tier} the picked animal's kind, e.g. "this prime cow"
   skillNoPick:   "a steer",   // nothing picked yet, so the number is against a plain steer
   skillNoPickTip:"You have not picked an animal, so this is a plain steer.",
   meterSick:     "Sickness", meterTight:"Tight blood", meterAttention:"Attention", meterSwitch:"Roost shuffling",   // the four season bars
   tipHelp:       "How the game works, again.",
   tipSound:      "Sound: effects, music and ambience, each on or off. Remembered on this device.",
-  meterMeal:"meal {n} 🩸", meterMealFits:"meal {n} 🩸, {fits} fits", meterBite:"bite lands {p}%",   // (test) P21 Bryson: the bars above a picked animal say what they are; {n} {cap} {p}
+  meterMeal:"meal {n} 🩸", meterMealFits:"meal {n} 🩸", meterBite:"feeding success {p}%",   // (test) P21 Bryson: the bars above a picked animal say what they are; {n} {cap} {p}
   mealSpill:     "you can only hold {cap}, so {spill} 🩸 of this one spills",   // (test) {cap} {spill}
   endLedgerHead: "Where the score came from",   // (test)
   endLedgerTotal:"Total",

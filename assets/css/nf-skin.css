@@ -866,7 +866,7 @@
 .gpage.theme-bat .wyd-stage.nf-stage-b .wst-edge{ stroke:var(--nf-cream); opacity:.6; }
 .gpage.theme-bat .wyd-stage.nf-stage-b[data-storm="1"] .wst-edge{ opacity:.35; }
 .gpage.theme-bat .wyd-stage.nf-stage-b .wst-lip{ fill:var(--nf-ink); }
-.gpage.theme-bat .wyd-stage.nf-stage-b .wst-crater{ fill:var(--nf-ink); opacity:.1; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-crater{ fill:var(--nf-ink); opacity:.09; }   /* 12/10 moon v2: a faint surface texture */
 .gpage.theme-bat .wyd-stage.nf-stage-b .wst-hollow{ stroke:var(--wst-rim); }
 .gpage.theme-bat .wyd-stage.nf-stage-b .wst-puff circle{ fill:var(--nf-cream); }
 .gpage.theme-bat .wyd-stage.nf-stage-b .wst-eye{ fill:var(--nf-cream); }
@@ -916,3 +916,62 @@
   .gpage.theme-bat .nf-woin-full .nf-woin-w, .gpage.theme-bat .nf-woin-quick .nf-woin-w{ animation:nf-woin-rm .65s linear both; }
 }
 @keyframes nf-woin-rm{ 0%{ opacity:0; } 25%, 75%{ opacity:1; } 100%{ opacity:0; } }
+
+/* 21. The pasture panel (12/10, Bryson: "this layout still looks a little uneven and blocky"). The round line now sits
+   at the top of the left column (bat-game.js), so both columns start on one line: the round line on the left, the
+   animal's name on the right in the same small caps. The animal's card is not a box anymore. Approach and Fly home
+   empty are one matched pair: the same width and height, Approach solid cream, Fly home the plain filled ink button. The stage's info box
+   over the animal is lighter (a thin plate, no frame). */
+.gpage.theme-bat .wyd-pastcols{ align-items:start; }
+.gpage.theme-bat .wyd-pastcols > div > .wyd-round{ margin:0 0 .35rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-intel, .gpage.theme-bat .wyd-pastcols .wyd-intel.wyd-partner{ background-color:transparent; padding:0; margin-top:0; max-height:none; }
+.gpage.theme-bat .wyd-pastcols .wyd-intel.wyd-desperate{ background-color:transparent; box-shadow:inset 3px 0 0 var(--nf-red); padding-left:.7rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-intel h4{ font-family:var(--f-num); font-weight:700; font-size:.74rem; line-height:1.35;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--nf-cream); margin:0 0 .35rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-intel .wyd-meternum{ font-size:.92rem !important; color:var(--nf-cream-lab) !important; margin:0; }
+.gpage.theme-bat .wyd-pastcols .wyd-cowpick{ grid-template-columns:1fr 1fr; align-items:stretch; gap:.6rem; margin-top:.8rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-cowpick .btnx{ min-height:48px; margin:0; clip-path:none; }   /* the notch cut the outline: both plain */
+/* the secondary button is the game's plain filled button (the revamp sweep bans outline-only boxes) */
+.gpage.theme-bat .wyd-pastcols .wyd-flyhomebtn.btnx.wyd-clay{ justify-self:stretch; opacity:1; background:var(--nf-fill);
+  border:0; color:var(--nf-cream); font-size:1rem; letter-spacing:.06em; padding:.85rem 1rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-flyhomebtn.btnx.wyd-clay:hover{ background:var(--nf-fill-2); color:var(--nf-cream-hi); }
+.gpage.theme-bat .wyd-pastcols .wyd-flyhomebtn.btnx.wyd-clay:focus-visible{ outline-color:var(--nf-cream-hi); }
+.gpage.theme-bat .wst-infobox{ background:rgba(7,11,19,.8); border:0; box-shadow:none; width:396px; padding:9px 12px; gap:2px; }
+.gpage.theme-bat .wst-infobox .wyd-meter .gl{ width:214px; color:var(--nf-cream); }
+@media (max-width:600px){
+  /* the phone card on the stage: "feeding success 63%" is longer than "bite lands 63%", so the label column grows */
+  .gpage.theme-bat .wst-mobinfo .wyd-meter .gl{ width:140px; }
+  .gpage.theme-bat .wst-mobinfo .wyd-meter > div{ flex:1 1 auto; min-width:0; width:auto; }
+  .gpage.theme-bat .wyd-pastcols .wyd-cowpick{ grid-template-columns:1fr; gap:.4rem; }
+  .gpage.theme-bat .wyd-pastcols .wyd-flyhomebtn.btnx.wyd-clay{ font-size:.92rem; padding:.7rem .8rem; min-height:44px; }
+}
+
+/* 22. The HUD as one tidy row (12/10, Bryson: "these are also still clunky / not aligned"). Every cell is the same
+   two rows: a label row (one size, one color, one baseline, no dotted rule) and a value row of one height. Every bar
+   is the same height and width and sits on the center line of the value row; the numbers (night, score) and the
+   event icons sit on that same line. The cells keep their ids, classes and tips; only the box model changes. */
+.gpage.theme-bat .wyd-ghud{ --hud-lab:15px; --hud-val:28px; --hud-bar:9px; --hud-barw:92px; align-items:start; column-gap:clamp(1.2rem, 2.6vw, 2.4rem); }
+.gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate){ display:grid; grid-template-rows:var(--hud-lab) var(--hud-val); row-gap:.3rem;
+  align-items:center; justify-items:start; min-width:0; padding:0; }
+.gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate) > .gl{ grid-row:1; align-self:end; font-size:.66rem; line-height:var(--hud-lab); height:var(--hud-lab);
+  color:var(--nf-cream-lab); border-bottom:0; padding:0; margin:0; white-space:nowrap; }
+.gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate) > :not(.gl){ grid-row:2; align-self:center; margin:0; }
+.gpage.theme-bat .wyd-ghud .gstat[data-tip]:hover > .gl, .gpage.theme-bat .wyd-ghud .gstat[data-tip]:focus-visible > .gl{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-ghud .gstat.wyd-c-blood > .gl, .gpage.theme-bat .wyd-ghud .wyd-c-stam > .gl, .gpage.theme-bat .wyd-ghud .wyd-c-mite > .gl{ color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-ghud .gl .nf-ico{ width:.95em; height:.95em; vertical-align:-.12em; }
+.gpage.theme-bat .wyd-ghud .gv, .gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell .gv{ font-size:1.45rem; line-height:var(--hud-val); height:var(--hud-val); }
+.gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell{ border:0; padding:0; background:transparent; }
+.gpage.theme-bat .wyd-ghud .wyd-c-blood .wyd-bloodbar, .gpage.theme-bat .wyd-ghud .wyd-c-stam .wyd-pips, .gpage.theme-bat .wyd-ghud .wyd-c-mite .wyd-bloodbar{ width:var(--hud-barw); }
+.gpage.theme-bat .wyd-ghud .wyd-c-blood .wyd-bloodbar i, .gpage.theme-bat .wyd-ghud .wyd-pips i,
+.gpage.theme-bat .wyd-ghud .wyd-c-mite .wyd-bloodbar i{ display:block; width:var(--hud-barw); height:var(--hud-bar); border-radius:0; }
+.gpage.theme-bat .wyd-ghud .wyd-stam-idle .wyd-pips i b{ opacity:.6; }
+.gpage.theme-bat .wyd-ghud .wyd-events{ height:var(--hud-val); align-items:center; }
+.gpage.theme-bat .wyd-ghud .gstat.wyd-ctrlcell{ justify-items:end; }
+.gpage.theme-bat .wyd-ghud .gstat.wyd-ctrlcell .wyd-hudbtns{ height:var(--hud-val); align-items:center; }
+@media (max-width:600px){
+  .gpage.theme-bat .wyd-ghud{ --hud-lab:13px; --hud-val:22px; --hud-bar:8px; --hud-barw:100%; column-gap:.6rem; }
+  .gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate){ row-gap:.2rem; justify-items:stretch; }
+  .gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate) > .gl{ font-size:.56rem; letter-spacing:.02em; }
+  .gpage.theme-bat .wyd-ghud .gv, .gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell .gv{ font-size:1.1rem; }
+  .gpage.theme-bat .wyd-ghud .gstat.wyd-ctrlcell{ display:block; }
+}

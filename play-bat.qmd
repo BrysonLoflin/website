@@ -85,7 +85,7 @@ field study gives a number, the game uses it. Where no study gives a number, the
 old fail on roughly a third (Wilkinson 1984). You start young: your hidden hunting skill is drawn
 around a <span class="wyd-n" data-n="BAT.playerFail" data-f="pct">28%</span> fail rate and improves
 by ×<span class="wyd-n" data-n="BAT.learnRate" data-f="n">0.93</span> with every fed night, down to a
-floor of <span class="wyd-n" data-n="BAT.learnFloor" data-f="pct">8%</span>, as real young bats do. Roughly <span class="wyd-n" data-n="BAT.starveHours" data-f="n">70</span> fasting hours is fatal (Wilkinson 1984; McNab 1973). Blood reads out of 100, a full crop:
+floor of <span class="wyd-n" data-n="BAT.learnFloor" data-f="pct">8%</span>, as real young bats do. Roughly <span class="wyd-n" data-n="BAT.starveHours" data-f="n">70</span> fasting hours is fatal (Wilkinson 1984; McNab 1973). Blood reads out of 100, a full meal:
 you begin with <span class="wyd-n" data-n="BAT.energyStart" data-f="bp">67</span>, two nights of fuel, and any
 unfed night costs <span class="wyd-n" data-n="BAT.unfedBurn" data-f="bp">33</span>, or
 <span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="bp">50</span> in rain, in the storms, or
@@ -103,12 +103,12 @@ at least <span class="wyd-n" data-n="BAT.friendFeedTrust" data-f="f2">0.70</span
 her meal with P&nbsp;<span class="wyd-n" data-n="BAT.friendFeedP" data-f="f2">0.35</span>
 (<span class="wyd-n" data-n="BAT.friendFeedBlood" data-f="bp">17</span> blood,
 <span class="wyd-n" data-n="BAT.pts.fedByFriend" data-f="n">10</span> points); the values are <span class="wyd-flag">model</span>. Donations are
-graded, a sip to a full crop, and build bonds in proportion; grooming escalates into sharing (Carter
+graded, a sip to a full meal, and build bonds in proportion; grooming escalates into sharing (Carter
 et al. 2020). Regurgitation is one bout of one meal, so you can bring up
 <span class="wyd-n" data-n="BAT.sharesPerDawn" data-f="w">one</span> donation a dawn, a second only
-while your crop is still nearly full. You can give on any dawn, fed or not, as long as you keep
+while you are still nearly full. You can give on any dawn, fed or not, as long as you keep
 <span class="wyd-n" data-n="giveKeepPts" data-f="n">33</span> of your 100 blood, a night of fuel (what you bring up is the
-last meal you took, not a reserve; <span class="wyd-flag">model</span>), and blood is never free to give: whatever is left in your crop
+last meal you took, not a reserve; <span class="wyd-flag">model</span>), and blood is never free to give: whatever blood you have left
 at the season's end scores <span class="wyd-n" data-n="BAT.pts.endBlood" data-f="n">45</span>
 points for every <span class="wyd-n" data-n="BAT.unfedBurn" data-f="bp">33</span>, and flying out with <span class="wyd-n" data-n="BAT.desperateAt" data-f="bp">33</span>
 or less adds <span class="wyd-n" data-n="BAT.hungryMod" data-f="pts">12</span> points to your fail
@@ -164,7 +164,7 @@ fly that far (occupancy ×<span class="wyd-n" data-n="PASTURES.far.occMult" data
 and a meal taken there pays <span class="wyd-n" data-n="BAT.pts.farFed" data-f="n">20</span> extra
 points. Against that, your bite is <span class="wyd-n" data-n="BAT.farFail" data-f="spct">+10%</span>
 more likely to fail and a hungry night costs the
-<span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="bp">50</span> blood flight. In our sims the far valley, flown from your home roost, costs 4 to 6 points on average but pays off on a nearly empty crop or a rich night, and raises both top scores and deaths (from the valley outpost it is the better hunt, see the roosts below):
+<span class="wyd-n" data-n="BAT.unfedBurnHard" data-f="bp">50</span> blood flight. In our sims the far valley, flown from your home roost, costs 4 to 6 points on average but pays off on a nearly empty stomach or a rich night, and raises both top scores and deaths (from the valley outpost it is the better hunt, see the roosts below):
 several-kilometer excursions are routine (Wilkinson 1985a); every value is
 <span class="wyd-flag">model</span>. Sleeping at the valley outpost scouts the far herd (bite
 <span class="wyd-n" data-n="BAT.scoutMod" data-f="spct">−3%</span> there).</p>
@@ -184,7 +184,7 @@ animal costs one hour, each wait costs one, and at zero you fly home unfed. Squa
 (<span class="wyd-n" data-n="BAT.richP" data-f="pct">8%</span> of dark, calm nights) is bite
 <span class="wyd-n" data-n="BAT.richMod" data-f="spct">−5%</span> and meal
 <span class="wyd-n" data-n="BAT.richBonus" data-f="sbp">+8</span> blood, also
-<span class="wyd-flag">model</span>. The picked animal's <em>bite lands</em> bar is your chance of landing a
+<span class="wyd-flag">model</span>. The picked animal's <em>feeding success</em> bar is your chance of landing a
 bite tonight with every term folded in (your skill, the moon, the weather, the far valley, an open
 wound, fever, hunger, the luck damper); tap it for the itemized list. Hunger does not count against you on
 the first <span class="wyd-n" data-n="BAT.youngNights" data-f="w">two</span> nights. Dark hours themselves
@@ -342,7 +342,7 @@ says so: <em>easier bite tonight</em>. No study backs it. It is there so that in
 options (an occupied prime cow, the far valley) are tagged <em>risky</em>, the
 energy-budget rule, risk-prone under deficit (Stephens 1981). It also costs you: flying out that hungry adds the <span class="wyd-n" data-n="BAT.hungryMod" data-f="pts">12</span>-point <em>hungry</em>
 term to your bite (not on the first <span class="wyd-n" data-n="BAT.youngNights" data-f="w">two</span>
-nights), itemized when you tap the animal's <em>bite lands</em> bar.</p>
+nights), itemized when you tap the animal's <em>feeding success</em> bar.</p>
 
 <p><strong>Plausible, for play</strong> (invented for the game, flagged so you know): the learning
 rate, bond decay (<span class="wyd-n" data-n="BAT.decay" data-f="n">0.02</span> a night), your two
@@ -356,8 +356,8 @@ cow fed alone and a far-valley meal pay extra), co-feeds, displacements, donatio
 and need, lives saved, and at the season's end a survival bonus, your bonds valued the way the
 season values them (bond<sup>k</sup>, summed), your single deepest bond
 (×<span class="wyd-n" data-n="BAT.pts.endBest" data-f="n">45</span>), every partner who ever fed
-you (<span class="wyd-n" data-n="BAT.pts.endRecip" data-f="n">12</span> each), the blood left in
-your crop (×<span class="wyd-n" data-n="BAT.pts.endBlood" data-f="n">45</span>), and a full-roost
+you (<span class="wyd-n" data-n="BAT.pts.endRecip" data-f="n">12</span> each), the blood you have
+left (×<span class="wyd-n" data-n="BAT.pts.endBlood" data-f="n">45</span>), and a full-roost
 bonus if nobody in the hollow died. You keep your points if you die. The 2026-09-04 relaunch
 rebuilt this economy because players had found that handing blood to every bat every night was
 always best: the leaderboard restarted that day, and the earlier board is kept under

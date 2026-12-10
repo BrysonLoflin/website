@@ -1893,7 +1893,7 @@ function intelPanel(G){
   let cue = "";
   if(cow.occupied && cow.occupant.kind === "mate"){
     const m = G.partners[cow.occupant.pid];
-    cue = `<p class="cue occ">${esc(m.name)} <span class="gl">bond ${m.trust.toFixed(2)}</span></p>
+    cue = `<p class="cue occ"><span class="gl">${fill(COPY.occBond, {name: esc(m.name)})} ${m.trust.toFixed(2)}</span></p>
       <div class="wyd-bondbar"><b style="width:${(m.trust*100).toFixed(0)}%"></b></div>`;
   }
   const locked = cow.locked ? `<p class="cue locked">${COPY.occLocked}</p>` : "";
@@ -1901,8 +1901,8 @@ function intelPanel(G){
     <h4>${T.label} · ${esc(cow.name)}</h4>
     ${T.cue || desp ? `<div class="gl">${[T.cue, desp ? `<span class="wyd-deslabel">${COPY.desperate}</span>` : ""].filter(Boolean).join(" · ")}</div>` : ""}
     ${T.intel ? `<p class="wyd-story intel">${T.intel}</p>` : ""}
-    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>${mealSpills(G, mealOf(G, cow)) && COPY.intelMealFits ? `<div class="wyd-mealfits">${fill(COPY.intelMealFits, {fits: bp(mealFits(G, mealOf(G, cow)))})}</div>` : ""}
-    ${occStar(cow)}
+    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>
+    ${occStar(G, cow)}
     <div class="wyd-meters--phone">${meters(G, cow, p)}</div>
     ${cue}${locked}
   </div>`;
@@ -1918,25 +1918,25 @@ function mountMobInfo(G){
   if(!cow) return;
   const T = COW_TABLE[cow.tier], p = pFailOf(G, cow, cow.occupied);
   let who = "";
-  if(cow.occupied && cow.occupant.kind === "mate"){ const m = G.partners[cow.occupant.pid]; who = `<div class="wst-mobwho occ">${esc(m.name)} · bond ${m.trust.toFixed(2)}</div>`; }
+  if(cow.occupied && cow.occupant.kind === "mate"){ const m = G.partners[cow.occupant.pid]; who = `<div class="wst-mobwho occ">${fill(COPY.occBond, {name: esc(m.name)})} ${m.trust.toFixed(2)}</div>`; }
   if(cow.locked) who += `<div class="wst-mobwho locked">${COPY.occLocked}</div>`;
   const el = document.createElement("div");
   el.className = "wst-mobinfo";
-  el.innerHTML = `<div class="wst-mobname">${T.label} · ${esc(cow.name)}</div>${meters(G, cow, p)}${occStar(cow)}${who}`;
+  el.innerHTML = `<div class="wst-mobname">${T.label} · ${esc(cow.name)}</div>${meters(G, cow, p)}${occStar(G, cow)}${who}`;
   host.appendChild(el);
 }
 /* P6c (Bryson 2026-09-03): meal and risk as bars, the numbers small beside them. The meal bar is
    in crop units (a full crop = BAT.energyCap), drawn as pips of one blood each; the risk bar is
    the fail chance. Verb cards get the same risk bar for their odds (riskBar). */
 function meters(G, cow, p){
-  const meal = mealOf(G, cow), fits = mealFits(G, meal), spill = mealSpills(G, meal);
+  const meal = mealOf(G, cow);
   /* P27: the meal reads on the same 0 to 100 scale as the crop it goes into, in one bar.
-     P37 A3: the part your crop can take is solid; the part that would spill is a pale tail */
-  const fitW = clamp(fits / BAT.energyCap, 0, 1), allW = clamp(meal / BAT.energyCap, 0, 1);
-  const pips = spill
-    ? `<i><b style="transform:scaleX(${fitW.toFixed(3)})"></b><b class="spill" style="transform:translateX(${(fitW*100).toFixed(1)}%) scaleX(${(allW - fitW).toFixed(3)})"></b></i>`
-    : `<i><b style="transform:scaleX(${allW.toFixed(3)})"></b></i>`;
-  const mealLbl = spill ? fill(COPY.meterMealFits, {n: bp(meal), fits: bp(fits)}) : fill(COPY.meterMeal, {n: bp(meal), cap: BLOOD_MAX});
+     12/10 (Bryson: "the 33 fits is unclear, i would probably just say how much blood is available"):
+     the label and the bar show the whole meal, with no "fits" tail; the player works out what the
+     crop can take. mealFits() still sets the real gain at the bite. */
+  const allW = clamp(meal / BAT.energyCap, 0, 1);
+  const pips = `<i><b style="transform:scaleX(${allW.toFixed(3)})"></b></i>`;
+  const mealLbl = fill(COPY.meterMeal, {n: bp(meal), cap: BLOOD_MAX});
   // P25 finding 1: the bar over an animal and the status bar's Skill cell were the same number in
   // opposite directions, so they always summed to 100. Both now say how often the bite LANDS.
   const land = 1 - p;
@@ -1964,13 +1964,18 @@ function meters(G, cow, p){
    animal DOES need to say is that somebody is already on it, because that is a decision.
    spillLine() and COPY.mealSpill are kept unused rather than deleted, in case the note is wanted
    back; nothing calls them. */
-function occStar(cow){
+function occStar(G, cow){
   if(!(cow && cow.occupied && !cow.locked)) return "";
+  /* 12/10 (Bryson: "if it is quinoa who is on that cow make that clearer no where actually says that"): a roost-mate
+     on the animal is already named on this card (her bond row), so the star names her too. A rival stays unnamed
+     here: who she is comes out when you approach (the encounter), so the plain star line stays for her. */
+  const o = cow.occupant, m = o && o.kind === "mate" && G && G.partners ? G.partners[o.pid] : null;
+  const star = m ? fill(COPY.occStarMate, {name: esc(m.name)}) : COPY.occStar;
   /* P32: the cost, which P28 had dropped. P37: said truly. The fed-alone bonus exists only on a prime
      animal and only sharing the wound gives it up (a won shove or a wait still pays it). */
   const prime = cow.tier === "prime";
   const deal = onPhone() ? (prime ? COPY.occDealShort : "") : (prime ? COPY.occDeal : COPY.occDealPlain);
-  return `<p class="wyd-occstar">${COPY.occStar}</p>${deal ? `<p class="wyd-occdeal">${deal}</p>` : ""}`;
+  return `<p class="wyd-occstar">${star}</p>${deal ? `<p class="wyd-occdeal">${deal}</p>` : ""}`;
 }
 function spillLine(G, cow){
   const over = (G.energy + mealOf(G, cow)) - BAT.energyCap;
@@ -2060,9 +2065,11 @@ const SCENE_PASTURE = {
        the welcome rides on the first line. */
     const coach = G.night === 1 ? coachLine(G, cow ? "approach" : "pasture",
       cow ? COPY.coachApproach : (R.flightSeen ? "" : COPY.yrHead + " ") + COPY.coachPasture) : "";
-    return `<div class="wyd-round">${roundLabel(G, "the pasture")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
-      <div class="wyd-cols">
+    /* 12/10 (Bryson: "this layout still looks a little uneven and blocky"): the round line moved into the
+       left column, so the two columns start on the same line (the animal's name on the right) */
+    return `<div class="wyd-cols wyd-pastcols">
         <div>
+          <div class="wyd-round">${roundLabel(G, "the pasture")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
           ${coach || `<p class="wyd-story">${story}${damperOn(G) ? ` <strong>${COPY.damper}</strong>` : ""}</p>`}
           ${last}
         </div>
@@ -2089,9 +2096,9 @@ const SCENE_PASTURE = {
       const p = pFailOf(G, c, c.occupied);
       /* P28 (Bryson): an animal that is done with you walks off rather than sitting there greyed out */
       if(c.locked && st.leave) st.leave(c.id);
-      const meal = mealOf(G, c), spill = mealSpills(G, meal), fits = bp(mealFits(G, meal));   // P37 A3: what your crop can take
-      const aria = `${T.label}, ${c.name}: meal plus ${bp(meal)}${spill ? `, only ${fits} fits in your crop` : ""}, bite fails about ${Math.round(p*100)} percent${c.occupied ? ", one bat already at the wound" : ""}${c.locked ? ", done with you tonight" : ""}`;
-      st.label(c.id, aria, `${T.label.toLowerCase()} · ${spill ? fill(COPY.stageMealFits, {fits}) : "+" + bp(meal)}${c.locked ? " · locked" : ""}`);
+      const meal = mealOf(G, c);
+      const aria = `${T.label}, ${c.name}: meal plus ${bp(meal)}, feeding success about ${Math.round((1-p)*100)} percent${c.occupied ? ", one bat already at the wound" : ""}${c.locked ? ", done with you tonight" : ""}`;
+      st.label(c.id, aria, `${T.label.toLowerCase()} · ${"+" + bp(meal)}${c.locked ? " · locked" : ""}`);
     });
     st.select(G.sel);
     // P6d: the picked cow's bars float above it on the stage; your own bars sit in the corner
