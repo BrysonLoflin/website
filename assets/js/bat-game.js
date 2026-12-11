@@ -4127,7 +4127,7 @@ const SCENE_DAWN = {
         <div class="nf-colony">${netSvg()}${ffChip}<button type="button" class="nf-about nf-key-open" id="nf-key-open"${DR_KEY ? "" : " hidden"}>${COPY.nfNetworkKey}</button></div>
         <div class="nf-action">${partnerPanel()}</div>
       </div>
-      <footer class="nf-footer"><div class="wyd-sleepwarn">${starving.length ? "" : warn}</div><button class="btnx wyd-clay" id="wyd-sleep">${COPY.sleepBtn}</button></footer>
+      <footer class="nf-footer"><div class="wyd-sleepwarn"></div><button class="btnx wyd-clay" id="wyd-sleep">${COPY.sleepBtn}</button></footer>
       <template id="nf-roost-facts">${roostLine}<p>${fill(COPY.dawnStamina,{n:pctI(staminaFrac(G)),weak:weak.length ? fill(COPY.dawnWeak,{why:weak.join(" and ")}) : ""})}${canGiveTonight(G) ? COPY.dawnGroomShare : COPY.dawnNoShare} ${hyg}</p>${friendStat(G)}</template>
     </div>`;
   },
