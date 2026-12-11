@@ -1091,3 +1091,8 @@ html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="deat
    Hidden, not removed: the panel's data-p and the hours stay as test hooks. */
 .gpage.theme-bat .nf-pastbar .wyd-intel{ display:none; }
 .gpage.theme-bat .wyd-round .wyd-ticksleft{ display:none; }
+/* 35. 12/11 (Bryson): the groomed-you-back note, big and in the middle of the screen; tap to close */
+.gpage.theme-bat .nf-backnote.nf-backnote--big{ position:fixed; left:50%; top:45%; margin:0; translate:-50% -50%; z-index:60;
+  padding:1rem 1.8rem; font-size:clamp(1.4rem, 4.5vw, 2.1rem); border-radius:999px; pointer-events:auto; cursor:pointer;
+  box-shadow:0 10px 40px rgba(0,0,0,.55), 0 0 0 3px rgba(236,230,214,.25); }
+.gpage.theme-bat .nf-backnote--big .nf-backheart{ width:26px; height:26px; top:0; }

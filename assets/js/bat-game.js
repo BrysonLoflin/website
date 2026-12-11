@@ -4262,8 +4262,11 @@ const SCENE_DAWN = {
         /* 12/11 (Bryson: "a little more exciting"): the note springs in, small hearts float up from it, and her bat
            in the roost does a quick happy wiggle; under reduced motion a plain fade (nf-skin.css section 26) */
         n.innerHTML = esc(fill(COPY.groomBackNote, {name: G.partners[A.pid].name}))
-          + [0,1,2,3,4].map(i=> `<span class="nf-ico nf-backheart" data-i="heart" aria-hidden="true" style="--hx:${[-38,-14,8,30,52][i]}px;--hd:${i * 110}ms"></span>`).join("");
-        person.appendChild(n); setTimeout(()=> n.remove(), 2600);
+          + [0,1,2,3,4].map(i=> `<span class="nf-ico nf-backheart" data-i="heart" aria-hidden="true" style="--hx:${[-90,-45,0,45,90][i]}px;--hd:${i * 110}ms"></span>`).join("");
+        /* 12/11 (Bryson: "centered and bigger on the screen so you cant miss it"): the note sits in the middle of the
+           screen; a tap closes it early, and it never blocks the page for more than its 2.6 s */
+        n.classList.add("nf-backnote--big"); n.addEventListener("click", ()=> n.remove());
+        (document.querySelector(".gpage.theme-bat") || person).appendChild(n); setTimeout(()=> n.remove(), 2600);
         const node = document.querySelector(`#wyd-scene .node[data-pid="${A.pid}"]`);
         if(node){ node.classList.add("nf-wiggle"); setTimeout(()=> node.classList.remove("nf-wiggle"), 900); } }
     }
