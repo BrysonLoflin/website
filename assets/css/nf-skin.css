@@ -1195,3 +1195,7 @@ html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .w
 .gpage.theme-bat .wyd-endlinks{ display:flex !important; justify-content:center; align-items:stretch; gap:.6rem; flex-wrap:wrap; }
 .gpage.theme-bat .wyd-endlinks .btnx{ flex:1 1 0; max-width:13rem; padding-left:.5rem; padding-right:.5rem; min-height:44px; display:inline-flex; align-items:center; justify-content:center; text-align:center; margin:0; }
 @media (max-width: 340px){ .gpage.theme-bat .wyd-endlinks .btnx{ flex:1 1 100%; max-width:none; } }
+/* 51. 12/11 (Bryson: "can you also close this empty gap to top seasons"): the season switcher that sat in this gap is
+   gone, so the title's bottom pad and the board's top margin shrink to one normal section space */
+.gpage.theme-bat .g-hero.nf-title{ padding-bottom:.4rem !important; }
+.gpage.theme-bat .wyd-lbwrap{ margin-top:.6rem !important; }
