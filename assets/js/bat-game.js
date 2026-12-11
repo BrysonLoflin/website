@@ -3793,7 +3793,7 @@ function partnerPanel(){
     <div class="nf-person"><div><h4><button type="button" class="nf-about nf-namebtn" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}"><span class="nf-info" aria-hidden="true">i</span>${esc(p.name)}</button>${(()=>{ /* 12/11: her statuses beside her name, each in its map color (the visitor tag follows) */
         const bs = p.shared ? "" : p.starving ? "starving" : p.hungry ? "hungry" : "";
         return [bs, p.cough ? "cough" : ""].filter(Boolean).map(k=> ` <span class="nf-sttag" style="color:${NF_STATUS[k]}"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>${COPY["nfTag" + cap(k)]}</span>`).join(""); })()}${p.visitor ? ` <span class="nf-visittag" title="${esc(COPY.nfKeyVisitor)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 12V1h1.2v11ZM3.2 1h7.8l-2 2.6 2 2.6H3.2Z"/></svg>${fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))})}</span>` : ""}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div></div>
-    ${coach && !risk ? coach : coach + status}
+    ${coach}   <!-- 12/11 (Bryson): her fed state and illness risk live in her story (the name's i), not under her name -->
     <div class="nf-tabs" role="tablist" aria-label="${esc(COPY.nfChoose)}">
       <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom"${canGroom ? "" : ` aria-disabled="true" data-why="${esc(groomWhy)}"`}>${COPY.slGroomLab}</button>
       <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : `aria-disabled="true" data-why="${esc(cap(stripTags(p.shared ? COPY.chipShared : shareWhy)))}"`}>${COPY.slGiveGo}</button>
