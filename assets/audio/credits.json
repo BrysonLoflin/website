@@ -27,13 +27,12 @@
   "url": "https://freesound.org/people/moodyfingers/sounds/732943/"
  },
  "great": {
-  "slot": "A",
-  "id": 495674,
+  "slot": "pick2-1",
+  "id": 442943,
   "file": "great.mp3",
-  "bytes": 28256,
-  "user": "jack_urbanski",
-  "title": "Vibraphone Chord",
-  "url": "https://freesound.org/people/jack_urbanski/sounds/495674/"
+  "user": "qubodup",
+  "title": "Level Up",
+  "url": "https://freesound.org/people/qubodup/sounds/442943/"
  },
  "bad": {
   "slot": "B",
@@ -81,13 +80,12 @@
   "url": "https://freesound.org/people/kyles/sounds/451406/"
  },
  "share": {
-  "slot": "B",
-  "id": 688735,
+  "slot": "pick2-1",
+  "id": 388737,
   "file": "share.mp3",
-  "bytes": 60857,
-  "user": "Cloud-10",
-  "title": "Heartbeat 97 BPM",
-  "url": "https://freesound.org/people/Cloud-10/sounds/688735/"
+  "user": "mariusdahl",
+  "title": "Kiss & Smooches",
+  "url": "https://freesound.org/people/mariusdahl/sounds/388737/"
  },
  "moo": {
   "slot": "C",
