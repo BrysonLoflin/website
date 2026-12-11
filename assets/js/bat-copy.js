@@ -313,6 +313,8 @@ const COPY = {
   /* ── P37 phones: a one-row status bar. The year and event icons, the mite risk and the sick or
      wounded chips sit behind a tap on the night cell, in this sheet ── */
   sheetKicker:   "Tonight and this year",
+  shTonight:"Tonight", shNight:"Night", shNightOf:"{n} of {of}", shMites:"Mites", shLow:"Low", shRising:"Rising", shHigh:"High", shHealth:"You",   // 12/11: the status card rows
+  shSurprise:"Surprise", shOneSurprise:"One night you will not see coming", shSurprises:"{n} nights you will not see coming",
   sheetYou:      "You",
   sheetEvents:   "This year and its events. Tap one to read it.",
   hudBloodTight: "🩸 {n}", hudStaminaTight:"⚡ {n}",   // phones with two or more flags on the night cell; {n}

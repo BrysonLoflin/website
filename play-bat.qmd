@@ -424,10 +424,10 @@ document.addEventListener("DOMContentLoaded", function(){
 <script>window.WYD_SPECIES = "bat"; window.WYD_BOARD = "leaderboard_v2"; window.WYD_BOARD_OLD = "leaderboard";</script>
 <script src="assets/js/wyd-core.js?v=30"></script>
 <script src="assets/js/bat-data.js?v=32"></script>
-<script src="assets/js/bat-copy.js?v=38"></script>
+<script src="assets/js/bat-copy.js?v=39"></script>
 <script src="assets/js/bat-log.js?v=30"></script>
 <script src="assets/js/bat-sound.js?v=31"></script>
 <script src="assets/js/bat-stage.js?v=31"></script>
-<script src="assets/js/bat-game.js?v=52"></script>
+<script src="assets/js/bat-game.js?v=54"></script>
 <script src="assets/js/bat-icons.js?v=30"></script>
 <script src="assets/js/bat-title.js?v=30"></script>

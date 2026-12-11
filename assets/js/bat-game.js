@@ -1146,22 +1146,33 @@ function wireEvIcons(root, pre){
    night cell opens this sheet, built from the same cells the desktop bar draws, so the two cannot
    disagree. A small flag on the night cell says when something in it needs a look. */
 function nightSheetPopup(G){
+  /* 12/11 (Bryson: "way condense the text down on this screen too ... take some inspiration" from the bat card):
+     the same short rows as her story card, label left and value right, no paragraphs and no numbers to decode.
+     Each year or event row opens the same popup its status-bar icon opens. */
   const h = $("#wyd-hud"); if(!h) return;
-  const grab = sel=>{ const el = h.querySelector(sel); return el ? el.outerHTML : ""; };
-  const tipOf = sel=>{ const el = h.querySelector(sel); return el && el.dataset.tip ? `<p class="wyd-story wyd-sheettip">${esc(el.dataset.tip)}</p>` : ""; };
-  const night = h.querySelector(".wyd-c-night");
-  const ev = grab(".wyd-evcell");
-  popup({kind:"sheet", kicker: COPY.sheetKicker, title: esc(fill(COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})),
-    body: `${night && night.dataset.tip ? `<p class="wyd-story">${esc(night.dataset.tip)}</p>` : ""}
-      <div class="wyd-sheet">
-        <p class="gl wyd-sheethead">${COPY.sheetYou}</p>
-        <div class="wyd-sheetrow">${grab(".wyd-c-mite")}${tipOf(".wyd-c-mite")}</div>
-        ${h.querySelector(".wyd-hudstate") ? `<div class="wyd-sheetrow">${Array.from(h.querySelectorAll(".wyd-hudstate .wyd-hudchip")).map(c=> `<div class="wyd-sheetchip">${c.outerHTML}<p class="wyd-story wyd-sheettip">${esc(c.dataset.tip || "")}</p></div>`).join("")}</div>` : ""}
-        ${ev ? `<p class="gl wyd-sheethead">${COPY.sheetEvents}</p><div class="wyd-sheetrow wyd-sheetev">${ev}</div>` : ""}
-      </div>`});
+  const row = (k, v, i)=> `<div class="nf-hc-row"${i !== undefined ? ` role="button" tabindex="0" data-shi="${i}"` : ""}><span>${k}</span><b>${v}</b></div>`;
+  const rows = [];
+  if(G.cond) rows.push(row(COPY.shTonight, esc(G.cond.icon + " " + cap(String(condTag(G)).replace(/^[\s·]+/, "")))));
+  rows.push(row(COPY.shNight, fill(COPY.shNightOf, {n: G.night, of: BAT.nights})));
+  const mt = h.querySelector(".wyd-c-mite"), mp = mt ? +((mt.textContent.match(/(\d+)\s*%/) || [])[1] || 0) : 0;
+  if(mt) rows.push(row(COPY.shMites, mp >= 50 ? COPY.shHigh : mp >= 25 ? COPY.shRising : COPY.shLow));
+  h.querySelectorAll(".wyd-hudstate .wyd-hudchip").forEach(c=> rows.push(row(COPY.shHealth, esc(c.textContent.trim()))));
+  const icons = Array.from(h.querySelectorAll(".wyd-evcell .wyd-ev[role=button]"));
+  let secret = 0;
+  icons.forEach((el, i)=>{
+    if(el.classList.contains("secret")){ secret++; return; }
+    const parts = (el.dataset.tip || "").split(" · "), title = parts[1] || parts[0] || "", yk = el.dataset.year;
+    const yS = yk && COPY["yr" + cap(yk) + "Short"], sub = (yS || parts[2] || "").split(yS ? /[,:;]|\. / : /[;,]/)[0].replace(/\.$/, "");   // a year: the first clause of its short line
+    rows.push(row(`${el.textContent} ${esc(title)}`, esc(cap(sub.trim())), i));
+  });
+  if(secret) rows.push(row(`\u2754 ${COPY.shSurprise}`, secret === 1 ? COPY.shOneSurprise : fill(COPY.shSurprises, {n: secret})));
+  popup({kind:"sheet", kicker: COPY.sheetKicker, title: "", body: `<div class="nf-hcard nf-sheetcard">${rows.join("")}</div>`});
   const m = document.getElementById("wyd-modal"); if(!m) return;
-  m.querySelectorAll("[tabindex]:not(.wyd-ev)").forEach(el=> el.removeAttribute("tabindex"));
-  wireEvIcons(m, closePopup);
+  m.querySelectorAll("[data-shi]").forEach(r=>{
+    const go = ()=>{ const el = icons[+r.dataset.shi]; closePopup(); if(el) el.click(); };
+    r.addEventListener("click", go);
+    r.addEventListener("keydown", e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
 }
 /* the explanation strip under the HUD: hovering or focusing a stat writes its data-tip there (one
    strip, never clipped at the edge of a phone); wired once per HUD element */
