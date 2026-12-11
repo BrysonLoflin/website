@@ -1058,3 +1058,7 @@
   font-family:var(--bs-body-font-family, system-ui, sans-serif); font-weight:600; font-size:.5em; line-height:1; letter-spacing:.02em; text-transform:none; color:#9cc4ec; white-space:nowrap; }
 .gpage.theme-bat .nf-person h4 .nf-visittag svg{ width:1.05em; height:1.05em; fill:#7fb2e5; }
 .gpage.theme-bat .wyd-net .nf-mk-visit{ stroke-width:1.2; }
+/* 29. 12/11 (Bryson: "this text clashes"): an animal's tag is its name; the meal and "a bat is drinking" show
+   only on the animal you hover or pick */
+.gpage.theme-bat .wst-cow .wst-tag-x{ display:none; }
+.gpage.theme-bat .wst-cow.wst-sel .wst-tag-x, .gpage.theme-bat .wst-choice .wst-cow:hover .wst-tag-x, .gpage.theme-bat .wst-choice .wst-cow:focus-visible .wst-tag-x{ display:inline; }

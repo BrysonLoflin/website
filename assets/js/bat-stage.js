@@ -64,6 +64,13 @@ const STAGE_PAINT = {
 /* P25 finding 2: the tag under an occupied animal used to read "· occupied", which players read
    as "taken". The sentence lives in bat-copy.js like every other line the player can read. */
 const OCC_TAG = ()=> (typeof COPY !== "undefined" && COPY.occTag) || "";
+/* 12/11 (Bryson: "this text clashes"): an animal's tag is just its name ("Prime cow"); the meal and "a bat is
+   drinking" show only while it is hovered or picked (.wst-tag-x, nf-skin.css 29) */
+function tagHtml(c){
+  const t = String(c.tag || ""), i = t.indexOf(" · "), name = i < 0 ? t : t.slice(0, i), rest = (i < 0 ? "" : t.slice(i)) + (c.occupied ? " " + OCC_TAG() : "");
+  const E = s=> s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return `<tspan class="wst-tag-s">${E(name.charAt(0).toUpperCase() + name.slice(1))}</tspan>${rest ? `<tspan class="wst-tag-x">${E(rest)}</tspan>` : ""}`;
+}
 const VW = 960, VH = 400;
 /* RE-FRAME (the single shift constant). The prototype composed on 960×540. The stage keeps
    the sky exactly where it was (moon, stars, clouds at prototype y) and lifts the whole land
@@ -658,7 +665,7 @@ function mount(host, opts){
         <circle class="wst-bead" cx="${nx}" cy="${ny}" r="4"/>
       </g>
       <circle class="wst-bead wst-bead-you" cx="${nx}" cy="${ny}" r="4"/>
-      <text class="wst-tag" x="0" y="${c.tagY}">${c.tag}${c.occupied ? " " + OCC_TAG() : ""}</text>
+      <text class="wst-tag" x="0" y="${c.tagY}">${tagHtml(c)}</text>
       <circle class="wst-pulse" cx="${hx}" cy="${py.toFixed(1)}" r="${pr.toFixed(1)}"/>
       <foreignObject class="wst-info" x="-198" y="${(c.tagY - 118).toFixed(0)}" width="396" height="104" style="display:none"><div xmlns="http://www.w3.org/1999/xhtml" class="wst-infobox"></div></foreignObject>
     </g>`;
@@ -810,7 +817,31 @@ function mount(host, opts){
   }
   function syncTag(id){
     const c = cows[id], el = cowEls[id]; if(!c || !el) return;
-    el.querySelector(".wst-tag").textContent = c.tag + (c.occupied ? " " + OCC_TAG() : "");
+    el.querySelector(".wst-tag").innerHTML = tagHtml(c);
+    declutter();
+  }
+  /* 12/11: no two animal tags overlap and none runs past the stage edge. Measured on screen (so the camera and
+     the phone crop are counted), then each tag is nudged inside the frame and, left to right, lifted one line
+     above any tag it would touch. Runs after a label, a pick, a hover and a re-fit. */
+  let declT = 0;
+  function declutter(){
+    if(declT) return;
+    declT = requestAnimationFrame(()=>{ declT = 0; if(dead) return;
+      const rr = root.getBoundingClientRect(); if(!rr.width) return;
+      const items = Object.keys(cowEls).map(id=>{ const t = cowEls[id].querySelector(".wst-tag"); t.setAttribute("x", 0); t.setAttribute("y", cows[id].tagY); return {t, id}; });
+      items.forEach(o=>{ const r = o.t.getBoundingClientRect(), bb = o.t.getBBox(); o.k = bb.width ? r.width / bb.width : 1; o.l = r.left; o.r = r.right; o.top = r.top; o.h = r.height; });
+      const pad = 6, M = [];
+      items.filter(o=> o.r > o.l).sort((a, b)=> a.l - b.l).forEach(o=>{
+        let dx = 0;
+        if(o.l < rr.left + pad) dx = rr.left + pad - o.l; else if(o.r > rr.right - pad) dx = rr.right - pad - o.r;
+        o.l += dx; o.r += dx;
+        let dy = 0;
+        for(let n = 0; n < 4; n++){ const hit = M.some(m=> o.l < m.r + 8 && o.r > m.l - 8 && o.top + dy < m.top + m.dy + m.h && o.top + dy + o.h > m.top + m.dy); if(!hit) break; dy -= o.h + 2; }
+        o.dy = dy; M.push(o);
+        if(dx) o.t.setAttribute("x", (dx / o.k).toFixed(1));
+        if(dy) o.t.setAttribute("y", (cows[o.id].tagY + dy / o.k).toFixed(1));
+      });
+    });
   }
 
   /* ── canvas atmosphere ── */
@@ -846,6 +877,7 @@ function mount(host, opts){
     ox = (w - W*scale)/2 - vx*scale; oy = meet ? (h - VH*scale)/2 : h - VH*scale;
     vbX = vx; vbW = W;
     fitCows();
+    declutter();
     fitRoosts();
     // rain covers the whole visible viewBox (the flanks too on wide hosts)
     if(rain.length && W !== rainW){ rainW = W; rain.forEach(r=>{ r.x = rnd(vx - 80, vx + W + 40); }); }
@@ -1754,7 +1786,9 @@ function mount(host, opts){
       Object.values(cowEls).forEach(el=>{
         el.classList.toggle("wst-sel", el.dataset.cow === id);
         el.classList.remove("wst-dim");
+        if(!el.__declHover){ el.__declHover = 1; el.addEventListener("pointerenter", declutter); el.addEventListener("pointerleave", declutter); }
       });
+      declutter();
     },
     /* commit: keep the selected cow lit, fade every other cow to .35 */
     commit(id){
