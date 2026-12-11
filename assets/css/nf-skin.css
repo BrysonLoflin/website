@@ -1162,3 +1162,8 @@ html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene .wyd-enchead{ just
    full background marks them instead. The left-aligned "In real life" note keeps its bar. */
 html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .wyd-coach, .wyd-event, .wyd-grief, .wyd-hazard, .nf-feedback, .wyd-tip, .wyd-note){
   border-left:0; padding-left:1rem; padding-right:1rem; background:rgba(236,230,214,.06); text-align:center; }
+/* 47. 12/11 (Bryson: "make the i icon bigger / clearer but still aligned"): the i is about the height of the capitals,
+   full strength, with a little more room to tap */
+.gpage.theme-bat :is(.nf-condhead, .nf-namebtn) svg.nf-info{ width:.95em; height:.95em; opacity:1; margin-right:.4em; vertical-align:-.12em; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn svg.nf-info{ width:.9em; height:.9em; vertical-align:0; }
+.gpage.theme-bat :is(.nf-condhead, .nf-namebtn){ padding:.15em .2em; margin:-.15em -.2em; }

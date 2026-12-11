@@ -3936,7 +3936,7 @@ function giftPreview(){
    bonds the faint web on the map draws), never herself. */
 /* 12/11 (Bryson: "make the i in the circle better centered ... maybe use a real icon"): one drawn info icon (a ring, a
    dot and a stem on a 24 grid, centered by construction) for every (i) */
-const INFO_ICON = `<svg class="nf-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.55" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.2" fill="currentColor"/></svg>`;
+const INFO_ICON = `<svg class="nf-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="7.2" r="1.9" fill="currentColor"/><rect x="10.3" y="10.3" width="3.4" height="8" rx="1.5" fill="currentColor"/></svg>`;
 function herCard(G, p){
   const pr = p.trust < BAT.roosts.rescueMinTrust ? 0 : G.night + 1 <= BAT.youngNights ? 1 : rescueP(G, p.trust);   // the same forecast as the panel's old line
   const back = pr <= 0 ? COPY.herNotYet : pr >= 0.5 ? COPY.herOften : pr >= 0.2 ? COPY.herSometimes : COPY.herRarely;
