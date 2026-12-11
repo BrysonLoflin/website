@@ -1117,3 +1117,10 @@ html[data-wyd-scene="roostPick"] .gpage.theme-bat #wyd-scene :is(.nf-pickrow, .w
 html[data-wyd-scene="roostPick"] .gpage.theme-bat #wyd-scene .wyd-detcard{ text-align:left; }
 html[data-wyd-scene="roostPick"] .gpage.theme-bat .nf-pickrow:not(:has(.wyd-detcard)){ display:flex; flex-direction:column; align-items:center; gap:.4rem; }
 html[data-wyd-scene="roostPick"] .gpage.theme-bat .nf-pickrow:not(:has(.wyd-detcard)) .wyd-roostcards{ justify-content:center; }
+/* 39. 12/11 (Bryson: "put an i to the left of the bat name so the user can click her to find out more info instead of
+   the her story button"): her name is the button that opens her story, with a circled i before it */
+.gpage.theme-bat .nf-person h4 .nf-namebtn{ all:unset; cursor:pointer; display:inline; font:inherit; color:inherit; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn:focus-visible{ outline:2px solid var(--nf-cream); outline-offset:3px; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn .nf-info{ display:inline-flex; align-items:center; justify-content:center; width:1.15em; height:1.15em;
+  margin-right:.4em; vertical-align:.16em; border:1.5px solid currentColor; border-radius:50%; font:italic 700 .6em/1 Georgia, serif; opacity:.8; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn:hover .nf-info{ opacity:1; }

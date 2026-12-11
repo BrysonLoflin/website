@@ -3763,6 +3763,10 @@ function partnerPanel(){
   const gCap = groomCapPct(G), vCap = giveCapPct(G);
   const canGroom = !p.groomed && gCap >= SL().step;
   const canShare = canShareBase;   // canStillGive already holds vCap >= giveFloor
+  /* 12/11 (Bryson: "take away the groom option once you have no stamina and if you try make it like the feeding
+     response"): with no groom left, the groom tab works like a blocked Give blood (a tap shows why) and its panel
+     is empty; the open tab moves to Give blood when that one is possible */
+  const groomWhy = p.groomed ? cap(stripTags(COPY.chipGroomed)) : cap(COPY.shareWhyNoStamina);
   // P6a: what this bond is worth tonight under the season's rescue curve, and the contact risk
   /* P37 A6: the line is a FORECAST for the next time you come home empty (the beg after the next hunt),
      so it is conditional on her eating that night, it uses the floor for a roost you have now slept in
@@ -3777,6 +3781,7 @@ function partnerPanel(){
   const gainQ = (BAT.groomQuick.gain*gm*(1-BAT.dimReturns*p.trust)).toFixed(2);
   const gainL = (BAT.groomLong.gain*gm*(1-BAT.dimReturns*p.trust)).toFixed(2);
   if(DAWN_VIEW.pid !== p.id){ DAWN_VIEW.pid = p.id; DAWN_VIEW.kind = "groom"; }
+  if(!canGroom && canShare && DAWN_VIEW.kind === "groom" && !G.lastAct) DAWN_VIEW.kind = "give";   // 12/11: no groom left, so Give blood opens
   const risk = Math.round(catchP(G,p)*100);
   const facts = `<p data-rescue="1" data-p="${rescuePr.toFixed(4)}">${rescueLine}</p>${''}${traitHintLine(p)}`;   // P37 A12: data-p is the test hook (the line lives in a template since P33)
   /* P37: on a tips-on dawn the coach line stands where her status line was (the coach names it, and the web
@@ -3785,16 +3790,15 @@ function partnerPanel(){
   const status = `<div class="nf-risk"><span>${p.shared ? COPY.chipShared : p.starving ? COPY.chipStarving : p.hungry ? COPY.chipBegging : COPY.chipFed}</span>
       ${risk ? `<span class="nf-caution">${fill(COPY.nfRisk,{p:risk})}</span>` : ""}</div>`;
   return `<div class="wyd-partner nf-partner${G.lastAct ? " nf-acted" : ""}">
-    <div class="nf-person"><div><h4>${esc(p.name)}${(()=>{ /* 12/11: her statuses beside her name, each in its map color (the visitor tag follows) */
+    <div class="nf-person"><div><h4><button type="button" class="nf-about nf-namebtn" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}"><span class="nf-info" aria-hidden="true">i</span>${esc(p.name)}</button>${(()=>{ /* 12/11: her statuses beside her name, each in its map color (the visitor tag follows) */
         const bs = p.shared ? "" : p.starving ? "starving" : p.hungry ? "hungry" : "";
-        return [bs, p.cough ? "cough" : ""].filter(Boolean).map(k=> ` <span class="nf-sttag" style="color:${NF_STATUS[k]}"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>${COPY["nfTag" + cap(k)]}</span>`).join(""); })()}${p.visitor ? ` <span class="nf-visittag" title="${esc(COPY.nfKeyVisitor)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 12V1h1.2v11ZM3.2 1h7.8l-2 2.6 2 2.6H3.2Z"/></svg>${fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))})}</span>` : ""}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
-      <button type="button" class="nf-about" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${COPY.nfAbout}</button></div>
+        return [bs, p.cough ? "cough" : ""].filter(Boolean).map(k=> ` <span class="nf-sttag" style="color:${NF_STATUS[k]}"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>${COPY["nfTag" + cap(k)]}</span>`).join(""); })()}${p.visitor ? ` <span class="nf-visittag" title="${esc(COPY.nfKeyVisitor)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 12V1h1.2v11ZM3.2 1h7.8l-2 2.6 2 2.6H3.2Z"/></svg>${fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))})}</span>` : ""}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div></div>
     ${coach && !risk ? coach : coach + status}
     <div class="nf-tabs" role="tablist" aria-label="${esc(COPY.nfChoose)}">
-      <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom">${COPY.slGroomLab}</button>
+      <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom"${canGroom ? "" : ` aria-disabled="true" data-why="${esc(groomWhy)}"`}>${COPY.slGroomLab}</button>
       <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : `aria-disabled="true" data-why="${esc(cap(stripTags(p.shared ? COPY.chipShared : shareWhy)))}"`}>${COPY.slGiveGo}</button>
     </div>
-    <div id="nf-panel-groom" role="tabpanel" aria-labelledby="nf-tab-groom">${sliderRow(G,p,"groom",pos.groom,gCap,canGroom,p.groomed ? COPY.chipGroomed : COPY.slNone)}</div>
+    <div id="nf-panel-groom" role="tabpanel" aria-labelledby="nf-tab-groom">${canGroom ? sliderRow(G,p,"groom",pos.groom,gCap,canGroom,p.groomed ? COPY.chipGroomed : COPY.slNone) : ""}</div>
     <div id="nf-panel-give" role="tabpanel" aria-labelledby="nf-tab-give">${sliderRow(G,p,"give",pos.give,vCap,canShare,p.shared ? COPY.chipShared : shareWhy)}
       ${coach ? "" : `<p class="nf-rule">${fill(COPY.nfDonation,{n:Math.max(0,BAT.sharesPerDawn-(G.run.dons||0))})}</p>`}</div>
     ${G.lastAct ? `<p class="nf-feedback" role="status" tabindex="-1">${G.lastAct}</p>` : ""}
@@ -4243,7 +4247,7 @@ const SCENE_DAWN = {
     document.getElementById("nf-roost-info").onclick = ()=> showFacts("nf-roost-facts",roostName(G.myRoost));
     const choose = (kind,focus,receipt=false)=>{
       const off = t=> !!t && (t.disabled || t.getAttribute("aria-disabled") === "true");
-      if(off(document.getElementById("nf-tab-"+kind)) && !receipt) kind="groom";
+      if(off(document.getElementById("nf-tab-"+kind)) && !receipt){ const other = kind === "groom" ? "give" : "groom"; if(!off(document.getElementById("nf-tab-"+other))) kind = other; }   // 12/11: either tab can be the blocked one
       DAWN_VIEW.kind = kind;
       ["groom","give"].forEach(k=>{
         const tab=document.getElementById("nf-tab-"+k),panel=document.getElementById("nf-panel-"+k);
@@ -4258,6 +4262,7 @@ const SCENE_DAWN = {
         /* 12/11: Give blood is never greyed out with a reason under it; a tap when it is not possible shows a small note */
         if(tab.getAttribute("aria-disabled") === "true"){ const old = tab.parentNode.querySelector(".nf-whynote"); if(old) old.remove();
           const n = document.createElement("span"); n.className = "nf-whynote"; n.setAttribute("role", "status"); n.textContent = tab.dataset.why || "";
+          if(tab.dataset.nfKind === "groom"){ n.style.left = "0"; n.style.right = "auto"; }   // under the tab that was tapped
           tab.parentNode.appendChild(n); setTimeout(()=> n.remove(), 2200); sfx("click"); return; }
         choose(tab.dataset.nfKind,false); };
       tab.onkeydown=e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();choose(e.key==="Home"?"groom":e.key==="End"?"give":DAWN_VIEW.kind==="groom"?"give":"groom",true);}};
