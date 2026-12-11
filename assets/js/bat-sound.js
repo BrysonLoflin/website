@@ -16,7 +16,7 @@
 
    P37 (D3, Bryson approved): three switches, each remembered on the device. "fx" is the cues and
    keeps the old key wyd-sound (so an old on / off setting carries over), "music" the felt-piano bed
-   (key wyd-sound-music, OFF for a new visitor, Bryson's default), "amb" the night ambience (key
+   (key wyd-sound-music, ON for a new visitor since 12/11, Bryson's default), "amb" the night ambience (key
    wyd-sound-amb, ON, except for a player who had muted everything before P37: they stay silent).
    The beds run while music or ambience is on; each bus fades to its level or to nothing.
 
@@ -31,7 +31,8 @@ var WydSound = (function(){
   var sOut = null, sAmb = null, sMus = null;
   var ctx = null, on = true, musOn = false, ambOn = true, master = null, ambBus = null, musBus = null, verb = null, NOISE = null;
   try{ on = localStorage.getItem(LS) !== "off"; }catch(e){}
-  try{ var m0 = localStorage.getItem(LS_MUS); musOn = m0 === "on"; }catch(e){}
+  musOn = true;   // 12/11 (Bryson: "make the music on by default"); a player who turned it off keeps it off
+  try{ var m0 = localStorage.getItem(LS_MUS); musOn = m0 !== "off"; }catch(e){}
   try{ var a0 = localStorage.getItem(LS_AMB); ambOn = a0 == null ? on : a0 !== "off"; }catch(e){}
   var bedOn = function(){ return musOn || ambOn; };
   /* P21 chain, unchanged: notes -> master -> compressor -> makeup -> limiter -> out. The two beds
