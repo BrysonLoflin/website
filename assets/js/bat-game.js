@@ -2260,6 +2260,7 @@ function stopWingoff(){
   wo.done = true;
   if(wo.timer){ clearTimeout(wo.timer); wo.timer = 0; }
   if(wo.hold2){ clearTimeout(wo.hold2); wo.hold2 = 0; }
+  (wo.count || []).forEach(clearTimeout); wo.count = [];
   (wo.off || []).forEach(f=>{ try{ f(); }catch(e){} });
   wo.off = [];
 }
@@ -2270,7 +2271,12 @@ function startWingoff(G, st, id){
   const panel = $("#wyd-wingoff"), bar = $("#wyd-wobar"), mk = $("#wyd-womark"), out = $("#wyd-woout"), verbs = $("#wyd-verbs");
   if(!panel || !bar || !mk){ pick(VERB_DISPLACE); return; }   // no bar on screen: roll the shown odds
   const wo = WO = {base, rm, pos:0.5, hold:null, done:false, t0:performance.now(), phase:Math.random() * 2 * Math.PI,
-                   armed: Date.now() + 120, timer:0, hold2:0, off:[]};
+                   armed: Date.now() + (W.readyMs || 0) + 120, timer:0, hold2:0, off:[], count:[]};
+  /* 12/11 (Bryson: "while they're still reading the instructions, it's over"): a 3-2-1 count first (the marker waits
+     at its start), then at least windowMs to tap. The zone, the sweep speed and the odds are unchanged. */
+  const ready = W.readyMs || 0; wo.t0 += ready;
+  if(ready && out){ const base0 = out.textContent; [3, 2, 1].forEach((n, i)=> wo.count.push(setTimeout(()=>{ if(!wo.done) out.textContent = fill(COPY.woCount, {n}); }, i * ready / 3)));
+    wo.count.push(setTimeout(()=>{ if(!wo.done) out.textContent = base0; }, ready)); }
   if(verbs) verbs.classList.add("wyd-gone");
   panel.hidden = false;
   beat("wingoff");
@@ -2284,7 +2290,7 @@ function startWingoff(G, st, id){
   const loop = ()=>{
     if(wo.done || WO !== wo) return;
     const t = performance.now() - wo.t0;
-    wo.pos = wo.hold !== null ? wo.hold : 0.5 + 0.5 * Math.sin(2 * Math.PI * t / W.sweepMs + wo.phase);
+    wo.pos = wo.hold !== null ? wo.hold : 0.5 + 0.5 * Math.sin(2 * Math.PI * Math.max(0, t) / W.sweepMs + wo.phase);
     mk.style.left = (wo.pos * 100).toFixed(2) + "%";
     raf(loop);
   };
@@ -2320,7 +2326,7 @@ function startWingoff(G, st, id){
   on(bar, "pointerdown", tap);
   on($("#wyd-stagehost"), "pointerdown", tap);
   on(document, "keydown", key, true);
-  wo.timer = setTimeout(()=> resolve(false), W.windowMs);
+  wo.timer = setTimeout(()=> resolve(false), ready + W.windowMs);
 }
 
 let ENC_SEEN = "";   // night:cow whose rear beat already played (the self-edge skips it)
@@ -2788,22 +2794,16 @@ const SCENE_NIGHT = {
       C.push(chipEl(fill(COPY.chipPts, {pts: R.pts - (R.primeSolo ? BAT.pts.primeSolo : 0) - (R.farFed ? BAT.pts.farFed : 0)}), "good"));
       if(R.primeSolo) C.push(chipEl(fill(COPY.chipPrimeSolo, {pts: BAT.pts.primeSolo}), "good"));
       if(R.farFed) C.push(chipEl(fill(COPY.chipFarFed, {pts: BAT.pts.farFed}), "good"));
-      if(R.waited) C.push(chipEl(COPY.chipWaited));
-      C.push(encChip(G));
-      if(R.learnNote) C.push(chipEl(COPY.chipLearned, "good"));
+      /* 12/11 (Bryson: "just say how many points the user gains, and what you did"): the no-point rows (a waited
+         wound, the encounter, the learned cut) are off the receipt */
     } else {
       head = R.reason === "miss" ? COPY.missHead : COPY.emptyHead;
       C.push(chipEl(fill(R.far ? COPY.chipUnfedFar : COPY.chipUnfed, {burn: bp(R.burn)}), "hot"));
-      C.push(encChip(G));   // P37: a lost shove that took the last hour (reduced motion never sees the flight home)
       if(R.consolation) C.push(chipEl(fill(COPY.chipConsolation, {pts: R.consolation}), "good"));
     }
     // the night's own points, which the tester never saw named; only when you will live to bank them
     if(BAT.pts.night && G.energy > 0) C.push(chipEl(fill(COPY.chipNight, {pts: BAT.pts.night}), "good"));
-    if(R.fed){
-      C.push(R.starvCount ? chipEl(R.starvCount === 1 ? fill(COPY.chipStarvOne, {name: esc(R.starvName)}) : fill(COPY.chipStarvMany, {n: R.starvCount}), "hot")
-        : R.begCount ? chipEl(fill(COPY.chipBegs, {n: R.begCount, s: R.begCount > 1 ? "s" : ""}), "hot")
-        : chipEl(COPY.chipNoBegs));
-    }
+    /* 12/11: the begging / starving roost-mates row is off the receipt (the dawn roost shows who needs you) */
     if(R.mitesNew) C.push(chipEl(fill(COPY.chipMitesIn, {drain: bp(BAT.parasiteDrain)}), "hot"));
     else if(R.mitesCost) C.push(chipEl(fill(COPY.chipMitesCost, {drain: bp(BAT.parasiteDrain)}), "hot"));
     if(!R.fed && G.energy <= BAT.desperateAt && G.energy > 0 && G.night < BAT.nights) C.push(chipEl(COPY.chipHungry, "hot"));   // P37 A8: there is no next night after the last
@@ -3749,8 +3749,8 @@ function partnerPanel(){
       <button type="button" class="nf-about" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${COPY.nfAbout}</button></div>
     ${coach && !risk ? coach : coach + status}
     <div class="nf-tabs" role="tablist" aria-label="${esc(COPY.nfChoose)}">
-      <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom">${COPY.slGroomLab}<small>${COPY.nfGroomPurpose}</small></button>
-      <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : "disabled"}>${COPY.slGiveGo}<small>${!canShare ? (p.shared ? COPY.chipShared : shareWhy) : p.starving ? COPY.slGiveGoSave : COPY.nfGivePurpose}</small></button>
+      <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom">${COPY.slGroomLab}</button>
+      <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : `aria-disabled="true" data-why="${esc(fill(COPY.giveWhyNote, {name: esc(p.name), why: p.shared ? COPY.chipShared : shareWhy}))}"`}>${COPY.slGiveGo}</button>
     </div>
     <div id="nf-panel-groom" role="tabpanel" aria-labelledby="nf-tab-groom">${sliderRow(G,p,"groom",pos.groom,gCap,canGroom,p.groomed ? COPY.chipGroomed : COPY.slNone)}</div>
     <div id="nf-panel-give" role="tabpanel" aria-labelledby="nf-tab-give">${sliderRow(G,p,"give",pos.give,vCap,canShare,p.shared ? COPY.chipShared : shareWhy)}
@@ -4107,11 +4107,13 @@ const SCENE_DAWN = {
       log(`Night ${G.night}: groomed ${p.name} for ${pct}% of the night. Bond ${p.trust.toFixed(2)}.`, "good");
       /* the bar right above already says how much, so the phone shows only what came of it */
       const back = reciprocate(p, groomRecipAt(f, t0));
-      G.lastAct = (onPhone() ? (back.trim() || fill(COPY.slGroomActShort, {name: esc(p.name)}))
-                             : fill(COPY.slGroomAct, {pct: pct, name: esc(p.name)}) + back) + G.deafNote;
+      /* 12/11 (Bryson: "if she grooms you back just make a little happy note ... and also just animate what it does to
+         your bond"): the result line is short; a returned groom is a small note, and the bond counts up in the header */
+      G.lastAct = fill(COPY.slGroomActShort, {name: esc(p.name)}) + G.deafNote;
+      G.bondAnim = {pid: p.id, from: t0, to: p.trust, back: !!back.trim()};
       const beads = Math.max(8, Math.round(BAT.staminaPerNight * f * 14));   // the stream runs as long as the groom does
       sfx("groom", beads*90 + 1100);
-      if(/grooms you back/.test(G.lastAct)) setTimeout(()=> sfx("good"), 1300);
+      if(G.bondAnim.back) setTimeout(()=> sfx("good"), 1300);
       G.fx = {pid: p.id, kind:"groom", n: Math.max(1, Math.min(3, Math.round(f / SL().quickAt)))};
       SLPOS = {pid:null, groom:null, give:null};
       wydSaveRun(G);   // P37 A11: a reload at dawn keeps this groom (the dice are already spent)
@@ -4198,7 +4200,8 @@ const SCENE_DAWN = {
     document.getElementById("nf-key-open").onclick = ()=> popup({kind:"nf-key",title:COPY.nfNetworkKey,body:nfNetworkKey()});
     document.getElementById("nf-roost-info").onclick = ()=> showFacts("nf-roost-facts",roostName(G.myRoost));
     const choose = (kind,focus,receipt=false)=>{
-      if(document.getElementById("nf-tab-"+kind)?.disabled && !receipt) kind="groom";
+      const off = t=> !!t && (t.disabled || t.getAttribute("aria-disabled") === "true");
+      if(off(document.getElementById("nf-tab-"+kind)) && !receipt) kind="groom";
       DAWN_VIEW.kind = kind;
       ["groom","give"].forEach(k=>{
         const tab=document.getElementById("nf-tab-"+k),panel=document.getElementById("nf-panel-"+k);
@@ -4209,10 +4212,28 @@ const SCENE_DAWN = {
       giftPreview();   // REVAMP 12/8 (audit row 15): the roost picture shows the open bar's amount
     };
     document.querySelectorAll("[data-nf-kind]").forEach(tab=>{
-      tab.onclick=()=>choose(tab.dataset.nfKind,false);
+      tab.onclick=()=>{
+        /* 12/11: Give blood is never greyed out with a reason under it; a tap when it is not possible shows a small note */
+        if(tab.getAttribute("aria-disabled") === "true"){ const old = tab.parentNode.querySelector(".nf-whynote"); if(old) old.remove();
+          const n = document.createElement("span"); n.className = "nf-whynote"; n.setAttribute("role", "status"); n.textContent = tab.dataset.why || "";
+          tab.parentNode.appendChild(n); setTimeout(()=> n.remove(), 2200); sfx("click"); return; }
+        choose(tab.dataset.nfKind,false); };
       tab.onkeydown=e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();choose(e.key==="Home"?"groom":e.key==="End"?"give":DAWN_VIEW.kind==="groom"?"give":"groom",true);}};
     });
     choose(DAWN_VIEW.kind,!!G.lastAct,!!G.lastAct);
+    /* 12/11: the bond counts up after a groom (a glow only under reduced motion); a returned groom gets a small note */
+    if(G.bondAnim && G.selected === G.bondAnim.pid){
+      const A = G.bondAnim, el = document.querySelector("#wyd-scene .nf-partner .nf-bond"), person = document.querySelector("#wyd-scene .nf-partner .nf-person");
+      if(el){ el.classList.add("nf-bond-up");
+        if(!reduceMotion()){ const t0 = performance.now(), D = 900; el.textContent = fill(COPY.bondLabel, {trust: A.from.toFixed(2)});
+          const step = ()=>{ const k = Math.min(1, (performance.now() - t0) / D), v = A.from + (A.to - A.from) * (1 - Math.pow(1 - k, 3));
+            el.textContent = fill(COPY.bondLabel, {trust: v.toFixed(2)}); if(k < 1 && el.isConnected) raf(step); };
+          raf(step); }
+        setTimeout(()=> el.classList.remove("nf-bond-up"), 1800); }
+      if(A.back && person){ const n = document.createElement("span"); n.className = "nf-backnote"; n.setAttribute("role", "status");
+        n.textContent = fill(COPY.groomBackNote, {name: G.partners[A.pid].name}); person.appendChild(n); setTimeout(()=> n.remove(), 2600); }
+    }
+    G.bondAnim = null;
     fitNet();   // P37: before the streams start, so they fly over the web at its final size
     if(G.fx){ runFx(G.fx); G.fx = null; }
   },

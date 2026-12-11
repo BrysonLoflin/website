@@ -191,6 +191,7 @@ const COPY = {
   woIntroSub:    "",   // the intro card's small line under the title; empty = no line (options 2 and 3 fill it)
   woHeadStill:   "Tap to shove.",   // reduced motion: the marker sits still
   woBase:        "Your odds: {p}%.",   // {p}
+  woCount:       "Get ready: {n}",   // 12/11: the 3-2-1 count before the wing-off bar moves; {n}
   woNoteStill:   "Reduced motion: the marker stays still and a tap rolls the shown odds, {p}%.",   // {p}
   woBarAria:     "Wing-off bar: tap, or press Space, while the marker is in the red",
   woIn:          "In the red: +{n}.", woOut:"Outside the red: {n}.", woNone:"No tap: the shown odds.", woStill:"The shown odds.",   // {n} points moved
@@ -387,6 +388,8 @@ const COPY = {
   nfKeyUnknown: "Grey: a bat you barely know.",
   nfKeyLinks: "Faint lines: bonds between other bats.",
   nfAbout: "Her story",
+  groomBackNote: "{name} groomed you back!",   // 12/11: the small happy note after a groom that is returned; {name}
+  giveWhyNote:   "{name}: {why}",   // 12/11: the small note when Give blood is tapped but not possible; {name} {why}
   nfAboutName: "About {name} and your bond",
   nfRisk: "{p}% illness risk per contact",
   nfChoose: "How will you look after her?",
@@ -552,11 +555,11 @@ const COPY = {
   coachFlight:   "You're a young vampire bat, and tonight you need a meal. Follow the colony out.",
   coachPasture:  "Tap an animal to size it up: calves are easy, prime cows are big.",
   coachApproach: "Tap Approach to bite. You get one bite a night.",
-  coachNight:    "Blood is your fuel: what you carry lasts {n} empty night{s}, then you must beg.",   // {n} {s}
-  coachNightFull:"Blood is your fuel: full blood lasts {n} empty night{s}, then you must beg.",   // P37: said only when the crop is full; {n} {s}
+  coachNight:    "You can only go {n} day{s} without blood now. After that, your friends will have to save you.",   // {n} {s}; 12/11 follows Bryson's line below
+  coachNightFull:"You can only go 3 days without blood. After that, your friends will have to save you.",   // 12/11 Bryson's exact words (was "Blood is your fuel: ...");   // P37: said only when the crop is full; {n} {s}
   coachNightEmpty:"You're out of blood, so you have to beg a roost-mate to feed you.",
   coachDawnGive: "{name} came home empty. Share blood with her: bats remember who fed them.",   // {name}
-  coachDawnGroom:"Tap a bat to groom her: bonds are what feed you when you run dry.",
+  coachDawnGroom:"Tap a bat to groom her",   // 12/11 Bryson's exact words
   coachDawnSleep:"Spend what you like, then sleep until dusk.",
   coachRoost:    "Your friends sleep at home, and only they can feed you.",
   coachDawn2:    "Friends feed you in the storms on nights {a} and {b}. Grooming builds a bond; giving blood builds it faster.",   // {a} {b}
@@ -582,7 +585,7 @@ const COPY = {
   creditModel:   'Bat model: "<a href="https://sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c" target="_blank" rel="noopener">Bat</a>" by Dzimge (Sketchfab), <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>',   // revamp 12/8 (Bryson approved the words): the CC BY credit of the 3D bat model; help popup and end card
   creditCattle:  'Cattle models: "<a href="https://sketchfab.com/3d-models/bull-d0f2ff31252a4c9cb084b1ac3a2e4d8b" target="_blank" rel="noopener">Bull</a>" by stealth86 and "<a href="https://sketchfab.com/3d-models/calffbx-7376659c08a24ffebf7d92523d6d499d" target="_blank" rel="noopener">calf(fbx)</a>" by shikimika (Sketchfab), <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.',   // revamp 12/8: the CC BY credit of the two cattle models (the calf and the humped prime cow on the stage); help popup
   creditIcons:   'Icons: Lorc, Delapouite and sbed (<a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>), <a href="http://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.',   // revamp 12/8: the icon credits, wording NOT yet approved by Bryson; help popup
-  panelPickShort:"Tap a bat to groom her, or to share blood if you have some to spare.",   // (test) the short line in the empty partner panel
+  panelPickShort:"Tap a bat to groom her",   // 12/11 (Bryson: "make the tip just say Tap a bat to groom her")   // (test) the short line in the empty partner panel
 
   /* ── P11 (Bryson): the night summary is the outcome word plus a row of change chips.
      Every number the old prose carried is one chip; nothing else is on the screen. ── */
