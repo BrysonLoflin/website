@@ -1073,3 +1073,21 @@
 .gpage.theme-bat .wyd-yrgrid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.4rem; }
 .gpage.theme-bat .wyd-yrgrid .wyd-yrrow{ margin:0; width:auto; }
 @media (max-width: 380px){ .gpage.theme-bat .wyd-yrgrid{ grid-template-columns:1fr; } }
+/* 32. 12/11 (Bryson: "merge into a single centered tab/bar"): the pasture panel is one centered column */
+.gpage.theme-bat .wyd-pastcols.nf-pastbar{ display:block; max-width:40rem; margin-left:auto; margin-right:auto; text-align:center; }
+.gpage.theme-bat .nf-pastbar .wyd-round, .gpage.theme-bat .nf-pastbar .wyd-story{ text-align:center; }
+.gpage.theme-bat .nf-pastbar .wyd-intel{ text-align:center; }
+.gpage.theme-bat .nf-pastbar .wyd-intel .gl, .gpage.theme-bat .nf-pastbar .wyd-intel .cue{ justify-content:center; }
+.gpage.theme-bat .nf-pastbar .wyd-outcome{ text-align:center; }
+/* 33. 12/11 (Bryson: "this should also be centered or condensed, wasted space on the righthand side"): the night's
+   result is one centered column; the receipt, the tip and the button share one width */
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene{ max-width:34rem; margin-left:auto; margin-right:auto; text-align:center; }
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene .wyd-tally{ margin-left:auto; margin-right:auto; }
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene .wyd-choices{ justify-content:center; }
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene .wyd-choices .btnx{ width:100%; }
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene :is(.wyd-tally, .nf-tally, .wyd-reallife){ text-align:left; }   /* the receipt and the "in real life" note keep their own left edge */
+/* 34. 12/11 (Bryson: the picked animal's readout "isn't necessary either, and neither is the 3 hours dark text"):
+   the stage's own card and the animal's label carry the meal; the header names only the night and the place.
+   Hidden, not removed: the panel's data-p and the hours stay as test hooks. */
+.gpage.theme-bat .nf-pastbar .wyd-intel{ display:none; }
+.gpage.theme-bat .wyd-round .wyd-ticksleft{ display:none; }

@@ -2075,14 +2075,16 @@ const SCENE_PASTURE = {
       cow ? COPY.coachApproach : (R.flightSeen ? "" : COPY.yrHead + " ") + COPY.coachPasture) : "";
     /* 12/10 (Bryson: "this layout still looks a little uneven and blocky"): the round line moved into the
        left column, so the two columns start on the same line (the animal's name on the right) */
-    return `<div class="wyd-cols wyd-pastcols">
+    /* 12/11 (Bryson: "this page is also a little repetitive or redundant, could probably merge into a single centered
+       tab/bar"): one centered bar. The status line; then ONE prompt (the night-1 tip as a plain line, else the lead;
+       the empty "Size up an animal" panel is gone); the picked animal's card; the two buttons side by side. */
+    const prompt = cow ? "" : `<p class="wyd-story nf-pastprompt">${G.night === 1 && coachOn(G) ? (R.flightSeen ? "" : COPY.yrHead + " ") + COPY.coachPasture : story}${damperOn(G) ? ` <strong>${COPY.damper}</strong>` : ""}</p>`;
+    return `<div class="wyd-cols wyd-pastcols nf-pastbar">
         <div>
           <div class="wyd-round">${roundLabel(G, "the pasture")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
-          ${coach || `<p class="wyd-story">${story}${damperOn(G) ? ` <strong>${COPY.damper}</strong>` : ""}</p>`}
+          ${prompt}
+          ${cow ? (G.night === 1 ? coach : "") + intelPanel(G) : ""}
           ${last}
-        </div>
-        <div>
-          ${intelPanel(G)}
           <div class="wyd-choices wyd-cowpick">
             <button class="btnx btnx--solid wyd-approachbtn" id="wyd-approach" ${ok ? "" : "disabled"}>${cow ? fill(COPY.approach, {name: esc(cow.name)}) : COPY.approachDefault}</button>
             <button class="btnx wyd-clay wyd-flyhomebtn" id="wyd-flyhome">${COPY.flyHome}</button>
