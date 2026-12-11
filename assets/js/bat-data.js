@@ -211,7 +211,7 @@ const BAT = {
     zoneSlope:0.50,
     sweepMs:1150,             // one full swing of the marker (a sine, left to right and back)
     windowMs:10000,           // no tap by then: the shown odds are rolled (12/11 Bryson: "at least 10 seconds"; was 2600)
-    readyMs:3000 },           // 12/11: a 3-2-1 count before the marker moves; taps during it do not count
+    readyMs:500 },            // 12/11: a short silent settle after the OK popup before the marker moves (was a 3-2-1 count, 3000)
 
   /* framing (row 40) and badges (bible section 5) */
   desperateAt:1,              // blood <= this: the "desperate hours" tint AND (P10 lever 2b) the hungry bite term

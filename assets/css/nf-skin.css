@@ -1190,3 +1190,8 @@ html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .w
 @media (max-width: 400px){
   .gpage.theme-bat .wyd-board :is(th, td){ padding-left:.3rem; padding-right:.3rem; }
 }
+/* 50. 12/11 (Bryson: "Just make it the 2 tabs, which is read the science and my research"): the end card's links are
+   two equal buttons side by side, centered; on a very narrow phone they stack at the same width */
+.gpage.theme-bat .wyd-endlinks{ display:flex !important; justify-content:center; align-items:stretch; gap:.6rem; flex-wrap:wrap; }
+.gpage.theme-bat .wyd-endlinks .btnx{ flex:1 1 0; max-width:13rem; padding-left:.5rem; padding-right:.5rem; min-height:44px; display:inline-flex; align-items:center; justify-content:center; text-align:center; margin:0; }
+@media (max-width: 340px){ .gpage.theme-bat .wyd-endlinks .btnx{ flex:1 1 100%; max-width:none; } }

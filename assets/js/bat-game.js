@@ -2299,7 +2299,7 @@ function startWingoff(G, st, id){
   /* 12/11 (Bryson: "the 3 2 1 text is no longer necessary for the wing off ... if theres any other small text like
      that for the wing off just get rid of it"): the OK popup is the warning now, so only a short silent settle
      (a tap left over from OK does not count) before the marker moves. No count, no intro card, no small lines. */
-  const ready = 500;
+  const ready = W.readyMs || 0;   // BAT.wingoff.readyMs, 500 ms
   const begin = ()=>{
   if(wo.done || WO !== wo) return;
   wo.t0 = performance.now() + ready; wo.armed = Date.now() + ready + 120;
@@ -3071,9 +3071,6 @@ const SCENE_RESCUE = {
     const R = G.run;
     return `<div class="wyd-round">${roundLabel(G, COPY.roundNoBlood)}</div>
       <h3>${COPY.rescueHead}</h3>
-      ${tallyRow([`<span class="wyd-ptag wyd-roll">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`,
-                 chipEl(fill(COPY.chipSavedBy, {name: esc(R.savior)}), "good"),
-                 chipEl(fill(COPY.chipReserve, {n: bp(Math.max(0, G.energy)), cap: BLOOD_MAX}))])}
       <p class="wyd-story">${R.young ? fill(COPY.rescueYoung, {name: esc(R.savior), n: BAT.youngNights + 1}) : fill(COPY.rescueStory, {name: esc(R.savior)})}</p>
       ${realLifeHtml(COPY.rescueReal, `${CITES.wilkinson1984} · ${CITES.carter2013}`)}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.rescueBtn}</button></div>`;
@@ -3094,10 +3091,12 @@ const SCENE_DEATH = {
   next: ["end"],
   render(G){
     const R = G.run;
-    const tried = R.tried && R.tried.length ? fill(COPY.deathTried, {names: R.tried.join(" and ")}) : COPY.deathNoOne;
+    /* 12/11 (Bryson: "This screen is still cluttered and busy on the phone view"): one centered stack, the head and
+       one line; the big chance number and its caption are gone, and the names read as a list */
+    const T = R.tried || [], names = T.length > 1 ? T.slice(0, -1).join(", ") + " and " + T[T.length - 1] : T.join("");
+    const tried = T.length ? fill(COPY.deathTried, {names}) : COPY.deathNoOne;
     return `<div class="wyd-round">${roundLabel(G, COPY.roundNoBlood)}</div>
       <h3 class="nf-endhead">${COPY.deathHead}</h3>
-      <div class="nf-odds"><b class="nf-odds-n" aria-hidden="true">${fmtP(R.pAny)}</b>${chipRow([`<span class="wyd-ptag wyd-roll hot">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`])}</div>
       <p class="wyd-story">${fill(COPY.starveLine, {tried: esc(tried)})}</p>
       ${realLifeHtml(COPY.deathReal, CITES.wilkinson1984)}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.deathBtn}</button></div>`;
@@ -3112,7 +3111,7 @@ const SCENE_DEATH = {
     if(!st || !st.fall || !h) return;
     const R = G.run;
     h.dataset.words = "1";
-    st.fall({head: COPY.deathHead, num: fmtP(R.pAny), line: fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})});
+    st.fall({head: COPY.deathHead});   // 12/11: the head only over the stage
   },
   choices: ()=> [{id:"wyd-next", goto:"end"}],
 };
@@ -4612,8 +4611,7 @@ function batEnd(){
     const links = document.createElement("div");
     links.className = "wyd-endlinks";
     const shareTxt = fill(G.alive ? COPY.shareText : COPY.shareTextDead, {nights: G.night, score: score, url: location.origin + location.pathname});
-    links.innerHTML = `<span class="gl">${esc(COPY.endLinksLead)}</span>
-      <a class="btnx" href="learn-bat.html">${esc(COPY.endLinkScience)}</a>
+    links.innerHTML = `<a class="btnx" href="learn-bat.html">${esc(COPY.endLinkScience)}</a>
       <a class="btnx" href="research.html">${esc(COPY.endLinkResearch)}</a>`;   /* 12/11 (Bryson): only these two links on the end card */
     const post = card.querySelector(".wyd-postrow");
     if(post) post.insertAdjacentElement("afterend", links); else card.appendChild(links);
