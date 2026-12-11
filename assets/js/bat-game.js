@@ -3450,6 +3450,10 @@ function drPerch(kind, y, s){
    nf-full, nf-mid or nf-small, for the CSS and the tests), hunch, drop ("starving" | "hungry" | ""), cough,
    visitor, gone. The outer ring's small marks hang without a twig (at that size the twig read as a bow tie);
    a dead bat keeps hers, as the empty perch is the mark */
+/* 12/11: one color per status, on the bat and on its mark (Okabe-Ito based, apart for the common color blindnesses):
+   hungry a light red, starving a deep red, coughing amber, visiting blue */
+const NF_STATUS = {hungry:"#f08c95", starving:"#d23a47", cough:"#e6a23c", visit:"#6fa8e0"};
+let DR_GID = 0;
 function drBat(x, y, s, o){
   const m = s / DR.full, ft = DR.top * s;
   const [hx, hy] = o.hunch ? DR.hunch : [1, 1];
@@ -3458,18 +3462,26 @@ function drBat(x, y, s, o){
   const fl = sd !== null && sd % 2 ? -1 : 1;
   const sway = sd === null ? 0 : ((sd * 1.7) % 6).toFixed(1);
   const tf = `rotate(${drF(lean)}) scale(${(s * hx * fl).toFixed(3)} ${(s * hy).toFixed(3)}) translate(0 ${-DR.top})`;
-  const sil = `<use href="#nf-dr-bat" class="nf-batgap" transform="${tf}"/><use href="#nf-dr-bat" class="nf-batsil" transform="${tf}"/>`;
-  let marks = "";
-  /* the drop sits on her lower body; the virus mark on her chest, in ink; the visitor's pennant on her head (12/11: no live perch) */
-  if(o.drop){
-    const dh = (o.drop === "starving" ? 17 : 13) * m;   // starving is shrunk (DR.starve), so her drop starts larger
-    marks += `<use href="#nf-dr-blood" class="nf-mk nf-mk-drop ${o.drop}" x="${drF((o.drop === "starving" ? 7 : 3.5) * m)}" y="${drF(-1 * m)}" width="${drF(dh * 0.57)}" height="${drF(dh)}"/>`;
-  }
-  if(o.cough) marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(-9 * m)}" y="${drF(-13 * m)}" width="${drF(18 * m)}" height="${drF(15.8 * m)}"/>`;
-  /* 12/11 (Bryson): the visitor's pennant stands at her lower right, just past the blood drop, in blue (not her cream) */
-  /* 12/11 (Bryson: "make the flag clearer"): about a quarter bigger, a taller pole and a square-cut flag */
-  if(o.visitor){ const vx = (o.drop === "starving" ? 19 : o.drop ? 15 : 10) * m, vb = 14 * m, vt = -6 * m;
-    marks += `<path class="nf-mk nf-mk-visit" d="M${drF(vx - 0.8 * m)} ${drF(vb)}V${drF(vt)}h${drF(1.6 * m)}V${drF(vb)}ZM${drF(vx + 0.8 * m)} ${drF(vt)}h${drF(9.5 * m)}l${drF(-2.6 * m)} ${drF(3.3 * m)}l${drF(2.6 * m)} ${drF(3.3 * m)}h${drF(-9.5 * m)}Z"/>`; }
+  /* 12/11 (Bryson: "any indicator should go next to the bat not on it, could also change the color of the bats for
+     these indicators too, and if there are multiple make the bat split colored"): her statuses, in one fixed order,
+     each with its own color (NF_STATUS). The marks stand in a row at her lower right; her body takes the color, and
+     with two or three statuses it splits into equal upright bands, one per status, in the same order. */
+  const st = o.gone ? [] : [o.drop || "", o.cough ? "cough" : "", o.visitor ? "visit" : ""].filter(Boolean);
+  let paint = "";
+  if(st.length){ const gid = "nfst" + (++DR_GID);
+    paint = `<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0">${(fl < 0 ? st.slice().reverse() : st).map((k, i)=> `<stop offset="${(i / st.length).toFixed(3)}" stop-color="${NF_STATUS[k]}"/><stop offset="${((i + 1) / st.length).toFixed(3)}" stop-color="${NF_STATUS[k]}"/>`).join("")}</linearGradient></defs>`;
+    paint = [paint, gid]; }
+  const sil = `<use href="#nf-dr-bat" class="nf-batgap" transform="${tf}"/><use href="#nf-dr-bat" class="nf-batsil${st.length ? " nf-batst" : ""}" transform="${tf}"${st.length ? ` style="fill:url(#${paint[1]});fill-opacity:1"` : ""}/>`;
+  let marks = st.length ? paint[0] : "", mx = 21 * hx * m;   // (the band order is flipped back for a mirrored bat)
+  const cell = 12.5 * m, my = 2 * m;   // the row's left edge (just past her right wing) and its middle
+  st.forEach(k=>{
+    if(k === "hungry" || k === "starving"){ const h = 12 * m;
+      marks += `<use href="#nf-dr-blood" class="nf-mk nf-mk-drop ${k}" x="${drF(mx + (cell - h * 0.57) / 2)}" y="${drF(my - h / 2)}" width="${drF(h * 0.57)}" height="${drF(h)}"/>`; }
+    else if(k === "cough") marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(mx)}" y="${drF(my - 5.3 * m)}" width="${drF(12 * m)}" height="${drF(10.6 * m)}"/>`;
+    else { const vx = mx + 2 * m, vb = my + 6 * m, vt = my - 6 * m;
+      marks += `<path class="nf-mk nf-mk-visit" d="M${drF(vx - 0.8 * m)} ${drF(vb)}V${drF(vt)}h${drF(1.6 * m)}V${drF(vb)}ZM${drF(vx + 0.8 * m)} ${drF(vt)}h${drF(8.5 * m)}l${drF(-2.4 * m)} ${drF(3.1 * m)}l${drF(2.4 * m)} ${drF(3.1 * m)}h${drF(-8.5 * m)}Z"/>`; }
+    mx += cell;
+  });
   const perch = o.gone ? drPerch(o.kind, ft, s) : "";   // 12/11 icon A: a spread bat has no twig through her head; the empty perch still marks a dead bat
   return `<g class="nf-bat${o.size ? " " + o.size : ""}" transform="translate(${drF(x)} ${drF(y)})">${perch}`
     + `<g transform="translate(0 ${drF(ft)})"><g class="nf-sway"${sd === null ? "" : ` style="animation-delay:-${sway}s"`}>${sil}</g></g>${marks}</g>`;
@@ -3773,7 +3785,9 @@ function partnerPanel(){
   const status = `<div class="nf-risk"><span>${p.shared ? COPY.chipShared : p.starving ? COPY.chipStarving : p.hungry ? COPY.chipBegging : COPY.chipFed}</span>
       ${risk ? `<span class="nf-caution">${fill(COPY.nfRisk,{p:risk})}</span>` : ""}</div>`;
   return `<div class="wyd-partner nf-partner${G.lastAct ? " nf-acted" : ""}">
-    <div class="nf-person"><div><h4>${esc(p.name)}${p.visitor ? ` <span class="nf-visittag" title="${esc(COPY.nfKeyVisitor)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 12V1h1.2v11ZM3.2 1h7.8l-2 2.6 2 2.6H3.2Z"/></svg>${fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))})}</span>` : ""}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
+    <div class="nf-person"><div><h4>${esc(p.name)}${(()=>{ /* 12/11: her statuses beside her name, each in its map color (the visitor tag follows) */
+        const bs = p.shared ? "" : p.starving ? "starving" : p.hungry ? "hungry" : "";
+        return [bs, p.cough ? "cough" : ""].filter(Boolean).map(k=> ` <span class="nf-sttag" style="color:${NF_STATUS[k]}"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>${COPY["nfTag" + cap(k)]}</span>`).join(""); })()}${p.visitor ? ` <span class="nf-visittag" title="${esc(COPY.nfKeyVisitor)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 12V1h1.2v11ZM3.2 1h7.8l-2 2.6 2 2.6H3.2Z"/></svg>${fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))})}</span>` : ""}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
       <button type="button" class="nf-about" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${COPY.nfAbout}</button></div>
     ${coach && !risk ? coach : coach + status}
     <div class="nf-tabs" role="tablist" aria-label="${esc(COPY.nfChoose)}">

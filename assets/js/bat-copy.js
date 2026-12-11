@@ -390,6 +390,9 @@ const COPY = {
   nfKeyHungry: "Light red ring: hungry, she came home empty.",   // P37 A2: hungry is crimson again, lighter than starving
   nfKeyStarving: "Deep red, filled and pulsing: starving.",
   nfKeyCough: "Amber ears and an amber outer ring: coughing, even when she is hungry too.",
+  nfTagHungry:  "Hungry",   // 12/11: the status tags beside her name on the roost panel
+  nfTagStarving:"Starving",
+  nfTagCough:   "Coughing",
   nfVisitTag:   "Visiting from {roost}",   // 12/11 (Bryson): beside her name on the roost panel, what the blue flag means; {roost}
   nfKeyVisitor: "V badge: visiting from another roost.",
   nfKeyUnknown: "Grey: a bat you barely know.",
@@ -526,7 +529,7 @@ const COPY = {
   yrKicker:      "The season ahead",   // (test) P37: the header of the year briefing, on the night-2 dusk now
   yrHead:        "Welcome to bat world!",   // (test) Bryson's words, 2026-09-04; P37: the night-1 flight's headline
   yrLead:        "The season ahead. Click to find out more.",   // (test) 12/11 Bryson's words, the only line now (was "These apply all season. Click to find out more."); 12/10 (was "These hold all season. Tap one for the numbers.")
-  yrAgain:       "This one holds all season. Tap its icon in the status bar to read it again.",   // (test) the note under a year popup
+  yrAgain:       "This applies all season. Tap its icon in the status bar to read it again.",   // (test) the note under a year popup
   yrHudHead:     "This year",   // (test) the header in a year icon's hover text
   yrRoughTitle:  "A rough year", yrRoughHud:"angry bats in every roost; animals x{occ} as likely to be taken",
   yrRoughText:   "Angry bats in every roost: without a trusted friend beside you, at least {bite}% of dawns end in a bite. But the cattle are less crowded: any animal is x{occ} as likely to have a bat on it.",   // {occ} {bite}  P37 A8: the real odds

@@ -1098,3 +1098,15 @@ html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="deat
 .gpage.theme-bat .nf-backnote--big .nf-backheart{ width:26px; height:26px; top:0; }
 /* 36. 12/11 (Bryson): the (i) stands to the LEFT of the night headline */
 .gpage.theme-bat .nf-condhead .nf-info{ margin-left:0; margin-right:.45em; vertical-align:.16em; }
+/* 37. 12/11 (Bryson): the status marks stand beside the bat, each in its status color (NF_STATUS in bat-game.js);
+   her body takes the same colors (set inline). The tags beside her name use the same colors. */
+.gpage.theme-bat .wyd-net .nf-mk{ stroke:var(--nf-ink); stroke-width:1.1; paint-order:stroke; stroke-linejoin:round; }
+.gpage.theme-bat .wyd-net .nf-mk-drop.hungry{ fill:#f08c95; }
+.gpage.theme-bat .wyd-net .nf-mk-drop.starving{ fill:#d23a47; }
+.gpage.theme-bat .wyd-net .nf-mk-cough{ fill:#e6a23c; }
+.gpage.theme-bat .wyd-net .nf-mk-visit{ fill:#6fa8e0; }
+.gpage.theme-bat .nf-person h4 .nf-sttag{ display:inline-flex; align-items:center; gap:.3em; margin-left:.45em; vertical-align:.15em;
+  font-family:var(--bs-body-font-family, system-ui, sans-serif); font-weight:600; font-size:.5em; line-height:1; white-space:nowrap; }
+.gpage.theme-bat .nf-person h4 .nf-sttag svg{ width:.8em; height:.8em; }
+.gpage.theme-bat .nf-person h4 .nf-visittag{ color:#6fa8e0; }
+.gpage.theme-bat .nf-person h4 .nf-visittag svg{ fill:#6fa8e0; }
