@@ -431,7 +431,7 @@ document.addEventListener("DOMContentLoaded", function(){
 <script src="assets/js/bat-data.js?v=30"></script>
 <script src="assets/js/bat-copy.js?v=30"></script>
 <script src="assets/js/bat-log.js?v=30"></script>
-<script src="assets/js/bat-sound.js?v=30"></script>
+<script src="assets/js/bat-sound.js?v=31"></script>
 <script src="assets/js/bat-stage.js?v=30"></script>
 <script src="assets/js/bat-game.js?v=30"></script>
 <script src="assets/js/bat-icons.js?v=30"></script>

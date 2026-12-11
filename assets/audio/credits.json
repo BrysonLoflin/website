@@ -1,0 +1,209 @@
+{
+ "click": {
+  "slot": "A",
+  "id": 321083,
+  "file": "click.mp3",
+  "bytes": 1924,
+  "user": "BenjaminNelan",
+  "title": "Wooden Click",
+  "url": "https://freesound.org/people/BenjaminNelan/sounds/321083/"
+ },
+ "pick": {
+  "slot": "B",
+  "id": 397548,
+  "file": "pick.mp3",
+  "bytes": 6313,
+  "user": "LilMati",
+  "title": "Page Turn 01",
+  "url": "https://freesound.org/people/LilMati/sounds/397548/"
+ },
+ "good": {
+  "slot": "C",
+  "id": 732943,
+  "file": "good.mp3",
+  "bytes": 29823,
+  "user": "moodyfingers",
+  "title": "Hand Crank Music Box [G5 Note]",
+  "url": "https://freesound.org/people/moodyfingers/sounds/732943/"
+ },
+ "great": {
+  "slot": "A",
+  "id": 495674,
+  "file": "great.mp3",
+  "bytes": 28256,
+  "user": "jack_urbanski",
+  "title": "Vibraphone Chord",
+  "url": "https://freesound.org/people/jack_urbanski/sounds/495674/"
+ },
+ "bad": {
+  "slot": "B",
+  "id": 372760,
+  "file": "bad.mp3",
+  "bytes": 30764,
+  "user": "sgossner",
+  "title": "Cello Section - tight pizzicato - F#2 (pizzT_G1_v2_RR2.wav)",
+  "url": "https://freesound.org/people/sgossner/sounds/372760/"
+ },
+ "hurt": {
+  "slot": "B",
+  "id": 536753,
+  "file": "hurt.mp3",
+  "bytes": 12896,
+  "user": "egomassive",
+  "title": "Rat.ogg",
+  "url": "https://freesound.org/people/egomassive/sounds/536753/"
+ },
+ "kick": {
+  "slot": "C",
+  "id": 504626,
+  "file": "kick.mp3",
+  "bytes": 19479,
+  "user": "leonelmail",
+  "title": "BODY FALL - V HVY - DIRT",
+  "url": "https://freesound.org/people/leonelmail/sounds/504626/"
+ },
+ "sleep": {
+  "slot": "C",
+  "id": 169855,
+  "file": "sleep.mp3",
+  "bytes": 41422,
+  "user": "GnoteSoundz",
+  "title": "Wind Chime (G-003) +.wav",
+  "url": "https://freesound.org/people/GnoteSoundz/sounds/169855/"
+ },
+ "groom": {
+  "slot": "C",
+  "id": 451406,
+  "file": "groom.mp3",
+  "bytes": 48945,
+  "user": "kyles",
+  "title": "foley cat kitten licks licking up milk India.flac",
+  "url": "https://freesound.org/people/kyles/sounds/451406/"
+ },
+ "share": {
+  "slot": "B",
+  "id": 688735,
+  "file": "share.mp3",
+  "bytes": 60857,
+  "user": "Cloud-10",
+  "title": "Heartbeat 97 BPM",
+  "url": "https://freesound.org/people/Cloud-10/sounds/688735/"
+ },
+ "moo": {
+  "slot": "C",
+  "id": 233146,
+  "file": "moo.mp3",
+  "bytes": 21359,
+  "user": "JarredGibb",
+  "title": "Cow - Moan 2 - 96kHz.wav",
+  "url": "https://freesound.org/people/JarredGibb/sounds/233146/"
+ },
+ "drink": {
+  "slot": "C",
+  "id": 320139,
+  "file": "drink.mp3",
+  "bytes": 30137,
+  "user": "OwlStorm",
+  "title": "Drink Sip and Swallow",
+  "url": "https://freesound.org/people/OwlStorm/sounds/320139/"
+ },
+ "event": {
+  "slot": "A",
+  "id": 465697,
+  "file": "event.mp3",
+  "bytes": 42675,
+  "user": "Breviceps",
+  "title": "Owl Hoot",
+  "url": "https://freesound.org/people/Breviceps/sounds/465697/"
+ },
+ "tick": {
+  "slot": "B",
+  "id": 66220,
+  "file": "tick.mp3",
+  "bytes": 4432,
+  "user": "PercussionFiend",
+  "title": "bamboo1.wav",
+  "url": "https://freesound.org/people/PercussionFiend/sounds/66220/"
+ },
+ "wings": {
+  "slot": "A",
+  "id": 561009,
+  "file": "wings.mp3",
+  "bytes": 26375,
+  "user": "TurboFool",
+  "title": "Light Wing Flap",
+  "url": "https://freesound.org/people/TurboFool/sounds/561009/"
+ },
+ "batcall": {
+  "slot": "C",
+  "id": 755275,
+  "file": "batcall.mp3",
+  "bytes": 72768,
+  "user": "Garuda1982",
+  "title": "bat echolocation at 0.05 times speed",
+  "url": "https://freesound.org/people/Garuda1982/sounds/755275/"
+ },
+ "crickets": {
+  "slot": "C",
+  "id": 522299,
+  "file": "crickets.mp3",
+  "bytes": 360532,
+  "user": "Defelozedd94",
+  "title": "Crickets At Night - Raw sound",
+  "url": "https://freesound.org/people/Defelozedd94/sounds/522299/"
+ },
+ "wind": {
+  "slot": "A",
+  "id": 139337,
+  "file": "wind.mp3",
+  "bytes": 360532,
+  "user": "felix.blume",
+  "title": "Wind is blowing in the grass of a patagonian plain. Wind is blowing in the trees in background. (Tierra del fuego, Argentina). ",
+  "url": "https://freesound.org/people/felix.blume/sounds/139337/"
+ },
+ "rain": {
+  "slot": "A",
+  "id": 200273,
+  "file": "rain.mp3",
+  "bytes": 320617,
+  "user": "jmbphilmes",
+  "title": "Rain light 2 (rural)",
+  "url": "https://freesound.org/people/jmbphilmes/sounds/200273/"
+ },
+ "thunder": {
+  "slot": "C",
+  "id": 128307,
+  "file": "thunder.mp3",
+  "bytes": 144866,
+  "user": "DiArchangeli",
+  "title": "Thunder.wav",
+  "url": "https://freesound.org/people/DiArchangeli/sounds/128307/"
+ },
+ "birds": {
+  "slot": "A",
+  "id": 426276,
+  "file": "birds.mp3",
+  "bytes": 360532,
+  "user": "marc.om",
+  "title": "Early Morning Birds at a Fazenda in Goiás, Brazil",
+  "url": "https://freesound.org/people/marc.om/sounds/426276/"
+ },
+ "herd": {
+  "slot": "A",
+  "id": 645862,
+  "file": "herd.mp3",
+  "bytes": 360532,
+  "user": "BonnyOrbit",
+  "title": "Night at the countryside with cows and crickets.wav",
+  "url": "https://freesound.org/people/BonnyOrbit/sounds/645862/"
+ },
+ "music": {
+  "slot": "C",
+  "id": 449812,
+  "file": "music.mp3",
+  "bytes": 685288,
+  "user": "TheWandermiles",
+  "title": "Acoustic Guitar and Keys - Plains Soundtrack",
+  "url": "https://freesound.org/people/TheWandermiles/sounds/449812/"
+ }
+}
