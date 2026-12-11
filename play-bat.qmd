@@ -13,7 +13,7 @@ aliases: [/play.html, /play-fish.html, /play-bee.html]
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap">
 <link rel="stylesheet" href="assets/css/wyd.css?v=30">
 <link rel="stylesheet" href="assets/css/nf-icons.css?v=30">
-<link rel="stylesheet" href="assets/css/nf-skin.css?v=52">
+<link rel="stylesheet" href="assets/css/nf-skin.css?v=54">
 <div class="gpage theme-bat">
 
 <section class="g-hero nf-title">
@@ -53,10 +53,6 @@ aliases: [/play.html, /play-fish.html, /play-bee.html]
 
 <div class="wyd-lbwrap">
 <p class="wyd-lbhead">Top seasons</p>
-<p class="wyd-lbpick"><label for="wyd-lbsrc">Show</label> <select id="wyd-lbsrc" aria-label="Which leaderboard to show">
-<option value="new" selected>Current game</option>
-<option value="old">Before the relaunch (to Sept. 3, 2026)</option>
-</select></p>
 <div class="wyd-tablewrap"><table class="wyd-board">
 <thead><tr><th>#</th><th>Player</th><th>Species</th><th style="text-align:right">Score</th><th>Survived</th><th>When</th></tr></thead>
 <tbody id="wyd-lb-body"><tr><td colspan="6">Loading scores…</td></tr></tbody>
@@ -360,8 +356,7 @@ you (<span class="wyd-n" data-n="BAT.pts.endRecip" data-f="n">12</span> each), t
 left (×<span class="wyd-n" data-n="BAT.pts.endBlood" data-f="n">45</span>), and a full-roost
 bonus if nobody in the hollow died. You keep your points if you die. The 2026-09-04 relaunch
 rebuilt this economy because players had found that handing blood to every bat every night was
-always best: the leaderboard restarted that day, and the earlier board is kept under
-<em>Before the relaunch</em>. Our sim, <code>sim/batsim4.py</code>, plays 20,000 paired seasons per strategy from the same data file (October 2026). Medians for a
+always best: the leaderboard restarted that day. Our sim, <code>sim/batsim4.py</code>, plays 20,000 paired seasons per strategy from the same data file (October 2026). Medians for a
 bat who never leaves the hollow: keeping a few close friends 738 (it survives 75% of seasons),
 sharing widely 737 (69%), and a first-time player who grooms a little and rarely gives 516 (58%).
 A wide circle wins open and low-contagion seasons, a couple of close friends wins tight and
@@ -429,10 +424,10 @@ document.addEventListener("DOMContentLoaded", function(){
 <script>window.WYD_SPECIES = "bat"; window.WYD_BOARD = "leaderboard_v2"; window.WYD_BOARD_OLD = "leaderboard";</script>
 <script src="assets/js/wyd-core.js?v=30"></script>
 <script src="assets/js/bat-data.js?v=31"></script>
-<script src="assets/js/bat-copy.js?v=37"></script>
+<script src="assets/js/bat-copy.js?v=38"></script>
 <script src="assets/js/bat-log.js?v=30"></script>
 <script src="assets/js/bat-sound.js?v=31"></script>
 <script src="assets/js/bat-stage.js?v=31"></script>
-<script src="assets/js/bat-game.js?v=49"></script>
+<script src="assets/js/bat-game.js?v=50"></script>
 <script src="assets/js/bat-icons.js?v=30"></script>
 <script src="assets/js/bat-title.js?v=30"></script>

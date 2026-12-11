@@ -462,7 +462,7 @@ const COPY = {
   endAvg:        "Final average bond {avg}.",   // {avg}
   endReal:       "Real vampire bats survive bad nights the same way, with help from their friends.",
   endLinksLead:  "Want the real thing?",   // P32: the end card's row of links to the rest of the site
-  endLinkScience:"Read the science", endLinkPhotos:"See the bats I work with", endLinkResearch:"What I actually do all day",
+  endLinkScience:"Read the science", endLinkPhotos:"See the bats I work with", endLinkResearch:"My research",
   shareBtn:      "Share this run", shareCopied:"Copied! Paste it anywhere.",
   shareText:     "I lasted {nights} nights as a vampire bat and scored {score}. Can you? {url}",   // {nights} {score} {url}
   shareTextDead: "I starved on night {nights} as a vampire bat, {score} points. Can you do better? {url}",   // {nights} {score} {url}

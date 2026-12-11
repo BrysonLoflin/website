@@ -1170,3 +1170,23 @@ html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .w
 /* 48. 12/11 (Bryson: "center the sleep until dusk button now since no other text occupies that area") */
 .gpage.theme-bat .nf-footer{ justify-content:center; }
 .gpage.theme-bat .nf-footer .wyd-sleepwarn:empty{ display:none; }
+/* 49. 12/11 pre-publish phone pass (Bryson: "do a thorough check for the phone view too"): on phones and phone
+   landscape no text is under 12 px and every control is at least 40 px to tap. Found by ptest quick-phone.js at
+   375x667, 390x844, 360x780 and 844x390. */
+@media (max-width: 900px){
+  .gpage.theme-bat :is(#wyd-hud .gl, #wyd-hud .nf-ico, #wyd-hud .wyd-of, .nf-tl-u, .rl-k, .rl-tap, .nf-nn, #wyd-e-post,
+    .wyd-endlinks .btnx, .nf-seal-n, .wyd-end summary.gl, summary.gl, .wyd-credit, .wyd-credit a){ font-size:12px !important; }
+  .gpage.theme-bat #wyd-menu{ min-height:44px; }
+  .gpage.theme-bat .wyd-endlinks .btnx{ min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+  .gpage.theme-bat .nf-condhead{ display:inline-flex; align-items:center; min-height:40px; }
+  .gpage.theme-bat :is(#wyd-help, #wyd-hudexit, #wyd-logtoggle, #wyd-sound, .wyd-ev){ min-width:40px !important; min-height:40px !important; }
+}
+@media (max-width: 900px){
+  .gpage.theme-bat :is(#wyd-modal-kicker, #wyd-sleep, .nf-sttag, .nf-visittag, .wyd-ptag, .nf-heading > div > span){ font-size:12px !important; }
+  .gpage.theme-bat .nf-person h4 .nf-namebtn{ min-height:40px; }
+  .gpage.theme-bat :is(#wyd-groomrange, #wyd-giverange){ min-height:40px; }
+}
+/* the top-seasons table fits a 360 px phone without sideways scrolling */
+@media (max-width: 400px){
+  .gpage.theme-bat .wyd-board :is(th, td){ padding-left:.3rem; padding-right:.3rem; }
+}

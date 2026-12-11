@@ -4614,16 +4614,14 @@ function batEnd(){
     const shareTxt = fill(G.alive ? COPY.shareText : COPY.shareTextDead, {nights: G.night, score: score, url: location.origin + location.pathname});
     links.innerHTML = `<span class="gl">${esc(COPY.endLinksLead)}</span>
       <a class="btnx" href="learn-bat.html">${esc(COPY.endLinkScience)}</a>
-      <a class="btnx" href="photography.html">${esc(COPY.endLinkPhotos)}</a>
-      <a class="btnx" href="research.html">${esc(COPY.endLinkResearch)}</a>
-      <button type="button" class="btnx wyd-share" id="wyd-share">${esc(COPY.shareBtn)}</button>`;
+      <a class="btnx" href="research.html">${esc(COPY.endLinkResearch)}</a>`;   /* 12/11 (Bryson): only these two links on the end card */
     const post = card.querySelector(".wyd-postrow");
     if(post) post.insertAdjacentElement("afterend", links); else card.appendChild(links);
     /* revamp 12/8: the CC BY credit of the bat model, last and quiet, below everything the fit tests ask for */
     const oldC = card.querySelector(".wyd-credit"); if(oldC) oldC.remove();
     const cred = document.createElement("p"); cred.className = "wyd-credit"; cred.innerHTML = COPY.creditModel; card.appendChild(cred);
     const sb = links.querySelector("#wyd-share");
-    sb.onclick = async ()=>{
+    if(sb) sb.onclick = async ()=>{
       try{
         if(navigator.share){ await navigator.share({text: shareTxt}); return; }
         await navigator.clipboard.writeText(shareTxt);
