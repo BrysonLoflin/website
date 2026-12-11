@@ -813,7 +813,7 @@ function soundPanel(){
   sfx("click");
   const row = ([part, key])=>{ const on = WydSound.get(part);
     return `<button type="button" role="switch" class="wyd-sw" id="wyd-snd-${part}" data-part="${part}" aria-checked="${on ? "true" : "false"}">
-      <span class="sw-lab">${COPY[key]}<small>${COPY[key + "Sub"]}</small></span>
+      <span class="sw-lab">${COPY[key]}</span>
       <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span class="sw-state">${on ? COPY.sndOn : COPY.sndOff}</span></button>`; };
   popup({kind:"sound", kicker: COPY.sndKicker, title: "", body: `<div class="wyd-sndpanel" role="group" aria-label="${esc(COPY.sndKicker)}">${SOUND_PARTS.map(row).join("")}</div><p class="wyd-modal__note wyd-sndnote">${COPY.sndNote}</p>`});
   const m = document.getElementById("wyd-modal"); if(!m || m.dataset.kind !== "sound") return;
@@ -911,7 +911,7 @@ const BRIEF_NIGHT = 2;
 function yearBrief(G){
   const rows = (G.years || []).map(k=>{
     const Y = YEARS[k], K = cap(k), t = COPY["yr" + K + "Title"], s = COPY["yr" + K + "Short"];
-    return `<button type="button" class="wyd-yrrow" data-year="${k}" aria-label="${esc(t + ". " + s + " " + COPY.yrTapMore)}"><span class="wyd-yrrow__icon" aria-hidden="true">${Y.icon}</span><span class="wyd-yrrow__t"><strong>${t}.</strong> ${s}</span><span class="wyd-yrrow__more" aria-hidden="true">›</span></button>`;
+    return `<button type="button" class="wyd-yrrow" data-year="${k}" aria-label="${esc(t + ". " + s + " " + COPY.yrTapMore)}"><span class="wyd-yrrow__icon" aria-hidden="true">${Y.icon}</span><span class="wyd-yrrow__t"><strong>${t}</strong></span></button>`;   // 12/11: label only; the sentence and numbers are in the popup
   }).join("");
   return rows ? `<div class="wyd-yrbrief"><p class="wyd-yrbrief__k">${COPY.yrKicker}</p><p class="wyd-story wyd-yrbrief__lead">${COPY.yrLead}</p>${rows}</div>` : "";
 }
@@ -1580,12 +1580,12 @@ const SCENE_DUSK = {
     if(G.night <= BAT.rampNights)
       choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNight1Label}</button>`;
     else if(storm)
-      choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNearLabel} <span class="sub">${fill(COPY.huntStormSub, {ticks: BAT.stormTicks})}</span></button>`;
+      choices = `<button class="btnx btnx--solid" id="wyd-hunt-near" title="${esc(stripTags(fill(COPY.huntStormSub, {ticks: BAT.stormTicks})))}">${COPY.huntNearLabel}</button>`;   // 12/11 (Bryson): every button is its label only
     else if(canFar)
       choices = `<button class="btnx wyd-huntopt" id="wyd-hunt-near">${COPY.huntNearLabel}</button>
-         <button class="btnx wyd-huntopt${desp ? " wyd-desperate" : ""}" id="wyd-hunt-far" ${farData}>${COPY.huntFarLabel} <span class="sub">${farSub}${desp ? ` · <span class="wyd-deslabel">${COPY.desperate}</span>` : ""}</span></button>`;
+         <button class="btnx wyd-huntopt${desp ? " wyd-desperate" : ""}" id="wyd-hunt-far" ${farData} title="${esc(stripTags(farSub))}">${COPY.huntFarLabel}</button>`;
     else
-      choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNearLabel}${G.cond.stormy ? ` <span class="sub">${COPY.huntRainSub}</span>` : ""}</button>`;
+      choices = `<button class="btnx btnx--solid" id="wyd-hunt-near"${G.cond.stormy ? ` title="${esc(stripTags(COPY.huntRainSub))}"` : ""}>${COPY.huntNearLabel}</button>`;
     // P9: the season cues and tonight's event live in popups + HUD icons now (pops below), not in the scene
     return `<div class="wyd-round">${roundLabel(G, "dusk")}</div>
       <h3>${G.cond.head}</h3>
@@ -1662,7 +1662,8 @@ function roostCards(G){
   }).join("");
   return `<div class="wyd-sleep">
     <div class="wyd-roostcards${locked ? "" : " wyd-roostcards--all"}" style="--n:${list.length}" aria-live="polite">${cards}</div>
-  </div>`;
+  </div>`;   /* 12/11 (Bryson: every button is its label only): a pick card shows just the roost's name; what the
+               picked roost means is in its roost card beside or under the cards (unchanged) */
 }
 /* P37 C3/B4: the one line on a roost card that says what sleeping there changes, built from the
    numbers the engine uses (null for home). The roost types carry their trade in bat-data.js
@@ -1738,7 +1739,8 @@ function roostDetail(G, id){
   /* 12/8 (the leftover sweep): a number keeps its next word on its line ("-3 blood"): the pair is wrapped in a
      no-wrap span (nf-skin.css section 17); the words and their spaces are unchanged */
   const keep = s=> String(s).replace(/(^|\s)([-+]?\d[\d.,]*%?) ([A-Za-z]+)/g, `$1<span class="nf-nb">$2 $3</span>`);
-  if(trade) rows.push(`<li class="nf-rr nf-rr--w nf-rr--trade">${trade.parts.map(p=> `<span class="nf-tp"><span class="nf-ico" data-i="${p.i}"></span><span class="nf-rr-v">${keep(p.t)}</span></span>`).join(" ")}</li>`);
+  /* 12/11 (fewer words): the roost card says its trade in the short form ("Heals you, max 5 bats"); the full sentence is its title */
+  if(trade) rows.push(`<li class="nf-rr nf-rr--w nf-rr--trade" title="${esc(stripTags(trade.text))}"><span class="nf-tp"><span class="nf-ico" data-i="${trade.parts[0].i}"></span><span class="nf-rr-v">${keep(trade.short)}</span></span></li>`);
   if(!r.known && !guard){
     const voice = roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust)[0];
     const k = COPY.roostRumor.indexOf("{name}");
@@ -2076,7 +2078,7 @@ const SCENE_PASTURE = {
         <div>
           ${intelPanel(G)}
           <div class="wyd-choices wyd-cowpick">
-            <button class="btnx btnx--solid wyd-approachbtn" id="wyd-approach" ${ok ? "" : "disabled"}>${cow ? fill(COPY.approach, {name: esc(cow.name)}) : COPY.approachDefault}${ok ? "" : ` <span class="sub">${cow && cow.locked ? COPY.occLocked : G.ticks > 0 ? COPY.approachSub : COPY.approachNone}</span>`}</button>
+            <button class="btnx btnx--solid wyd-approachbtn" id="wyd-approach" ${ok ? "" : "disabled"}>${cow ? fill(COPY.approach, {name: esc(cow.name)}) : COPY.approachDefault}</button>
             <button class="btnx wyd-clay wyd-flyhomebtn" id="wyd-flyhome">${COPY.flyHome}</button>
           </div>
         </div>
@@ -2722,7 +2724,8 @@ function tallyRow(list){
   if(!c.length) return "";
   return `<div class="wyd-chips nf-tally">${c.map(h=>{
     const m = h.match(TALLY_PTS) || h.match(TALLY_BLOOD);
-    if(m) return `${m[1]} nf-tl nf-tl-num${m[2]}<span class="nf-tl-n"><b>${m[3]}</b>${m[4]}</span><span class="nf-tl-s">${m[5]}</span><span class="nf-tl-w">${m[6]}</span></span>`;
+    if(m && m[3] === "+0") return "";   // 12/11: a row that gains nothing is not on the receipt
+    if(m) return `${m[1]} nf-tl nf-tl-num${m[2]}<span class="nf-tl-n"><b>${m[3]}</b><span class="nf-tl-u">${m[4]}</span></span><span class="nf-tl-s">${m[5]}</span><span class="nf-tl-w">${m[6]}</span></span>`;
     const a = h.match(TALLY_ANY);
     return a ? `${a[1]} nf-tl${a[2]}<span class="nf-tl-w">${a[3]}</span></span>` : h;
   }).join("")}</div>`;
@@ -3441,7 +3444,9 @@ function drBat(x, y, s, o){
     marks += `<use href="#nf-dr-blood" class="nf-mk nf-mk-drop ${o.drop}" x="${drF((o.drop === "starving" ? 7 : 3.5) * m)}" y="${drF(-1 * m)}" width="${drF(dh * 0.57)}" height="${drF(dh)}"/>`;
   }
   if(o.cough) marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(-9 * m)}" y="${drF(-13 * m)}" width="${drF(18 * m)}" height="${drF(15.8 * m)}"/>`;
-  if(o.visitor) marks += `<path class="nf-mk nf-mk-visit" d="M${drF(-0.6 * m)} ${drF(ft + 5 * m)}V${drF(ft - 10 * m)}h${drF(1.2 * m)}V${drF(ft + 5 * m)}ZM${drF(0.6 * m)} ${drF(ft - 10 * m)}l${drF(8 * m)} ${drF(2.6 * m)}l${drF(-8 * m)} ${drF(2.6 * m)}Z"/>`;
+  /* 12/11 (Bryson): the visitor's pennant stands at her lower right, just past the blood drop, in blue (not her cream) */
+  if(o.visitor){ const vx = (o.drop === "starving" ? 19 : o.drop ? 15 : 10) * m, vb = 13 * m, vt = -3 * m;
+    marks += `<path class="nf-mk nf-mk-visit" d="M${drF(vx - 0.7 * m)} ${drF(vb)}V${drF(vt)}h${drF(1.4 * m)}V${drF(vb)}ZM${drF(vx + 0.7 * m)} ${drF(vt)}l${drF(8 * m)} ${drF(2.8 * m)}l${drF(-8 * m)} ${drF(2.8 * m)}Z"/>`; }
   const perch = o.gone ? drPerch(o.kind, ft, s) : "";   // 12/11 icon A: a spread bat has no twig through her head; the empty perch still marks a dead bat
   return `<g class="nf-bat${o.size ? " " + o.size : ""}" transform="translate(${drF(x)} ${drF(y)})">${perch}`
     + `<g transform="translate(0 ${drF(ft)})"><g class="nf-sway"${sd === null ? "" : ` style="animation-delay:-${sway}s"`}>${sil}</g></g>${marks}</g>`;
@@ -3691,7 +3696,7 @@ function needsStrip(G){
   const list = pr.filter(p=> rank(p) < 9).sort((a, b)=> (rank(a) - rank(b)) || (b.trust - a.trust));
   if(!list.length) return "";
   const word = p=> rank(p) === 0 ? COPY.chipStarvingShort : rank(p) === 1 ? COPY.chipBeggingShort : COPY.chipCough;
-  const chips = list.slice(0, NEEDS_MAX).map(p=> `<button type="button" class="wyd-ptag wyd-needchip${rank(p) === 0 ? " hot" : rank(p) === 2 ? " cough" : " beg"}" data-need="${p.id}">${esc(p.name)} · ${word(p)}${p.cough && rank(p) < 2 ? " · " + COPY.chipCough : ""}</button>`).join("");
+  const chips = list.slice(0, NEEDS_MAX).map(p=> `<button type="button" class="wyd-ptag wyd-needchip${rank(p) === 0 ? " hot" : rank(p) === 2 ? " cough" : " beg"}" data-need="${p.id}" aria-label="${esc(p.name + ": " + stripTags(word(p)) + (p.cough && rank(p) < 2 ? ", " + stripTags(COPY.chipCough) : ""))}">${esc(p.name)}</button>`).join("");
   const more = list.length > NEEDS_MAX ? `<span class="wyd-needmore">${fill(COPY.needsMore, {n: list.length - NEEDS_MAX})}</span>` : "";
   return `<div class="wyd-needs wyd-needs--panel"><span class="gl">${COPY.dawnNeeds}</span>${chips}${more}</div>`;
 }
@@ -3750,7 +3755,7 @@ function partnerPanel(){
     ${coach && !risk ? coach : coach + status}
     <div class="nf-tabs" role="tablist" aria-label="${esc(COPY.nfChoose)}">
       <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom">${COPY.slGroomLab}</button>
-      <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : `aria-disabled="true" data-why="${esc(fill(COPY.giveWhyNote, {name: esc(p.name), why: p.shared ? COPY.chipShared : shareWhy}))}"`}>${COPY.slGiveGo}</button>
+      <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : `aria-disabled="true" data-why="${esc(cap(stripTags(p.shared ? COPY.chipShared : shareWhy)))}"`}>${COPY.slGiveGo}</button>
     </div>
     <div id="nf-panel-groom" role="tabpanel" aria-labelledby="nf-tab-groom">${sliderRow(G,p,"groom",pos.groom,gCap,canGroom,p.groomed ? COPY.chipGroomed : COPY.slNone)}</div>
     <div id="nf-panel-give" role="tabpanel" aria-labelledby="nf-tab-give">${sliderRow(G,p,"give",pos.give,vCap,canShare,p.shared ? COPY.chipShared : shareWhy)}
@@ -3900,7 +3905,7 @@ function sliderRow(G, p, kind, val, cap, enabled, why){
     <div class="bar-top"><span class="bar-lab">${isG ? COPY.nfSpendStamina : COPY.nfSpendBlood}</span><span class="bar-lab-s">${shortLab}</span><output class="bar-val" id="wyd-${kind}val" for="wyd-${kind}range">${fill(COPY.slPct, {pct: pctI(val)})}</output></div>
     ${feedBat("you", "")}<input type="range" class="bar-range" id="wyd-${kind}range" min="0" max="100" step="${pctI(S.step)}" value="${pctI(val)}"
       style="--cap:${pctI(cap)}%;--capf:${(pctI(cap) / 100).toFixed(2)};--vf:${(pctI(val) / 100).toFixed(2)}${isG ? "" : `;--markf:${(SL().gainCapBlood / BAT.energyCap).toFixed(4)}`}" data-cap="${pctI(cap)}" aria-valuemax="${pctI(cap)}"
-      ${enabled ? "" : "disabled"} aria-label="${esc(lab)}" aria-describedby="wyd-${kind}sub">${feedBat("her", p.starving && !p.shared ? " starving" : "")}
+      ${enabled ? "" : "disabled"} aria-label="${esc(lab)}" aria-describedby="wyd-${kind}sub">${feedBat("her", p.starving && !p.shared ? " starving" : "")}${isG || !enabled ? "" : `<span class="nf-fulltag" aria-hidden="true" style="--markf:${(SL().gainCapBlood / BAT.energyCap).toFixed(4)}">${COPY.nfFullTag}</span>`}
     <p class="bar-cap">${enabled ? fill(COPY.nfLimit,{n:pctI(cap)}) : ""}</p>
     <p class="bar-sub" id="wyd-${kind}sub">${sub}</p>
     <button class="btnx ${enabled ? "btnx--solid" : ""}" id="wyd-${kind}go" ${enabled && val > 0 ? "" : "disabled"}>${go}</button>
@@ -4048,7 +4053,7 @@ const SCENE_DAWN = {
     // the who-needs-you strip on a crowded dawn: begging bats as chips that select them
     const needs = present.length >= K.manyAt && owed.length
       ? `<div class="wyd-needs"><span class="gl">${COPY.dawnNeeds}</span>${owed.sort((a,b)=> (b.starving - a.starving) || (b.trust - a.trust)).map(p=>
-          `<button type="button" class="wyd-ptag${p.starving ? " hot" : ""} wyd-needchip" data-need="${p.id}">${esc(p.name)} · ${p.starving ? "starving" : "begging"} · bond ${p.trust.toFixed(2)}</button>`).join("")}</div>`
+          `<button type="button" class="wyd-ptag${p.starving ? " hot" : ""} wyd-needchip" data-need="${p.id}" aria-label="${esc(p.name + ": " + (p.starving ? "starving" : "begging"))}">${esc(p.name)}</button>`).join("")}</div>`
       : "";
     const sel = G.selected !== null ? " wyd-dawn--sel" : "";   // P21 phones: the picked state, for the header trim
     // P32: a friend's meal on the way in was invisible on phones (the roost line is replaced by friendStat there); one chip on both layouts
@@ -4231,7 +4236,13 @@ const SCENE_DAWN = {
           raf(step); }
         setTimeout(()=> el.classList.remove("nf-bond-up"), 1800); }
       if(A.back && person){ const n = document.createElement("span"); n.className = "nf-backnote"; n.setAttribute("role", "status");
-        n.textContent = fill(COPY.groomBackNote, {name: G.partners[A.pid].name}); person.appendChild(n); setTimeout(()=> n.remove(), 2600); }
+        /* 12/11 (Bryson: "a little more exciting"): the note springs in, small hearts float up from it, and her bat
+           in the roost does a quick happy wiggle; under reduced motion a plain fade (nf-skin.css section 26) */
+        n.innerHTML = esc(fill(COPY.groomBackNote, {name: G.partners[A.pid].name}))
+          + [0,1,2,3,4].map(i=> `<span class="nf-ico nf-backheart" data-i="heart" aria-hidden="true" style="--hx:${[-38,-14,8,30,52][i]}px;--hd:${i * 110}ms"></span>`).join("");
+        person.appendChild(n); setTimeout(()=> n.remove(), 2600);
+        const node = document.querySelector(`#wyd-scene .node[data-pid="${A.pid}"]`);
+        if(node){ node.classList.add("nf-wiggle"); setTimeout(()=> node.classList.remove("nf-wiggle"), 900); } }
     }
     G.bondAnim = null;
     fitNet();   // P37: before the streams start, so they fly over the web at its final size

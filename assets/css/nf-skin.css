@@ -1005,3 +1005,50 @@
 .gpage.theme-bat .nf-whynote{ right:0; top:100%; margin-top:.3rem; background:var(--nf-fill-2); color:var(--nf-cream); border:1px solid rgba(236,230,214,.3); }
 @keyframes nf-note{ 0%{ opacity:0; transform:translateY(4px); } 12%{ opacity:1; transform:none; } 80%{ opacity:1; } 100%{ opacity:0; } }
 @media (prefers-reduced-motion: reduce){ .gpage.theme-bat .nf-backnote, .gpage.theme-bat .nf-whynote{ animation:none; } }
+
+/* 25. 12/11 playtest: every button and slider is its label only. A roost pick card shows just its name (the picked
+   roost's rows sit under the cards); the year rows show just the year's name; the give bar loses its label, limit,
+   stats and notes like the groom bar, and her full point is a hatched "full" zone with a tiny tag on the mark */
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.pickable > :not(.rc-name){ display:none !important; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.pickable{ justify-content:center; align-items:center; text-align:center; min-height:3.4rem; }
+.gpage.theme-bat .wyd-roostpicked{ margin-top:.6rem; }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-lab, .gpage.theme-bat .nf-partner .wyd-bar .bar-cap,
+.gpage.theme-bat .nf-partner .wyd-bar .bar-sub{ display:none; }
+.gpage.theme-bat .nf-partner .wyd-bar .nf-fulltag{ grid-area:range; justify-self:start; align-self:start; position:relative; z-index:2; pointer-events:none;
+  margin-left:calc(var(--tw) / 2 + var(--markf) * (100% - var(--tw))); transform:translate(-50%, -2px);
+  font:700 .62rem/1 var(--f-ui); letter-spacing:.12em; text-transform:uppercase; color:var(--nf-cream); opacity:.85; }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .bar-range::-webkit-slider-runnable-track{
+  background:
+    linear-gradient(var(--nf-cream), var(--nf-cream)) no-repeat calc(var(--tw) / 2 + var(--markf, -1) * (100% - var(--tw)) - 1px) 50% / 2px 22px,
+    linear-gradient(var(--fillc), var(--fillc)) no-repeat 0 50% / calc(var(--tw) / 2 + min(var(--vf, 0), var(--markf, 1)) * (100% - var(--tw))) 4px,
+    linear-gradient(rgba(198,48,60,.4), rgba(198,48,60,.4)) no-repeat 0 50% / calc(var(--tw) / 2 + var(--vf, 0) * (100% - var(--tw))) 4px,
+    repeating-linear-gradient(135deg, rgba(236,230,214,.22) 0 2px, transparent 2px 6px) no-repeat 100% 50% / calc(100% - var(--tw) / 2 - var(--markf, 2) * (100% - var(--tw))) 14px,
+    linear-gradient(to right, rgba(236,230,214,.6) 0 calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))), rgba(236,230,214,.2) calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))) 100%) no-repeat 0 50% / 100% 2px; }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .bar-range::-moz-range-track{
+  background:
+    linear-gradient(var(--nf-cream), var(--nf-cream)) no-repeat calc(var(--tw) / 2 + var(--markf, -1) * (100% - var(--tw)) - 1px) 50% / 2px 22px,
+    linear-gradient(var(--fillc), var(--fillc)) no-repeat 0 50% / calc(var(--tw) / 2 + min(var(--vf, 0), var(--markf, 1)) * (100% - var(--tw))) 4px,
+    linear-gradient(rgba(198,48,60,.4), rgba(198,48,60,.4)) no-repeat 0 50% / calc(var(--tw) / 2 + var(--vf, 0) * (100% - var(--tw))) 4px,
+    repeating-linear-gradient(135deg, rgba(236,230,214,.22) 0 2px, transparent 2px 6px) no-repeat 100% 50% / calc(100% - var(--tw) / 2 - var(--markf, 2) * (100% - var(--tw))) 14px,
+    linear-gradient(to right, rgba(236,230,214,.6) 0 calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))), rgba(236,230,214,.2) calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))) 100%) no-repeat 0 50% / 100% 2px; }
+
+/* 26. 12/11: the groomed-you-back note springs in, five hearts float up from it, and her bat wiggles */
+.gpage.theme-bat .nf-backnote{ animation:nf-note-spring 2.4s cubic-bezier(.3,1.6,.5,1) forwards; overflow:visible; }
+.gpage.theme-bat .nf-backheart{ position:absolute; left:50%; top:10%; width:14px; height:14px; margin-left:var(--hx);
+  background-color:var(--nf-red); opacity:0; animation:nf-heart-up 1.5s ease-out var(--hd) forwards; }
+.gpage.theme-bat .nf-backnote .nf-backheart{ background-color:#ff8f9a; }
+@keyframes nf-note-spring{ 0%{ opacity:0; transform:scale(.4) translateY(6px); } 14%{ opacity:1; transform:scale(1.12); } 24%{ transform:scale(.96); }
+  32%{ transform:scale(1); } 82%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(.98); } }
+@keyframes nf-heart-up{ 0%{ opacity:0; transform:translateY(0) scale(.5); } 20%{ opacity:1; transform:translateY(-10px) scale(1.1); }
+  100%{ opacity:0; transform:translateY(-46px) scale(.8) rotate(-12deg); } }
+.gpage.theme-bat .wyd-net .node.nf-wiggle :is(.nf-batsil, .nf-batgap){ transform-box:fill-box; transform-origin:50% 0; animation:nf-wiggle .85s ease-in-out; }
+@keyframes nf-wiggle{ 0%,100%{ rotate:0deg; } 20%{ rotate:-9deg; } 40%{ rotate:8deg; } 60%{ rotate:-5deg; } 80%{ rotate:3deg; } }
+@media (prefers-reduced-motion: reduce){ .gpage.theme-bat .nf-backnote{ animation:nf-note 2.4s ease forwards; }
+  .gpage.theme-bat .nf-backheart{ display:none; } .gpage.theme-bat .wyd-net .node.nf-wiggle :is(.nf-batsil, .nf-batgap){ animation:none; } }
+.gpage.theme-bat .nf-partner .nf-rule{ display:none; }   /* 12/11: the gifts-left note under the give button goes too */
+.gpage.theme-bat .wyd-net .nf-mk-visit{ fill:#7fb2e5; stroke:var(--nf-ink); stroke-width:1; }   /* 12/11: blue, off her cream body */
+.gpage.theme-bat .wyd-yrrow{ flex-direction:row; align-items:center; gap:.5rem; }
+/* 27. 12/11: the receipt's numbers in one right-aligned column, the unit (drop or "points") in a fixed column after it */
+.gpage.theme-bat .nf-tally .nf-tl-n{ display:inline-grid; grid-template-columns:2.7rem 3.2rem; align-items:baseline; column-gap:.3rem; }
+.gpage.theme-bat .nf-tally .nf-tl-n b{ min-width:0; text-align:right; }
+.gpage.theme-bat .nf-tally .nf-tl-u{ text-align:left; }

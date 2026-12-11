@@ -373,7 +373,7 @@ const COPY = {
   traitHint:     "{tag}: {hint}.",
   panelOneShare: "You can bring up one meal a dawn. ({n} left tonight, or a second one if you are still nearly full of blood.)",   // (test) P10 lever 3; {n}
   shareWhyOne:   "you have already given a meal this dawn",   // (test) P10 lever 3
-  shareWhyNotHungry:"not hungry", shareWhyNoStamina:"not enough stamina left", shareWhyLow:"you need enough blood to get through the night too",   // P32: the give bar no longer needs a fed night, only a night of blood in hand
+  shareWhyNotHungry:"not hungry", shareWhyNoStamina:"not enough stamina", shareWhyLow:"you need enough blood to get through the night too",   // P32: the give bar no longer needs a fed night, only a night of blood in hand
   shareWhyFever: "feverish: you can't bring food back up",   // (test) keep "feverish"
   sleepBtn:      "Sleep until dusk →",
   /* P26 the two dawn bars. Both read as a percentage of what tonight left you, both stop every 5%,
@@ -388,8 +388,8 @@ const COPY = {
   nfKeyUnknown: "Grey: a bat you barely know.",
   nfKeyLinks: "Faint lines: bonds between other bats.",
   nfAbout: "Her story",
+  nfFullTag:     "full",   // 12/11: the tiny tag on the give bar's mark: past it she is full
   groomBackNote: "{name} groomed you back!",   // 12/11: the small happy note after a groom that is returned; {name}
-  giveWhyNote:   "{name}: {why}",   // 12/11: the small note when Give blood is tapped but not possible; {name} {why}
   nfAboutName: "About {name} and your bond",
   nfRisk: "{p}% illness risk per contact",
   nfChoose: "How will you look after her?",
@@ -560,7 +560,7 @@ const COPY = {
   coachNightEmpty:"You're out of blood, so you have to beg a roost-mate to feed you.",
   coachDawnGive: "{name} came home empty. Share blood with her: bats remember who fed them.",   // {name}
   coachDawnGroom:"Tap a bat to groom her",   // 12/11 Bryson's exact words
-  coachDawnSleep:"Spend what you like, then sleep until dusk.",
+  coachDawnSleep:"Spend what you want then sleep until dusk.",   // 12/11 Bryson's exact words
   coachRoost:    "Your friends sleep at home, and only they can feed you.",
   coachDawn2:    "Friends feed you in the storms on nights {a} and {b}. Grooming builds a bond; giving blood builds it faster.",   // {a} {b}
 
