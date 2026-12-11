@@ -163,7 +163,7 @@ var WydSound = (function(){
   /* ── REVAMP 12/11: the recordings ── */
   var AUD = (function(){ try{ var s = document.currentScript && document.currentScript.src;
     return s ? s.replace(/js\/bat-sound\.js.*$/, "audio/") : "assets/audio/"; }catch(e){ return "assets/audio/"; } })();
-  var AUD_V = "?v=1";
+  var AUD_V = "?v=2";   // 12/11: new great + share files
   var CUE_FILES = ["click", "pick", "good", "great", "bad", "hurt", "kick", "sleep", "groom", "share", "moo", "drink", "event", "tick", "wings", "batcall", "thunder"];
   var BUF = {}, LOADING = {};
   /* REVAMP 12/11 (Bryson: "I kind of want the sounds to be subtle"): each file's gain in dB, from its measured
@@ -171,8 +171,10 @@ var WydSound = (function(){
      (true peak at or under -6 dBFS), the roost ambience one-shots near -36, and every night layer and the music
      near -38 LUFS at full mood level. The cues were then evened out in the browser (sound-meter.js: the loudest 50 ms
      of each cue at about -26 dBFS RMS, the slider tick near -28, the bat call near -32) */
-  var LEVEL_DB = {click: -9.8, pick: -10.6, good: -16.1, great: -12.5, bad: -18.1, hurt: -9.7, kick: -12.6, sleep: -19.0,
-    groom: -6.8, share: -19.0, moo: -10.3, drink: 0.1, event: -14.1, tick: -20.8, wings: -18.4, batcall: -22.4, thunder: -6.9,
+  /* 12/11 (Bryson picked new great and share: a level-up, and kisses because "the bats really look like they're making
+     out when they share food"): their gains matched to the old files' loudest 50 ms */
+  var LEVEL_DB = {click: -9.8, pick: -10.6, good: -16.1, great: -11.5, bad: -18.1, hurt: -9.7, kick: -12.6, sleep: -19.0,
+    groom: -6.8, share: -18.2, moo: -10.3, drink: 0.1, event: -14.1, tick: -20.8, wings: -18.4, batcall: -22.4, thunder: -6.9,
     crickets: -9.8, wind: -8.4, rain: -11.5, birds: -10.3, herd: -10.4, music: -15.1};
   var lvl = function(n){ return Math.pow(10, (LEVEL_DB[n] || -12) / 20); };
   function load(name){
