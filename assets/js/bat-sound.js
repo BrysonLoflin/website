@@ -32,7 +32,7 @@ var WydSound = (function(){
   var ctx = null, on = true, musOn = false, ambOn = true, master = null, ambBus = null, musBus = null, verb = null, NOISE = null;
   try{ on = localStorage.getItem(LS) !== "off"; }catch(e){}
   musOn = true;   // 12/11 (Bryson: "make the music on by default"); a player who turned it off keeps it off
-  try{ var m0 = localStorage.getItem(LS_MUS); musOn = m0 !== "off"; }catch(e){}
+  try{ var m0 = localStorage.getItem(LS_MUS); musOn = m0 == null ? on : m0 !== "off"; }catch(e){}   // like the ambience: a player who muted the game stays silent
   try{ var a0 = localStorage.getItem(LS_AMB); ambOn = a0 == null ? on : a0 !== "off"; }catch(e){}
   var bedOn = function(){ return musOn || ambOn; };
   /* P21 chain, unchanged: notes -> master -> compressor -> makeup -> limiter -> out. The two beds

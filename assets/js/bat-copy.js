@@ -104,7 +104,7 @@ const COPY = {
   tradeBarnRisk: "At least {p}% wound risk.",   // {p}
   tradeBarnSafe: "A friend there keeps you safe.",
   tradeBarnShort:"Bite +{near}%, miss {burn} 🩸, wound {p}%+",   // {near} {burn} {p}
-  tradeMango:    "Big and warm: bonds grow faster and newcomers groom you back. Some fever risk.",   // {n} {warm} {p}
+  tradeMango:    "Big and warm ({n}+ bats): bonds grow {warm}x as fast, newcomers groom you back. About {p}% fever risk.",   // {n} {warm} {p}
   tradeMangoShort:"Bonds x{warm}, fever ~{p}%",   // {warm} {p}
   tradeCulvert:  "Fever and wounds clear here, coughs spread {contact}% less, no fights. At most {cap} bats.",   // {contact} {cap}
   tradeCulvertShort:"Heals you, max {cap} bats",   // {cap}
