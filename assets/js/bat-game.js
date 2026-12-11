@@ -2291,14 +2291,13 @@ function startWingoff(G, st, id){
   wo.t0 = Infinity;   // 12/11: the marker waits at its start until the player presses OK on the wing-off popup
   /* 12/11 (Bryson: "while they're still reading the instructions, it's over"): a 3-2-1 count first (the marker waits
      at its start), then at least windowMs to tap. The zone, the sweep speed and the odds are unchanged. */
-  const ready = W.readyMs || 0;
+  /* 12/11 (Bryson: "the 3 2 1 text is no longer necessary for the wing off ... if theres any other small text like
+     that for the wing off just get rid of it"): the OK popup is the warning now, so only a short silent settle
+     (a tap left over from OK does not count) before the marker moves. No count, no intro card, no small lines. */
+  const ready = 500;
   const begin = ()=>{
   if(wo.done || WO !== wo) return;
   wo.t0 = performance.now() + ready; wo.armed = Date.now() + ready + 120;
-  if(ready && out){ const base0 = out.textContent; [3, 2, 1].forEach((n, i)=> wo.count.push(setTimeout(()=>{ if(!wo.done) out.textContent = fill(COPY.woCount, {n}); }, i * ready / 3)));
-    wo.count.push(setTimeout(()=>{ if(!wo.done) out.textContent = base0; }, ready)); }
-  /* 12/10 (PLAN #3): the intro card over the stage, now after OK */
-  if(st && st.introCard){ st.introCard(COPY.woIntro, COPY.woIntroSub, false); }
   try{ bar.focus({preventScroll:true}); }catch(e){}
   wo.timer = setTimeout(()=> resolve(false), ready + W.windowMs);
   };
@@ -2385,12 +2384,11 @@ const SCENE_ENCOUNTER = {
       brief ? (G.ticks > 0 ? COPY.leaveSubBrief : COPY.leaveSubBriefHome) : G.ticks > 0 ? COPY.leaveSub : COPY.leaveSubNoHours, null));
     const h = wingoffHalf(odds.displace), rm = reduceMotion();
     const wingoff = `<div class="wyd-wingoff${rm ? " wo-still" : ""}" id="wyd-wingoff" hidden>
-        <p class="wyd-wohead">${rm ? COPY.woHeadStill : COPY.woHead}</p>
         <div class="wyd-wobar" id="wyd-wobar" role="button" tabindex="0" aria-label="${esc(COPY.woBarAria)}" aria-describedby="wyd-woout">
           <div class="wyd-wozone" style="left:${((0.5 - h)*100).toFixed(1)}%;width:${(h*200).toFixed(1)}%"></div>
           <div class="wyd-womark" id="wyd-womark" style="left:50%"></div>
         </div>
-        <p class="wyd-woout" id="wyd-woout" aria-live="polite">${fill(rm ? COPY.woNoteStill : COPY.woBase, {p: pct(odds.displace)})}</p>
+        <p class="wyd-woout" id="wyd-woout" aria-live="polite"></p>
       </div>`;
     return `<div class="wyd-round">${roundLabel(G, "the encounter")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
       <div class="wyd-enchead"><h3>${head}</h3>${brief ? chips : ""}</div>
@@ -4129,7 +4127,7 @@ const SCENE_DAWN = {
         <div class="nf-colony">${netSvg()}${ffChip}<button type="button" class="nf-about nf-key-open" id="nf-key-open"${DR_KEY ? "" : " hidden"}>${COPY.nfNetworkKey}</button></div>
         <div class="nf-action">${partnerPanel()}</div>
       </div>
-      <footer class="nf-footer"><div class="wyd-sleepwarn">${starving.length ? fill(COPY.nfSleepStarving,{names:starving.map(p=>esc(p.name)).join(", ")}) : warn}</div><button class="btnx wyd-clay" id="wyd-sleep">${COPY.sleepBtn}</button></footer>
+      <footer class="nf-footer"><div class="wyd-sleepwarn">${starving.length ? "" : warn}</div><button class="btnx wyd-clay" id="wyd-sleep">${COPY.sleepBtn}</button></footer>
       <template id="nf-roost-facts">${roostLine}<p>${fill(COPY.dawnStamina,{n:pctI(staminaFrac(G)),weak:weak.length ? fill(COPY.dawnWeak,{why:weak.join(" and ")}) : ""})}${canGiveTonight(G) ? COPY.dawnGroomShare : COPY.dawnNoShare} ${hyg}</p>${friendStat(G)}</template>
     </div>`;
   },

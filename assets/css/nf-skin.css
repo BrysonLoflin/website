@@ -1139,3 +1139,26 @@ html[data-wyd-scene="dusk"] .gpage.theme-bat #wyd-scene .wyd-yrrow{ justify-cont
 .gpage.theme-bat :is(.nf-condhead, .nf-namebtn) svg.nf-info{ display:inline-block; width:.82em; height:.82em; margin:0 .4em 0 0; padding:0; border:0;
   border-radius:0; vertical-align:-.08em; opacity:.8; font:inherit; }
 .gpage.theme-bat :is(.nf-condhead, .nf-namebtn):hover svg.nf-info{ opacity:1; }
+/* 43. 12/11 (Bryson: "this still isnt centered"): ONE rule for every phase screen. The scene text (night line,
+   headline, prompt, tips) and its buttons sit in one centered column. Left-aligned on purpose, because they read as
+   lists: receipts and tallies, the real-life notes, the picked roost's card, her story rows, the log, forms and tables.
+   The dawn keeps its map + panel layout (the panel is a side column, not a header). */
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene{ text-align:center; }
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-choices, .wyd-roostcards, .wyd-ptags, .wyd-yrrow){ justify-content:center; }
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-ptags){ display:flex; flex-wrap:wrap; }
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-tally, .nf-tally, .wyd-reallife, .wyd-detcard, .nf-hcard, .wyd-log, table, form){ text-align:left; }
+/* the wing-off hides the verb cards (an earlier !important grid rule kept them on screen) */
+.gpage.theme-bat .wyd-verbs.wyd-gone{ display:none !important; }
+/* 44. 12/11 (Bryson: "these arent vertically algined"): the name row is one flex row on a shared center line:
+   the i, her name, her tags and the bond. Tags drop their old nudge; on a phone the row wraps. */
+.gpage.theme-bat .nf-partner .nf-person > div{ align-items:center; flex-wrap:wrap; row-gap:.25rem; }
+.gpage.theme-bat .nf-partner .nf-person h4{ display:flex; align-items:center; flex-wrap:wrap; gap:.25rem .55em; line-height:1.1; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn{ display:inline-flex; align-items:center; line-height:1.1; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn svg.nf-info{ width:.72em; height:.72em; vertical-align:0; margin-right:.35em; }
+.gpage.theme-bat .nf-person h4 :is(.nf-sttag, .nf-visittag){ margin-left:0; vertical-align:0; line-height:1; padding:0; }
+/* 45. 12/11: the encounter's name + bond chip row is centered too */
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene .wyd-enchead{ justify-content:center; flex-wrap:wrap; }
+/* 46. 12/11 (Bryson: "also the bar on the left is weird"): centered tips and notes lose the left accent bar; a soft
+   full background marks them instead. The left-aligned "In real life" note keeps its bar. */
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .wyd-coach, .wyd-event, .wyd-grief, .wyd-hazard, .nf-feedback, .wyd-tip, .wyd-note){
+  border-left:0; padding-left:1rem; padding-right:1rem; background:rgba(236,230,214,.06); text-align:center; }
