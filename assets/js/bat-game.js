@@ -3616,7 +3616,7 @@ function netSvg(){
     aria-label="The roost's network tonight: you in the center, bats you know on the inner ring, the rest around them. Ring color shows who is hungry, line thickness your bond. A starving bat may die if nobody feeds her.">
     ${drDefs(B)}${drRoost(kind, B)}
     ${pp}${edges}
-    <g class="node you">${drBat(cx, cy, DR.you, {kind, size: "nf-you"})}<text x="${cx}" y="${cy + 3}">YOU</text></g>
+    <g class="node you">${drBat(cx, cy, DR.you, {kind, size: "nf-you"})}<text class="nf-youlab" x="${cx}" y="${cy + 27}">YOU</text></g>
     ${nodes}${labsAbove}</svg>
     <p class="wyd-netlegend">${COPY.netLegend}</p>`;
 }

@@ -1211,3 +1211,9 @@ html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .w
   .gpage.theme-bat .wyd-roost:not(.wyd-roost--sel) .wyd-partner{ text-align:center; }
   .gpage.theme-bat .wyd-roost:not(.wyd-roost--sel) .wyd-partner .wyd-feedback{ border-left:0; padding-left:0; margin-left:auto; margin-right:auto; }
 }
+
+/* 53. 12/11 (Bryson: "make the 'you' below the bat ... hard to read rn because it hits the bat outline"):
+   YOU sits under her bat like the other names, cream with the same dark halo, a touch bolder. */
+.gpage.theme-bat .wyd-net .you text.nf-youlab{ fill:var(--nf-cream); stroke:var(--nf-ink); stroke-width:3px; paint-order:stroke;
+  font-family:var(--f-ui); font-weight:800; font-size:11px; letter-spacing:.06em; }
+@media (max-width:600px){ .gpage.theme-bat .wyd-net-flat .you text.nf-youlab{ font-size:12px; } }
