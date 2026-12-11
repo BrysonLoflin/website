@@ -1062,3 +1062,14 @@
    only on the animal you hover or pick */
 .gpage.theme-bat .wst-cow .wst-tag-x{ display:none; }
 .gpage.theme-bat .wst-cow.wst-sel .wst-tag-x, .gpage.theme-bat .wst-choice .wst-cow:hover .wst-tag-x, .gpage.theme-bat .wst-choice .wst-cow:focus-visible .wst-tag-x{ display:inline; }
+/* 30. 12/11: the night headline opens its sentence; a small circled i says so */
+.gpage.theme-bat .nf-condhead{ cursor:pointer; display:inline; }
+.gpage.theme-bat .nf-condhead:focus-visible{ outline:2px solid var(--nf-cream); outline-offset:3px; }
+.gpage.theme-bat .nf-condhead .nf-info{ display:inline-flex; align-items:center; justify-content:center; width:1.05em; height:1.05em; margin-left:.4em;
+  vertical-align:.12em; border:1.5px solid currentColor; border-radius:50%; font:italic 700 .72em/1 Georgia, serif; opacity:.8; width:1.4em; height:1.4em; transition:opacity .2s; }
+.gpage.theme-bat .nf-condhead:hover .nf-info{ opacity:1; }
+/* 31. 12/11 (Bryson: "these boxes can be made next to each other to save space"): the season boxes in equal
+   columns, two across (more rows if needed), one column on a narrow phone */
+.gpage.theme-bat .wyd-yrgrid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.4rem; }
+.gpage.theme-bat .wyd-yrgrid .wyd-yrrow{ margin:0; width:auto; }
+@media (max-width: 380px){ .gpage.theme-bat .wyd-yrgrid{ grid-template-columns:1fr; } }

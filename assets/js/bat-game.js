@@ -915,7 +915,7 @@ function yearBrief(G){
     const Y = YEARS[k], K = cap(k), t = COPY["yr" + K + "Title"], s = COPY["yr" + K + "Short"];
     return `<button type="button" class="wyd-yrrow" data-year="${k}" aria-label="${esc(t + ". " + s + " " + COPY.yrTapMore)}"><span class="wyd-yrrow__icon" aria-hidden="true">${Y.icon}</span><span class="wyd-yrrow__t"><strong>${t}</strong></span></button>`;   // 12/11: label only; the sentence and numbers are in the popup
   }).join("");
-  return rows ? `<div class="wyd-yrbrief"><p class="wyd-yrbrief__k">${COPY.yrKicker}</p><p class="wyd-story wyd-yrbrief__lead">${COPY.yrLead}</p>${rows}</div>` : "";
+  return rows ? `<div class="wyd-yrbrief"><p class="wyd-story wyd-yrbrief__lead">${COPY.yrLead}</p><div class="wyd-yrgrid">${rows}</div></div>` : "";   // 12/11 (Bryson): one line, the boxes side by side
 }
 const exitBtn = $("#wyd-exit");
 if(exitBtn) exitBtn.addEventListener("click", ()=>{ cancelTimers(); stageOff(); if(window.WydLog && G) WydLog.exit(G); });
@@ -1590,8 +1590,11 @@ const SCENE_DUSK = {
       choices = `<button class="btnx btnx--solid" id="wyd-hunt-near"${G.cond.stormy ? ` title="${esc(stripTags(COPY.huntRainSub))}"` : ""}>${COPY.huntNearLabel}</button>`;
     // P9: the season cues and tonight's event live in popups + HUD icons now (pops below), not in the scene
     return `<div class="wyd-round">${roundLabel(G, "dusk")}</div>
-      <h3>${G.cond.head}</h3>
-      <p class="wyd-story${G.night === BRIEF_NIGHT ? " wyd-condtext--brief" : ""}">${G.cond.text}</p>
+      ${(()=>{ /* 12/11 (Bryson: "make this sub text just pop up if you click on bright moon tonight, so add like a little i"):
+         the night's headline is one tap target with a small (i); its sentence opens in a popup (the .wyd-explain handler) */
+        const why = stripTags(G.cond.text || "").trim();
+        return why ? `<h3><span class="nf-condhead wyd-explain" role="button" tabindex="0" data-eh="${esc(stripTags(G.cond.head))}" data-ex="${esc(why)}" aria-label="${esc(stripTags(G.cond.head))} ${esc(COPY.condMore)}">${G.cond.head}<span class="nf-info" aria-hidden="true">i</span></span></h3>`
+          : `<h3>${G.cond.head}</h3>`; })()}
       ${grief}${saves}${stormNear}${damper}
       ${G.night === BRIEF_NIGHT ? yearBrief(G) : ""}
       <div class="wyd-choices">${choices}</div>`;

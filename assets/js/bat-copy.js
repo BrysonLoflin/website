@@ -31,6 +31,7 @@ const COPY = {
   condSquallText:"Every bat's odds are worse tonight. An unfed night costs {burnHard} blood.",   // {burnHard}
   condRichHead:  "The herd moved into the near valley!",
   condRichText:  "Feeding is easier for everyone tonight!",
+  condMore:      "(tap for more)",   // 12/11: the screen-reader end of a night headline that opens its sentence in a popup
   condBrightHead:"Bright moon tonight.",
   condBrightText:"Everyone's odds are worse tonight, since cows and predators can see you more easily.",
   condDimHead:   "A half moon.",
@@ -524,7 +525,7 @@ const COPY = {
         first-dusk popup, then icons top right of the status bar for the whole season ── */
   yrKicker:      "The season ahead",   // (test) P37: the header of the year briefing, on the night-2 dusk now
   yrHead:        "Welcome to bat world!",   // (test) Bryson's words, 2026-09-04; P37: the night-1 flight's headline
-  yrLead:        "These apply all season. Click to find out more.",   // (test) 12/10 Bryson's words (was "These hold all season. Tap one for the numbers.")
+  yrLead:        "The season ahead. Click to find out more.",   // (test) 12/11 Bryson's words, the only line now (was "These apply all season. Click to find out more."); 12/10 (was "These hold all season. Tap one for the numbers.")
   yrAgain:       "This one holds all season. Tap its icon in the status bar to read it again.",   // (test) the note under a year popup
   yrHudHead:     "This year",   // (test) the header in a year icon's hover text
   yrRoughTitle:  "A rough year", yrRoughHud:"angry bats in every roost; animals x{occ} as likely to be taken",
