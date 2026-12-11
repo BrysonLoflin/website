@@ -4285,7 +4285,7 @@ const SCENE_DAWN = {
     document.getElementById("nf-roost-info").onclick = ()=> showFacts("nf-roost-facts",roostName(G.myRoost));
     const choose = (kind,focus,receipt=false)=>{
       const off = t=> !!t && (t.disabled || t.getAttribute("aria-disabled") === "true");
-      if(off(document.getElementById("nf-tab-"+kind)) && !receipt){ const other = kind === "groom" ? "give" : "groom"; if(!off(document.getElementById("nf-tab-"+other))) kind = other; }   // 12/11: either tab can be the blocked one
+      if(off(document.getElementById("nf-tab-"+kind)) && !receipt){ const other = kind === "groom" ? "give" : "groom"; if(!off(document.getElementById("nf-tab-"+other))) kind = other; else if(DAWN_VIEW.kind && DAWN_VIEW.kind !== kind) return; }   /* 12/11: both shut: a key or tap never opens a shut panel */   // 12/11: either tab can be the blocked one
       DAWN_VIEW.kind = kind;
       ["groom","give"].forEach(k=>{
         const tab=document.getElementById("nf-tab-"+k),panel=document.getElementById("nf-panel-"+k);

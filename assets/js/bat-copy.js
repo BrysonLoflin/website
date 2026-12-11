@@ -108,7 +108,7 @@ const COPY = {
   tradeMangoShort:"Bonds x{warm}, fever ~{p}%",   // {warm} {p}
   tradeCulvert:  "Fever and wounds clear here, coughs spread {contact}% less, no fights. At most {cap} bats.",   // {contact} {cap}
   tradeCulvertShort:"Heals you, max {cap} bats",   // {cap}
-  tradeOutpost:  "Far bites land more often tomorrow. Costs a little blood tonight.",   // {s} {burn} {usualFar} {cold}
+  tradeOutpost:  "Tomorrow far bites are {s}% likelier to land, a far miss costs {burn} blood (not {usualFar}). -{cold} blood by dawn.",   // {s} {burn} {usualFar} {cold}
   tradeOutpostShort:"Far bite +{s}%, cold -{cold} 🩸",   // {s} {cold}
   tradeOutpostSoon:"The far valley opens on night {n}.",   // {n}
   tradeMoon:     "Moon: {moon}.",   // {moon}
