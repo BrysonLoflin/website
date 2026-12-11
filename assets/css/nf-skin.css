@@ -1052,3 +1052,9 @@
 .gpage.theme-bat .nf-tally .nf-tl-n{ display:inline-grid; grid-template-columns:2.7rem 3.2rem; align-items:baseline; column-gap:.3rem; }
 .gpage.theme-bat .nf-tally .nf-tl-n b{ min-width:0; text-align:right; }
 .gpage.theme-bat .nf-tally .nf-tl-u{ text-align:left; }
+/* 28. 12/11 (Bryson: "if you click on a bat it should say next to her name what the flag is for"): the visitor tag
+   beside her name, in the flag's blue; the map flag a little thicker */
+.gpage.theme-bat .nf-person h4 .nf-visittag{ display:inline-flex; align-items:center; gap:.3em; margin-left:.45em; vertical-align:.15em;
+  font-family:var(--bs-body-font-family, system-ui, sans-serif); font-weight:600; font-size:.5em; line-height:1; letter-spacing:.02em; text-transform:none; color:#9cc4ec; white-space:nowrap; }
+.gpage.theme-bat .nf-person h4 .nf-visittag svg{ width:1.05em; height:1.05em; fill:#7fb2e5; }
+.gpage.theme-bat .wyd-net .nf-mk-visit{ stroke-width:1.2; }

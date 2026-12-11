@@ -3462,8 +3462,9 @@ function drBat(x, y, s, o){
   }
   if(o.cough) marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(-9 * m)}" y="${drF(-13 * m)}" width="${drF(18 * m)}" height="${drF(15.8 * m)}"/>`;
   /* 12/11 (Bryson): the visitor's pennant stands at her lower right, just past the blood drop, in blue (not her cream) */
-  if(o.visitor){ const vx = (o.drop === "starving" ? 19 : o.drop ? 15 : 10) * m, vb = 13 * m, vt = -3 * m;
-    marks += `<path class="nf-mk nf-mk-visit" d="M${drF(vx - 0.7 * m)} ${drF(vb)}V${drF(vt)}h${drF(1.4 * m)}V${drF(vb)}ZM${drF(vx + 0.7 * m)} ${drF(vt)}l${drF(8 * m)} ${drF(2.8 * m)}l${drF(-8 * m)} ${drF(2.8 * m)}Z"/>`; }
+  /* 12/11 (Bryson: "make the flag clearer"): about a quarter bigger, a taller pole and a square-cut flag */
+  if(o.visitor){ const vx = (o.drop === "starving" ? 19 : o.drop ? 15 : 10) * m, vb = 14 * m, vt = -6 * m;
+    marks += `<path class="nf-mk nf-mk-visit" d="M${drF(vx - 0.8 * m)} ${drF(vb)}V${drF(vt)}h${drF(1.6 * m)}V${drF(vb)}ZM${drF(vx + 0.8 * m)} ${drF(vt)}h${drF(9.5 * m)}l${drF(-2.6 * m)} ${drF(3.3 * m)}l${drF(2.6 * m)} ${drF(3.3 * m)}h${drF(-9.5 * m)}Z"/>`; }
   const perch = o.gone ? drPerch(o.kind, ft, s) : "";   // 12/11 icon A: a spread bat has no twig through her head; the empty perch still marks a dead bat
   return `<g class="nf-bat${o.size ? " " + o.size : ""}" transform="translate(${drF(x)} ${drF(y)})">${perch}`
     + `<g transform="translate(0 ${drF(ft)})"><g class="nf-sway"${sd === null ? "" : ` style="animation-delay:-${sway}s"`}>${sil}</g></g>${marks}</g>`;
@@ -3767,7 +3768,7 @@ function partnerPanel(){
   const status = `<div class="nf-risk"><span>${p.shared ? COPY.chipShared : p.starving ? COPY.chipStarving : p.hungry ? COPY.chipBegging : COPY.chipFed}</span>
       ${risk ? `<span class="nf-caution">${fill(COPY.nfRisk,{p:risk})}</span>` : ""}</div>`;
   return `<div class="wyd-partner nf-partner${G.lastAct ? " nf-acted" : ""}">
-    <div class="nf-person"><div><h4>${esc(p.name)}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
+    <div class="nf-person"><div><h4>${esc(p.name)}${p.visitor ? ` <span class="nf-visittag" title="${esc(COPY.nfKeyVisitor)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 12V1h1.2v11ZM3.2 1h7.8l-2 2.6 2 2.6H3.2Z"/></svg>${fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))})}</span>` : ""}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
       <button type="button" class="nf-about" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${COPY.nfAbout}</button></div>
     ${coach && !risk ? coach : coach + status}
     <div class="nf-tabs" role="tablist" aria-label="${esc(COPY.nfChoose)}">

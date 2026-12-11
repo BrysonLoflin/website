@@ -389,6 +389,7 @@ const COPY = {
   nfKeyHungry: "Light red ring: hungry, she came home empty.",   // P37 A2: hungry is crimson again, lighter than starving
   nfKeyStarving: "Deep red, filled and pulsing: starving.",
   nfKeyCough: "Amber ears and an amber outer ring: coughing, even when she is hungry too.",
+  nfVisitTag:   "Visiting from {roost}",   // 12/11 (Bryson): beside her name on the roost panel, what the blue flag means; {roost}
   nfKeyVisitor: "V badge: visiting from another roost.",
   nfKeyUnknown: "Grey: a bat you barely know.",
   nfKeyLinks: "Faint lines: bonds between other bats.",
