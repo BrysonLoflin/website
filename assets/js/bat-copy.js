@@ -567,7 +567,7 @@ const COPY = {
   coachDawnGroom:"Tap a bat to groom her",   // 12/11 Bryson's exact words
   coachDawnSleep:"Spend what you want then sleep until dusk.",   // 12/11 Bryson's exact words
   coachRoost:    "Your friends sleep at home, and only they can feed you.",
-  coachDawn2:    "Friends feed you in the storms on nights {a} and {b}. Grooming builds a bond; giving blood builds it faster.",   // {a} {b}
+  coachDawn2:    "Grooming builds a bond; giving blood builds it faster.",   // 12/11 (Bryson): the storm-nights sentence is cut
 
   /* ── Popups (P9): the OK button, the dawn hazard popup, the dawn-event popup, the help popups ── */
   popOk:         "OK →",   // (test) every popup's button
