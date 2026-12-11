@@ -1110,3 +1110,10 @@ html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="deat
 .gpage.theme-bat .nf-person h4 .nf-sttag svg{ width:.8em; height:.8em; }
 .gpage.theme-bat .nf-person h4 .nf-visittag{ color:#6fa8e0; }
 .gpage.theme-bat .nf-person h4 .nf-visittag svg{ fill:#6fa8e0; }
+/* 38. 12/11 (Bryson: "make all of these center aligned ... once you do tap it and the info comes up they can be left
+   aligned"): the flying-home roost choice is one centered column; the picked roost's card reads left-aligned */
+html[data-wyd-scene="roostPick"] .gpage.theme-bat #wyd-scene{ text-align:center; }
+html[data-wyd-scene="roostPick"] .gpage.theme-bat #wyd-scene :is(.nf-pickrow, .wyd-choices){ justify-content:center; }
+html[data-wyd-scene="roostPick"] .gpage.theme-bat #wyd-scene .wyd-detcard{ text-align:left; }
+html[data-wyd-scene="roostPick"] .gpage.theme-bat .nf-pickrow:not(:has(.wyd-detcard)){ display:flex; flex-direction:column; align-items:center; gap:.4rem; }
+html[data-wyd-scene="roostPick"] .gpage.theme-bat .nf-pickrow:not(:has(.wyd-detcard)) .wyd-roostcards{ justify-content:center; }

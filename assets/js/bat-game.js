@@ -1777,7 +1777,7 @@ function roostIntro(G){
   const storm = G.cond.key === "storm", locked = storm || G.night === 1;
   const stormLine = lockedRoost(G) === 0 ? COPY.stormDusk : fill(COPY.stormDuskAway, {roost: esc(roostName(lockedRoost(G)))});   // P37 A7: not "the hollow" once a storm took it
   const intro = G.night === 1 ? COPY.sleepNight1 : storm ? stormLine : COPY.sleepIntro;
-  return `<p class="wyd-story wyd-sleepintro">${intro}${locked ? "" : " " + COPY.roostTapHint}</p>`;
+  return `<p class="wyd-story wyd-sleepintro">${intro}</p>`;   // 12/11 (Bryson): no "Tap a roost on the picture to size it up."
 }
 
 /* ── scene: flight out (timed; Skip; pass-through under reduced motion) ──
@@ -2970,7 +2970,7 @@ const SCENE_ROOSTPICK = {
       const selCard = G.run.roostPicked ? document.getElementById("wyd-roost-" + G.roostSel) : null;
       const gNames = G.roosts.filter(r=> r && !r.gone && guarded.has(r.id)).map(r=> esc(cap(ROOST_TYPES[r.type].name)));
       const guardLine = gNames.length ? `<p class="rc-guard wyd-detguard"><strong>${gNames.join(", ")}:</strong> ${COPY.roostGuard}</p>` : "";
-      det.innerHTML = selCard ? `<div class="wyd-detcard">${roostDetail(G, G.roostSel)}</div>` : `<p class="wyd-story wyd-dethint">${COPY.roostTapHint}</p>${guardLine}`;
+      det.innerHTML = selCard ? `<div class="wyd-detcard">${roostDetail(G, G.roostSel)}</div>` : guardLine;   // 12/11 (Bryson): no tap hint
     }
     /* 12/8: a name button under hover or keyboard focus lights its roost on the picture, and the other way
        round (a class only: no motion, so nothing to turn off under reduced motion) */
