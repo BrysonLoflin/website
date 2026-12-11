@@ -29,17 +29,27 @@ const STRANGER_NAMES = ["Basil","Rowan","Ivy","Cinder","Moss","Fern"];   // v2 n
    rest stay the hollow's core, then STRANGER_NAMES, then the reserve). 3-4 roosts of 4-16 bats
    need up to 64 names; the engine copies the pool per run (G.namePool) and shifts from it. */
 const NAME_POOL = PARTNER_NAMES.concat(STRANGER_NAMES, [
-  "Thyme","Sorrel","Yucca","Tansy","Chervil","Alder","Willow","Lovage","Rue","Marjoram",
-  "Chicory","Dill","Fennel","Laurel","Myrtle","Olive","Poppy","Reed","Saffron","Tamarind",
-  "Vetch","Wren","Clary","Hawthorn","Birch","Cassia","Damson","Elder","Flax","Gorse",
-  "Heather","Indigo","Jasmine","Kale","Lichen","Mallow","Nutmeg","Oat","Plantain","Quill",
-  "Rosemary","Sumac","Teasel","Umber","Vervain","Wattle","Yew","Zinnia","Acacia","Burdock" ]);
+  /* 12/11 (Bryson: "add them as potential bat names"): 61 names from the Blue Cross top 100 pet cat names
+     (revamp_2026-12/Blue-Cross-top-100-pet-cat-names.pdf), woven in turn with the herb names so every big colony
+     gets some. Left out: names already here, near repeats, boys' names, and cartoon characters. */
+  "Bella","Thyme","Misty","Sorrel","Charlie","Yucca","Molly","Tansy","Smudge","Chervil",
+  "Daisy","Alder","Tilly","Willow","Luna","Lovage","Lily","Rue","Rosie","Marjoram",
+  "Millie","Chicory","Tiger","Dill","Coco","Fennel","Gizmo","Laurel","Betty","Myrtle",
+  "Smokey","Olive","Sox","Poppy","Fluffy","Reed","Missy","Saffron","Oreo","Tamarind",
+  "Sophie","Vetch","Belle","Wren","Cookie","Clary","Cleo","Hawthorn","Lucy","Birch",
+  "Pebbles","Cassia","Lola","Damson","Mia","Elder","Patch","Flax","Ruby","Gorse",
+  "Sooty","Heather","Jess","Indigo","Ziggy","Jasmine","Angel","Kale","Bailey","Lichen",
+  "Holly","Mallow","Maisie","Nutmeg","Bonnie","Oat","Princess","Plantain","Tabitha","Quill",
+  "Fifi","Rosemary","Fudge","Sumac","Snowy","Teasel","Tia","Umber","Annie","Vervain",
+  "Flo","Wattle","Meg","Yew","Phoebe","Zinnia","Shadow","Acacia","Evie","Burdock",
+  "Florence","Minnie","Polly","Pumpkin","Boo","Bubbles","Chloe","Ginger","Ginny","Izzy",
+  "Rio" ]);
 /* cosmetic cow names live per tier in COW_TABLE[tier].names (a calf is never "the pale steer");
    the board draws each cow's name from its own tier without repeats. COW_NAMES is the flat union,
    kept for scripts and the sim dump; the engine reads COW_TABLE. */
-const COW_NAMES = ["the spotted calf","the calf by the fence","the late calf","the dun calf",
-                   "the pale steer","the muddy yearling","the fence-line steer","the black steer",
-                   "the roan cow","the old cow","the broad-backed cow","the brindle cow"];
+const COW_NAMES = ["the calf","the calf","the calf","the calf",
+                   "the steer","the steer","the steer","the steer",
+                   "the prime cow","the prime cow","the prime cow","the prime cow"];   // 12/11 (Bryson: "just like approach the calf")
 
 /* ── the constant block ─────────────────────────────────────────────────────────────── */
 const BAT = {
@@ -122,7 +132,7 @@ const BAT = {
      diminishing returns as grooming (x (1 - dimReturns x trust)) */
   shares:[ {key:"sip",  label:"a sip",       blood:0.15, gain:0.08, ptsStarv:20, ptsHun:7},
            {key:"meal", label:"a meal",      blood:0.30, gain:0.15, ptsStarv:34, ptsHun:11},
-           {key:"gen",  label:"a full crop", blood:0.50, gain:0.25, ptsStarv:54, ptsHun:16} ],
+           {key:"gen",  label:"a full meal", blood:0.50, gain:0.25, ptsStarv:54, ptsHun:16} ],
   /* P26 the two dawn sliders (Bryson: "a slider where you click on a bat then choose how much to
      give ... the bars should be capped by how much you have"). Grooming and giving are chosen on
      two bars in 5% steps instead of picked from five fixed buttons. The groom bar spends a
@@ -200,7 +210,8 @@ const BAT = {
     zoneBase:0.15,            // zone width = zoneBase + zoneSlope x the shown odds (bar widths), centred on the bar
     zoneSlope:0.50,
     sweepMs:1150,             // one full swing of the marker (a sine, left to right and back)
-    windowMs:2600 },          // no tap by then: the shown odds are rolled
+    windowMs:10000,           // no tap by then: the shown odds are rolled (12/11 Bryson: "at least 10 seconds"; was 2600)
+    readyMs:500 },            // 12/11: a short silent settle after the OK popup before the marker moves (was a 3-2-1 count, 3000)
 
   /* framing (row 40) and badges (bible section 5) */
   desperateAt:1,              // blood <= this: the "desperate hours" tint AND (P10 lever 2b) the hungry bite term
@@ -297,28 +308,28 @@ const BAT = {
 
 /* ── partner traits ─────────────────────────────────────────────────────────────────── */
 const TRAITS = {
-  generous:{tag:"big-hearted",  hint:"grooms you back before you've even finished", recipMult:1.3},
-  stingy:  {tag:"tight-furred", hint:"takes your grooming and gives little back",   recipMult:0.6},
-  wanderer:{tag:"far-ranger",   hint:"hunts the far valleys, comes home heavy or not at all", failMult:1.6, feast:1.5},
-  frail:   {tag:"thin",         hint:"older and slower than the rest; misses more nights", failAdd:0.06},
+  generous:{tag:"big-hearted",  hint:"grooms you back more often", recipMult:1.3},
+  stingy:  {tag:"stingy", hint:"takes your grooming and gives little back",   recipMult:0.6},
+  wanderer:{tag:"far-ranger",   hint:"hunts far away, misses more nights but eats more", failMult:1.6, feast:1.5},
+  frail:   {tag:"thin",         hint:"older and slower, so she misses more nights", failAdd:0.06},
   plain:   {tag:"",             hint:"", } };
 const TRAIT_DECK = ["generous","generous","stingy","stingy","wanderer","frail","plain","plain"];
 
 /* ── cows (bible section 4; yield = meal in blood, mod = signed bite term, occ = P(a bat is already on it)) ── */
 const COW_TABLE = {
   calf : { yield:0.75, mod:-0.04, occ:0.10, scale:0.62,
-           names:["the spotted calf","the calf by the fence","the late calf","the dun calf"],
-           label:"Calf",  cue:"small, close to its mother",
-           intel:"Thin skin, light meal. Real vampires hit calves first: accessible beats big." },
+           names:["the calf","the calf","the calf","the calf"],   // 12/11 (Bryson): plain type names
+           label:"Calf",  cue:"",
+           intel:"" },
   steer: { yield:1.0,  mod:0,     occ:0.25, scale:0.85,
-           names:["the pale steer","the muddy yearling","the fence-line steer","the black steer"],
-           label:"Steer", cue:"the standard dinner",
-           intel:"A full crop if the bite lands." },
+           names:["the steer","the steer","the steer","the steer"],
+           label:"Steer", cue:"",
+           intel:"" },
   prime: { yield:1.5,  mod:0,     occ:{base:0.55, perNight:0.03, cap:0.75},   // min(cap, base + perNight x (night - 1)): the colony converges on the best hosts
            scale:1.08,
-           names:["the roan cow","the old cow","the broad-backed cow","the brindle cow"],
-           label:"Prime cow", cue:"calm as a boulder",
-           intel:"The best blood in the field, which is why someone usually got here first." } };
+           names:["the prime cow","the prime cow","the prime cow","the prime cow"],
+           label:"Prime cow", cue:"",
+           intel:"" } };
 
 /* ── pastures (P5: every board is dealt at random, BAT.dealCount animals with tiers from
    BAT.dealWeights x primeWeight; the engine spaces the slots from BAT.dealSpan / dealGap) ── */
@@ -357,30 +368,30 @@ const ROOST_TYPES = {
             cueSick:"the air is close and the floor is wet", cueAggro:"a scarred male hangs by the entrance" },
   outpost:{ name:"the valley outpost", sil:"outpost", pasture:"far",
             trade:{scoutMod:-0.15, farMissBurn:0.75, coldBurn:0.1},   // P37: the far herd is yours tomorrow; the ridge is cold
-            fiction:"a split snag on the ridge above the far valley; whoever dens here sees the far herd first",
+            fiction:"a split snag on the ridge above the far valley",
             cueSick:"the crack smells of old guano", cueAggro:"two big males share the top of the split" },
   culvert:{ name:"the culvert",        sil:"culvert", pasture:"near",
             trade:{heal:true, sickMult:0.3, contactMult:0.25, aggroMult:0, sizeCap:5},   // P37: cool and dry, you recover here; only a few bats
-            fiction:"the pipe under the ranch road, dry at this season, cool and echoing",
-            cueSick:"water stands at the low end and the walls sweat", cueAggro:"a heavy bat hangs alone at the mouth, facing in" },
+            fiction:"a cool, dry pipe under the ranch road",
+            cueSick:"standing water at the low end", cueAggro:"a big bat guards the mouth" },
   mango:  { name:"the mango hollow",   sil:"mango",   pasture:"near",
             trade:{warmMult:1.5, welcome:true, sizeFloor:10, sickMult:2.0},   // P37: big and warm, newcomers welcome; damp, so more fever
-            fiction:"the second tree, down by the river, older and wider than yours",
+            fiction:"the second tree, down by the river",
             cueSick:"the hollow is crowded and the floor is soft", cueAggro:"a scarred female drives the young ones to the edge" },
   barn:   { name:"the barn eaves",     sil:"barn",    pasture:"near",
             trade:{nearFail:-0.08, missBurn:0.5, aggroFloor:0.6},   // P37: the herd right below you; the rafters are fought over
-            fiction:"the rafters over the herd's own shed; the cattle sleep right beneath you",
-            cueSick:"dust, and a cough somewhere in the dark", cueAggro:"the rafters are claimed beam by beam" } };
+            fiction:"the rafters of the cattle shed",
+            cueSick:"someone coughing in the dark", cueAggro:"bats fight over every beam" } };
 const ROOST_DRAW = ["outpost","culvert","mango","barn"];   // the non-home types a game draws from (shuffled, 2-3 taken)
 
 /* ── the rival cast (stranger occupants). P37: the class is named from the tell at the first meeting
    (a young bat, an adult, a big dominant female) and the shove odds are always shown ── */
 /* subj / Subj / obj fill the {subj} {Subj} {obj} placeholders in COPY (roost-mates are she / She / her) */
 const RIVALS = {
-  bramble:{ name:"Bramble", cls:"dominant", subj:"she", Subj:"She", obj:"her", tell:"she does not pause her feeding as you circle" },
+  bramble:{ name:"Bramble", cls:"dominant", subj:"she", Subj:"She", obj:"her", tell:"she doesn't stop feeding as you circle" },
   aspen:  { name:"Aspen",   cls:"adult",    subj:"she", Subj:"She", obj:"her", tell:"steady at the wound, wings half-folded" },
   nettle: { name:"Nettle",  cls:"adult",    subj:"she", Subj:"She", obj:"her", tell:"watches you land, keeps drinking" },
-  thistle:{ name:"Thistle", cls:"young",    subj:"he",  Subj:"He",  obj:"him", tell:"shifts nervously, wings half-spread" },
+  thistle:{ name:"Thistle", cls:"young",    subj:"he",  Subj:"He",  obj:"him", tell:"a small bat, wings half-spread" },
   yarrow: { name:"Yarrow",  cls:"young",    subj:"he",  Subj:"He",  obj:"him", tell:"small, quick, keeps looking up" } };
 
 /* ── P7 season events (Bryson 2026-09-03 evening): two are drawn per game at the start, one for

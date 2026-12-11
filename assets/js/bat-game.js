@@ -394,7 +394,7 @@ function renderAchList(){
     return `<li class="wyd-ach${got ? " got" : ""}${a.secret ? " secret" : ""}" data-key="${a.key}">
       <span class="wyd-achmark" aria-hidden="true">${got ? "✓" : a.secret ? "?" : "·"}</span>
       <span class="wyd-achtext"><strong>${hidden ? "A secret achievement" : esc(a.label)}</strong>
-      <span>${hidden ? "Found by playing. Nobody will tell you how." : esc(a.desc)}${got ? ` · ${have[a.key]}` : ""}</span></span>
+      <span>${hidden ? "Hidden until you earn it." : esc(a.desc)}${got ? ` · ${have[a.key]}` : ""}</span></span>
     </li>`;
   }).join("");
 }
@@ -471,7 +471,7 @@ function stageOn(opts){
   const h = stageHost();
   if(!h || !window.WydStage) return null;
   h.hidden = false;
-  delete h.dataset.beat; delete h.dataset.outcome;
+  delete h.dataset.beat; delete h.dataset.outcome; delete h.dataset.words;
   STAGE = WydStage.mount(h, opts);
   return STAGE;
 }
@@ -479,7 +479,7 @@ function stageOff(){
   if(STAGE){ STAGE.destroy(); STAGE = null; }
   STAGE_KEY = ""; STAGE_AT = null; STAGE_DECOR = false;
   const h = $("#wyd-stagehost");
-  if(h){ h.hidden = true; delete h.dataset.beat; delete h.dataset.outcome; delete h.dataset.decor; }
+  if(h){ h.hidden = true; delete h.dataset.beat; delete h.dataset.outcome; delete h.dataset.decor; delete h.dataset.words; }
 }
 stageHost();
 /* P37 (cross-browser): the play state mirrored onto <html> as classes, so layout rules that matter
@@ -542,7 +542,7 @@ function decorStage(G, id){
        never played, so the live stage still has her at the herd: put her home now, without a flight */
     if(id === "night"){
       st.setPhase("dawn");
-      st.caption(COPY.capHome, G.run && G.run.fedTonight ? "Fed and heavy, your bat is home at the roost" : "Your bat is home at the roost");
+      st.caption(COPY.capHome, G.run && G.run.fedTonight ? "Your bat is home, full" : "Your bat is home at the roost");
       if(STAGE_AT !== null){ st.home(3, !!(G.run && G.run.fedTonight)).then(()=>{ try{ st.settle(); }catch(e){} }); STAGE_AT = null; }   // 3ms: a jump, not a flight
     }
   }catch(e){}
@@ -684,14 +684,14 @@ function renderScene(id, opts){
 }
 
 /* ── P9 popups: one modal (#wyd-modal, built once), a queue, OK / Escape / backdrop to close ── */
-let POPQ = [], POP_OPEN = false;
+let POPQ = [], POP_OPEN = false, POP_CUR = null;   // POP_CUR: the open spec (12/11: spec.onClose runs when it closes)
 function popupHost(){
   let m = document.getElementById("wyd-modal");
   if(m) return m;
   m = document.createElement("div");
   m.id = "wyd-modal"; m.className = "wyd-modal"; m.hidden = true;
   m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-labelledby", "wyd-modal-title");
-  m.innerHTML = `<div class="wyd-modal__card"><button type="button" class="wyd-modal__x" id="wyd-modal-x" aria-label="${esc(COPY.popClose)}">✕</button><p class="wyd-modal__kicker" id="wyd-modal-kicker"></p><h3 id="wyd-modal-title"></h3>
+  m.innerHTML = `<div class="wyd-modal__card"><button type="button" class="wyd-modal__x" id="wyd-modal-x" aria-label="${esc(COPY.popClose)}">✕</button><div class="nf-popart" id="wyd-modal-art" aria-hidden="true" hidden></div><p class="wyd-modal__kicker" id="wyd-modal-kicker"></p><h3 id="wyd-modal-title"></h3>
     <div class="wyd-modal__body" id="wyd-modal-body"></div>
     <div class="wyd-choices"><button type="button" class="btnx btnx--solid" id="wyd-ok">${COPY.popOk}</button></div></div>`;
   (document.getElementById("wyd-play") || document.body).appendChild(m);
@@ -701,16 +701,28 @@ function popupHost(){
   m.addEventListener("keydown", e=>{ if(e.key === "Escape"){ e.preventDefault(); closePopup(); } });
   return m;
 }
+/* revamp 12/8 (visual audit row 12): two families of card, by kind. A MOMENT (something happened to you) is a
+   cream paper card with the event's silhouette large in a picture band (#wyd-modal-art, aria-hidden); a
+   REFERENCE (you asked to read something) is a flat ink card. Paint and motion: nf-skin.css section 18. The band
+   shows the icon the popup already carries (its event card's icon, or spec.art), else the kind's own pick. */
+const POP_MOMENT = new Set(["event", "hazard", "dawnev", "year", "season", "rival", "mate", "share", "groom"]);
+const POP_ART = {event:"❔", season:"\u{1F317}", rival:"\u{1F620}", mate:"\u{1F987}", share:"\u{1FA78}", groom:"♥"};
 function popup(spec){ POPQ.push(spec); if(!POP_OPEN) nextPopup(); }
 function nextPopup(){
   const spec = POPQ.shift();
   if(!spec){ POP_OPEN = false; return; }
-  POP_OPEN = true;
+  POP_OPEN = true; POP_CUR = spec;
   const m = popupHost();
   m.dataset.kind = spec.kind || "";
   m.querySelector("#wyd-modal-kicker").innerHTML = spec.kicker || "";
   const t = m.querySelector("#wyd-modal-title"); t.innerHTML = spec.title || ""; t.hidden = !spec.title;
   m.querySelector("#wyd-modal-body").innerHTML = spec.body || "";
+  const card = m.querySelector(".wyd-modal__card"), art = m.querySelector("#wyd-modal-art"), moment = POP_MOMENT.has(spec.kind);
+  const ic = moment && m.querySelector("#wyd-modal-body .wyd-evcard__icon");
+  const glyph = moment ? (spec.art || (ic ? ic.textContent.trim() : "") || POP_ART[spec.kind] || "") : "";
+  if(art){ art.textContent = glyph; art.hidden = !glyph; }
+  card.classList.toggle("nf-pop-moment", moment); card.classList.toggle("nf-pop-ref", !moment);
+  card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";   // a queued card plays its entrance again
   m.hidden = false;
   if(spec.sound) sfx(spec.sound);
   const ok = m.querySelector("#wyd-ok");
@@ -720,7 +732,9 @@ function closePopup(){
   const m = document.getElementById("wyd-modal");
   if(m) m.hidden = true;
   POP_OPEN = false;
-  if(POPQ.length) nextPopup();
+  const done = POP_CUR && POP_CUR.onClose; POP_CUR = null;
+  if(done){ try{ done(); }catch(e){} }
+  if(POPQ.length && !POP_OPEN) nextPopup();
 }
 function clearPopups(){ POPQ = []; closePopup(); }
 const stripTags = s=> String(s).replace(/<[^>]+>/g, "");
@@ -736,7 +750,7 @@ function seasonPopup(G){ popup({kind:"season", kicker: COPY.seasonHead, title: "
 /* a surprise the night it lands (sound), or again from its icon (silent) */
 function eventPopup(G, ev, again){
   const E = EVENTS[ev.key], K = cap(ev.key), h = eventHud(ev);
-  if(!ev.fired || !ev.text){ popup({kind:"event", kicker: fill(COPY.evHeader, {night: ev.night}), title: h.title, body: `<p class="wyd-story">${esc(h.sub)}</p>`}); return; }
+  if(!ev.fired || !ev.text){ popup({kind:"event", art: E.icon, kicker: fill(COPY.evHeader, {night: ev.night}), title: h.title, body: `<p class="wyd-story">${esc(h.sub)}</p>`}); return; }
   popup({kind:"event", kicker: again ? fill(COPY.evHeader, {night: ev.night}) : fill(COPY.evPopKicker, {night: ev.night}), title: COPY["ev" + K + "Title"], sound: again ? null : "event",
          body: `${evCard(E.icon, "", ev.text)}${again ? "" : `<p class="wyd-story wyd-modal__note">${COPY.evPopIcons}</p>`}`});
 }
@@ -761,7 +775,7 @@ function hazardLines(G, hz){
 function hazardPopup(G, hz){
   const lines = hazardLines(G, hz);
   if(!lines.length) return;
-  popup({kind:"hazard", kicker: COPY.hzKicker, title: hz.sick && hz.hurt ? COPY.hzHeadBoth : hz.sick ? COPY.hzHeadSick : hz.hurt ? COPY.hzHeadHurt : COPY.hzHeadHealed,
+  popup({kind:"hazard", art: hz.sick ? "\u{1F912}" : hz.hurt ? "\u{1FA79}" : "✚", kicker: COPY.hzKicker, title: hz.sick && hz.hurt ? COPY.hzHeadBoth : hz.sick ? COPY.hzHeadSick : hz.hurt ? COPY.hzHeadHurt : COPY.hzHeadHealed,
          body: `<p class="wyd-story wyd-hazard">${lines.map(esc).join(" ")}</p>`});
 }
 const DE_ICON = {squabble:"💢", pup:"🐣", stranger:"🦇", coldsnap:"❄"};
@@ -801,7 +815,7 @@ function soundPanel(){
   sfx("click");
   const row = ([part, key])=>{ const on = WydSound.get(part);
     return `<button type="button" role="switch" class="wyd-sw" id="wyd-snd-${part}" data-part="${part}" aria-checked="${on ? "true" : "false"}">
-      <span class="sw-lab">${COPY[key]}<small>${COPY[key + "Sub"]}</small></span>
+      <span class="sw-lab">${COPY[key]}</span>
       <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span class="sw-state">${on ? COPY.sndOn : COPY.sndOff}</span></button>`; };
   popup({kind:"sound", kicker: COPY.sndKicker, title: "", body: `<div class="wyd-sndpanel" role="group" aria-label="${esc(COPY.sndKicker)}">${SOUND_PARTS.map(row).join("")}</div><p class="wyd-modal__note wyd-sndnote">${COPY.sndNote}</p>`});
   const m = document.getElementById("wyd-modal"); if(!m || m.dataset.kind !== "sound") return;
@@ -821,9 +835,11 @@ function soundPanel(){
 const HELP_LS = "wyd-help-";
 const helpSeen = k=>{ try{ return localStorage.getItem(HELP_LS + k) === "1"; }catch(e){ return true; } };
 const markHelp = k=>{ try{ localStorage.setItem(HELP_LS + k, "1"); }catch(e){} };
+/* revamp 12/8: the CC BY credits (the bat model, the icons) sit at the foot of the help popup */
+const CREDITS_P = ()=> `<p class="wyd-credit">${COPY.creditModel}<br>${COPY.creditCattle}<br>${COPY.creditIcons}<br>${COPY.creditSounds}<br>${COPY.creditMoon}</p>`;
 function helpPopup(kind){
-  if(kind === "dawn") popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpDawnHead, body: `<p class="wyd-story">${fill(COPY.panelPickText, {decay: BAT.decay.toFixed(2)})}</p><p class="wyd-story wyd-modal__note">${COPY.netLegend}</p>`});   // P14: the legend lives here on phones
-  else popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpNightHead, body: `<p class="wyd-story">${COPY.helpNightText}</p>`});
+  if(kind === "dawn") popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpDawnHead, body: `<p class="wyd-story">${fill(COPY.panelPickText, {decay: BAT.decay.toFixed(2)})}</p>${DR_KEY ? `<p class="wyd-story wyd-modal__note">${COPY.netLegend}</p>` : ""}${CREDITS_P()}`});   // P14: the legend lives here on phones (cut while DR_KEY is false)
+  else popup({kind:"help", kicker: COPY.helpKicker, title: COPY.helpNightHead, body: `<p class="wyd-story">${COPY.helpNightText}</p>${CREDITS_P()}`});
 }
 /* ── P37 the tutor (Bryson: "teach them in the first two nights. It should almost be like a tutorial. But it
    should also be quick if someone does know how to play the game"). A COACH LINE is one short line above a
@@ -897,9 +913,9 @@ const BRIEF_NIGHT = 2;
 function yearBrief(G){
   const rows = (G.years || []).map(k=>{
     const Y = YEARS[k], K = cap(k), t = COPY["yr" + K + "Title"], s = COPY["yr" + K + "Short"];
-    return `<button type="button" class="wyd-yrrow" data-year="${k}" aria-label="${esc(t + ". " + s + " " + COPY.yrTapMore)}"><span class="wyd-yrrow__icon" aria-hidden="true">${Y.icon}</span><span class="wyd-yrrow__t"><strong>${t}.</strong> ${s}</span><span class="wyd-yrrow__more" aria-hidden="true">›</span></button>`;
+    return `<button type="button" class="wyd-yrrow" data-year="${k}" aria-label="${esc(t + ". " + s + " " + COPY.yrTapMore)}"><span class="wyd-yrrow__icon" aria-hidden="true">${Y.icon}</span><span class="wyd-yrrow__t"><strong>${t}</strong></span></button>`;   // 12/11: label only; the sentence and numbers are in the popup
   }).join("");
-  return rows ? `<div class="wyd-yrbrief"><p class="wyd-yrbrief__k">${COPY.yrKicker}</p><p class="wyd-story wyd-yrbrief__lead">${COPY.yrLead}</p>${rows}</div>` : "";
+  return rows ? `<div class="wyd-yrbrief"><p class="wyd-story wyd-yrbrief__lead">${COPY.yrLead}</p><div class="wyd-yrgrid">${rows}</div></div>` : "";   // 12/11 (Bryson): one line, the boxes side by side
 }
 const exitBtn = $("#wyd-exit");
 if(exitBtn) exitBtn.addEventListener("click", ()=>{ cancelTimers(); stageOff(); if(window.WydLog && G) WydLog.exit(G); });
@@ -1022,7 +1038,12 @@ function wydResumeRun(g){
 
 /* P11: the running log is hidden during play behind the status bar's Log toggle */
 let LOG_OPEN = false;
-function applyLogOpen(){ const l = document.getElementById("wyd-log"); if(l) l.classList.toggle("wyd-logopen", LOG_OPEN); }
+function applyLogOpen(){ const l = document.getElementById("wyd-log"); if(l) l.classList.toggle("wyd-logopen", LOG_OPEN); sizeLog(); }
+/* 12/11 (Bryson: "if someone pulls up the log allow it to take up any space at the bottom"): the open log runs down
+   to the bottom of the window (12 px margin) and scrolls only past that; when it starts low on the page it still gets 60% of the window */
+function sizeLog(){ const l = document.getElementById("wyd-log"); if(!l || !LOG_OPEN) return;
+  requestAnimationFrame(()=>{ l.style.maxHeight = Math.max(Math.round(window.innerHeight * 0.6), Math.round(window.innerHeight - Math.max(0, l.getBoundingClientRect().top) - 12)) + "px"; }); }
+window.addEventListener("resize", sizeLog);
 const HUNT_SCENES = ["flightOut", "pasture", "encounter", "bite", "flightHome"];   // P13: the HUD shows dark hours only here
 let HUD_TIGHT = {w: 0, flags: 99, on: false};
 function wydHud(){
@@ -1125,22 +1146,33 @@ function wireEvIcons(root, pre){
    night cell opens this sheet, built from the same cells the desktop bar draws, so the two cannot
    disagree. A small flag on the night cell says when something in it needs a look. */
 function nightSheetPopup(G){
+  /* 12/11 (Bryson: "way condense the text down on this screen too ... take some inspiration" from the bat card):
+     the same short rows as her story card, label left and value right, no paragraphs and no numbers to decode.
+     Each year or event row opens the same popup its status-bar icon opens. */
   const h = $("#wyd-hud"); if(!h) return;
-  const grab = sel=>{ const el = h.querySelector(sel); return el ? el.outerHTML : ""; };
-  const tipOf = sel=>{ const el = h.querySelector(sel); return el && el.dataset.tip ? `<p class="wyd-story wyd-sheettip">${esc(el.dataset.tip)}</p>` : ""; };
-  const night = h.querySelector(".wyd-c-night");
-  const ev = grab(".wyd-evcell");
-  popup({kind:"sheet", kicker: COPY.sheetKicker, title: esc(fill(COPY.hudNight, {cond: (G.cond ? G.cond.icon + " " + condTag(G) : "")})),
-    body: `${night && night.dataset.tip ? `<p class="wyd-story">${esc(night.dataset.tip)}</p>` : ""}
-      <div class="wyd-sheet">
-        <p class="gl wyd-sheethead">${COPY.sheetYou}</p>
-        <div class="wyd-sheetrow">${grab(".wyd-c-mite")}${tipOf(".wyd-c-mite")}</div>
-        ${h.querySelector(".wyd-hudstate") ? `<div class="wyd-sheetrow">${Array.from(h.querySelectorAll(".wyd-hudstate .wyd-hudchip")).map(c=> `<div class="wyd-sheetchip">${c.outerHTML}<p class="wyd-story wyd-sheettip">${esc(c.dataset.tip || "")}</p></div>`).join("")}</div>` : ""}
-        ${ev ? `<p class="gl wyd-sheethead">${COPY.sheetEvents}</p><div class="wyd-sheetrow wyd-sheetev">${ev}</div>` : ""}
-      </div>`});
+  const row = (k, v, i)=> `<div class="nf-hc-row"${i !== undefined ? ` role="button" tabindex="0" data-shi="${i}"` : ""}><span>${k}</span><b>${v}</b></div>`;
+  const rows = [];
+  if(G.cond) rows.push(row(COPY.shTonight, esc(G.cond.icon + " " + cap(String(condTag(G)).replace(/^[\s·]+/, "")))));
+  rows.push(row(COPY.shNight, fill(COPY.shNightOf, {n: G.night, of: BAT.nights})));
+  const mt = h.querySelector(".wyd-c-mite"), mp = mt ? +((mt.textContent.match(/(\d+)\s*%/) || [])[1] || 0) : 0;
+  if(mt) rows.push(row(COPY.shMites, mp >= 50 ? COPY.shHigh : mp >= 25 ? COPY.shRising : COPY.shLow));
+  h.querySelectorAll(".wyd-hudstate .wyd-hudchip").forEach(c=> rows.push(row(COPY.shHealth, esc(c.textContent.trim()))));
+  const icons = Array.from(h.querySelectorAll(".wyd-evcell .wyd-ev[role=button]"));
+  let secret = 0;
+  icons.forEach((el, i)=>{
+    if(el.classList.contains("secret")){ secret++; return; }
+    const parts = (el.dataset.tip || "").split(" · "), title = parts[1] || parts[0] || "", yk = el.dataset.year;
+    const yS = yk && COPY["yr" + cap(yk) + "Short"], sub = (yS || parts[2] || "").split(yS ? /[,:;]|\. / : /[;,]/)[0].replace(/\.$/, "");   // a year: the first clause of its short line
+    rows.push(row(`${el.textContent} ${esc(title)}`, esc(cap(sub.trim())), i));
+  });
+  if(secret) rows.push(row(`\u2754 ${COPY.shSurprise}`, secret === 1 ? COPY.shOneSurprise : fill(COPY.shSurprises, {n: secret})));
+  popup({kind:"sheet", kicker: COPY.sheetKicker, title: "", body: `<div class="nf-hcard nf-sheetcard">${rows.join("")}</div>`});
   const m = document.getElementById("wyd-modal"); if(!m) return;
-  m.querySelectorAll("[tabindex]:not(.wyd-ev)").forEach(el=> el.removeAttribute("tabindex"));
-  wireEvIcons(m, closePopup);
+  m.querySelectorAll("[data-shi]").forEach(r=>{
+    const go = ()=>{ const el = icons[+r.dataset.shi]; closePopup(); if(el) el.click(); };
+    r.addEventListener("click", go);
+    r.addEventListener("keydown", e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
 }
 /* the explanation strip under the HUD: hovering or focusing a stat writes its data-tip there (one
    strip, never clipped at the edge of a phone); wired once per HUD element */
@@ -1566,16 +1598,19 @@ const SCENE_DUSK = {
     if(G.night <= BAT.rampNights)
       choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNight1Label}</button>`;
     else if(storm)
-      choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNearLabel} <span class="sub">${fill(COPY.huntStormSub, {ticks: BAT.stormTicks})}</span></button>`;
+      choices = `<button class="btnx btnx--solid" id="wyd-hunt-near" title="${esc(stripTags(fill(COPY.huntStormSub, {ticks: BAT.stormTicks})))}">${COPY.huntNearLabel}</button>`;   // 12/11 (Bryson): every button is its label only
     else if(canFar)
       choices = `<button class="btnx wyd-huntopt" id="wyd-hunt-near">${COPY.huntNearLabel}</button>
-         <button class="btnx wyd-huntopt${desp ? " wyd-desperate" : ""}" id="wyd-hunt-far" ${farData}>${COPY.huntFarLabel} <span class="sub">${farSub}${desp ? ` · <span class="wyd-deslabel">${COPY.desperate}</span>` : ""}</span></button>`;
+         <button class="btnx wyd-huntopt${desp ? " wyd-desperate" : ""}" id="wyd-hunt-far" ${farData} title="${esc(stripTags(farSub))}">${COPY.huntFarLabel}</button>`;
     else
-      choices = `<button class="btnx btnx--solid" id="wyd-hunt-near">${COPY.huntNearLabel}${G.cond.stormy ? ` <span class="sub">${COPY.huntRainSub}</span>` : ""}</button>`;
+      choices = `<button class="btnx btnx--solid" id="wyd-hunt-near"${G.cond.stormy ? ` title="${esc(stripTags(COPY.huntRainSub))}"` : ""}>${COPY.huntNearLabel}</button>`;
     // P9: the season cues and tonight's event live in popups + HUD icons now (pops below), not in the scene
     return `<div class="wyd-round">${roundLabel(G, "dusk")}</div>
-      <h3>${G.cond.head}</h3>
-      <p class="wyd-story${G.night === BRIEF_NIGHT ? " wyd-condtext--brief" : ""}">${G.cond.text}</p>
+      ${(()=>{ /* 12/11 (Bryson: "make this sub text just pop up if you click on bright moon tonight, so add like a little i"):
+         the night's headline is one tap target with a small (i); its sentence opens in a popup (the .wyd-explain handler) */
+        const why = stripTags(G.cond.text || "").trim();
+        return why ? `<h3><span class="nf-condhead wyd-explain" role="button" tabindex="0" data-eh="${esc(stripTags(G.cond.head))}" data-ex="${esc(why)}" aria-label="${esc(stripTags(G.cond.head))} ${esc(COPY.condMore)}">${INFO_ICON}${G.cond.head}</span></h3>`
+          : `<h3>${G.cond.head}</h3>`; })()}
       ${grief}${saves}${stormNear}${damper}
       ${G.night === BRIEF_NIGHT ? yearBrief(G) : ""}
       <div class="wyd-choices">${choices}</div>`;
@@ -1633,44 +1668,52 @@ function roostCards(G){
     }
     const sel = locked ? r.id === selR : (picked && r.id === selR);
     const guard = !locked && guarded.has(r.id);
-    const short = r.known ? fill(COPY.roostShortKnown, {n: roostTonight(G, r.id).length, f: roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).length}) : COPY.roostShortNew;   // P19: the phone card's stat; P37 A4: tonight
+    const nf = r.known ? roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).length : 0;
+    const short = r.known ? fill(nf === 1 && COPY.roostShortKnownOne ? COPY.roostShortKnownOne : COPY.roostShortKnown, {n: roostTonight(G, r.id).length, f: nf}) : COPY.roostShortNew;   // 12/10: "1 friend"   // P19: the phone card's stat; P37 A4: tonight
     const trade = roostTrade(G, r);   // P37 C3/B4: what sleeping here changes, in the engine's numbers
-    return `<div class="wyd-roostcard wyd-intel${sel ? " sel" : ""}${r.known ? " known" : " unknown"}${locked ? "" : " pickable"}${guard ? " guarded" : ""}" id="wyd-roost-${r.id}" data-roost="${r.id}"${trade ? ` data-trade="${trade.key}"` : ""}${guard ? ' data-guard="1" aria-disabled="true"' : ""}${locked ? "" : ' role="button" tabindex="0"'}>
+    /* 12/8 (visual audit row 16): the locked night's one card shows the same rows as the picked roost's card;
+       its sentences stay in it for screen readers (nf-skin.css section 14 hides them from the eye) */
+    return `<div class="wyd-roostcard wyd-intel${sel ? " sel" : ""}${r.known ? " known" : " unknown"}${locked ? " nf-hasrows" : " pickable"}${guard ? " guarded" : ""}" id="wyd-roost-${r.id}" data-roost="${r.id}"${trade ? ` data-trade="${trade.key}"` : ""}${guard ? ' data-guard="1" aria-disabled="true"' : ""}${locked ? "" : ' role="button" tabindex="0"'}>
       <span class="rc-name">${esc(cap(T.name))}</span>
       ${tags.length ? `<span class="rc-tags">${tags.map(t=> `<span class="wyd-ptag${t === COPY.roostUnknown ? "" : " good"}">${t}</span>`).join("")}</span>` : ""}
       <span class="rc-short">${esc(short)}</span>
       ${trade ? `<span class="rc-trade">${trade.text}</span><span class="rc-trade-s">${trade.short}</span>` : ""}
-      ${body}${guard ? `<span class="rc-guard">${COPY.roostGuard}</span>` : ""}
+      ${body}${guard ? `<span class="rc-guard">${COPY.roostGuard}</span>` : ""}${locked ? roostDetail(G, r.id) : ""}
     </div>`;
   }).join("");
   return `<div class="wyd-sleep">
     <div class="wyd-roostcards${locked ? "" : " wyd-roostcards--all"}" style="--n:${list.length}" aria-live="polite">${cards}</div>
-  </div>`;
+  </div>`;   /* 12/11 (Bryson: every button is its label only): a pick card shows just the roost's name; what the
+               picked roost means is in its roost card beside or under the cards (unchanged) */
 }
 /* P37 C3/B4: the one line on a roost card that says what sleeping there changes, built from the
    numbers the engine uses (null for home). The roost types carry their trade in bat-data.js
    (ROOST_TYPES[type].trade); today only the outpost changes a rule (it scouts the far valley), so
    the other away roosts say plainly that nothing there helps you hunt. */
+const NF_MOON_ICO = {dark: "moon-new", dim: "moon-half", bright: "moon-full"};   // 12/8: the moon line's icon in roostDetail
 function roostTrade(G, r){
   if(!r || r.id === 0) return null;
   const T = ROOST_TYPES[r.type], t = (T && T.trade) || {}, K = BAT.roosts, first = !r.known;
-  const none = {key: "none", text: COPY.tradeNone, short: COPY.tradeNoneShort};
+  /* 12/8 (visual audit row 16): parts = the same sentences one by one, each with its icon, for the picked
+     roost's card (roostDetail); text and short are unchanged */
+  const none = {key: "none", text: COPY.tradeNone, short: COPY.tradeNoneShort, parts: [{i: "cow", t: COPY.tradeNone}]};
   const v = {usual: bp(BAT.unfedBurn), usualFar: bp(BAT.unfedBurnHard)};
   if(r.type === "barn" && t.missBurn !== undefined){
     /* the wound chance at the trade's floor (the roost's own hidden score may be higher), so "at least" */
     const ally = G.partners.some(p=> p.alive && p.tonightRoost === r.id && p.homeRoost === r.id && p.trust >= K.allyTrust);
     Object.assign(v, {near: Math.round(-(t.nearFail || 0) * 100), burn: bp(t.missBurn), p: Math.round(roostHurtP(G, r, first, 0) * 100)});
     if(ally) v.p = 0;
-    return {key: r.type, text: fill(COPY.tradeBarn, v) + " " + (ally ? COPY.tradeBarnSafe : fill(COPY.tradeBarnRisk, v)), short: fill(COPY.tradeBarnShort, v)};
+    const second = ally ? {i: "heart", t: COPY.tradeBarnSafe} : {i: "wound", t: fill(COPY.tradeBarnRisk, v)};
+    return {key: r.type, text: fill(COPY.tradeBarn, v) + " " + second.t, short: fill(COPY.tradeBarnShort, v), parts: [{i: "cow", t: fill(COPY.tradeBarn, v)}, second]};
   }
   if(r.type === "mango" && t.warmMult !== undefined){
     /* the roost's disease score is hidden: the chance at its mean (0.5), so "about" */
     Object.assign(v, {n: t.sizeFloor, warm: fmtN(t.warmMult), p: Math.round(roostSickP(G, r, first, 0.5) * 100)});
-    return {key: r.type, text: fill(COPY.tradeMango, v), short: fill(COPY.tradeMangoShort, v)};
+    return {key: r.type, text: fill(COPY.tradeMango, v), short: fill(COPY.tradeMangoShort, v), parts: [{i: "virus", t: fill(COPY.tradeMango, v)}]};
   }
   if(r.type === "culvert" && t.heal){
     Object.assign(v, {cap: t.sizeCap, contact: Math.round((1 - t.contactMult) * 100)});
-    return {key: r.type, text: fill(COPY.tradeCulvert, v), short: fill(COPY.tradeCulvertShort, v)};
+    return {key: r.type, text: fill(COPY.tradeCulvert, v), short: fill(COPY.tradeCulvertShort, v), parts: [{i: "plus", t: fill(COPY.tradeCulvert, v)}]};
   }
   if(r.type === "outpost"){
     const tomorrow = G.night + 1, open = tomorrow >= BAT.farFrom && tomorrow <= BAT.farTo;
@@ -1678,9 +1721,55 @@ function roostTrade(G, r){
     Object.assign(v, {s: Math.round(-tradeVal(G, r.id, "scoutMod", BAT.scoutMod) * 100), burn: bp(tradeVal(G, r.id, "farMissBurn", BAT.unfedBurnHard)),
       cold: bp(t.coldBurn || 0), n: BAT.farFrom, moon: COPY["moonWord" + cap(mm)] || mm});
     const head = tomorrow < BAT.farFrom ? fill(COPY.tradeOutpostSoon, v) + " " : "";
-    return {key: r.type, text: head + fill(COPY.tradeOutpost, v) + (open ? " " + fill(COPY.tradeMoon, v) : ""), short: fill(COPY.tradeOutpostShort, v)};
+    const parts = (head ? [{i: "dawn", t: fill(COPY.tradeOutpostSoon, v)}] : []).concat([{i: "wind", t: fill(COPY.tradeOutpost, v)}],
+      open ? [{i: NF_MOON_ICO[mm] || "moon-half", t: fill(COPY.tradeMoon, v)}] : []);
+    return {key: r.type, text: head + fill(COPY.tradeOutpost, v) + (open ? " " + fill(COPY.tradeMoon, v) : ""), short: fill(COPY.tradeOutpostShort, v), parts};
   }
   return none;
+}
+/* 12/8 (visual audit row 16): the picked roost's card, on every screen. A head (the roost's name and its tags)
+   over short rows, each an icon from the icon set and a value. Every word is one the roost card already shows
+   (roostCards, roostTrade), only cut: the counts are the phone card's stat line split in two, with the friends'
+   names after it; the rumor drops "A familiar voice from <roost>:" (the head names the roost); the scenery
+   line and "not visited yet" step aside for the trade and the "unknown" tag (as the phone box did since P37);
+   "Nobody here can feed you yet" steps aside for the guard line, which says more. Shown to the eye only
+   (aria-hidden): the cards keep the full sentences for screen readers. Pure: no dice, no state. */
+function roostDetail(G, id){
+  const r = G.roosts[id]; if(!r || r.gone) return "";
+  const K = BAT.roosts, T = ROOST_TYPES[r.type];
+  const tags = [];
+  if(r.id === 0) tags.push(COPY.roostHome);
+  if(r.id === G.myRoost && G.night > 1) tags.push(COPY.roostYou);
+  if(!r.known) tags.push(COPY.roostUnknown);
+  /* a short row (a count, a hazard) takes half the card's width; a wide row (a sentence) takes all of it */
+  const row = (i, html, hot, wide)=> `<li class="nf-rr${hot ? " hot" : ""}${wide ? " nf-rr--w" : ""}"><span class="nf-ico" data-i="${i}"></span><span class="nf-rr-v">${html}</span></li>`;
+  const rows = [];
+  const guard = roostGuarded(G).has(r.id);
+  if(r.known){
+    const res = roostTonight(G, r.id), friends = res.filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust);
+    const [nPart, fPart] = (friends.length === 1 && COPY.roostShortKnownOne ? COPY.roostShortKnownOne : COPY.roostShortKnown).split(" · ");   // 12/10: "1 friend"
+    rows.push(row("bat", fill(nPart, {n: `<b>${res.length}</b>`})));
+    if(fPart) rows.push(row("heart", fill(fPart, {f: `<b>${friends.length}</b>`})
+      + (friends.length ? ` <span class="nf-rr-names">${friends.slice(0,3).map(p=> esc(p.name)).join(", ") + (friends.length > 3 ? ` and ${friends.length-3} more` : "")}</span>` : "")));
+    if(r.sick) rows.push(row("fever", COPY.roostSickHere, true));
+    if(r.hurt) rows.push(row("wound", COPY.roostHurtHere, true));
+  }
+  const trade = roostTrade(G, r);
+  /* the trade's sentences share one row: on a laptop each sits on its own line with its icon, on a phone they
+     run on as one paragraph (nf-skin.css section 14), so the card is no taller than the P37 box was */
+  /* 12/8 (the leftover sweep): a number keeps its next word on its line ("-3 blood"): the pair is wrapped in a
+     no-wrap span (nf-skin.css section 17); the words and their spaces are unchanged */
+  const keep = s=> String(s).replace(/(^|\s)([-+]?\d[\d.,]*%?) ([A-Za-z]+)/g, `$1<span class="nf-nb">$2 $3</span>`);
+  /* 12/11 (fewer words): the roost card says its trade in the short form ("Heals you, max 5 bats"); the full sentence is its title */
+  if(trade) rows.push(`<li class="nf-rr nf-rr--w nf-rr--trade" title="${esc(stripTags(trade.text))}"><span class="nf-tp"><span class="nf-ico" data-i="${trade.parts[0].i}"></span><span class="nf-rr-v">${keep(trade.short)}</span></span></li>`);
+  if(!r.known && !guard){
+    const voice = roostTonight(G, r.id).filter(p=> p.trust >= K.knownTrust).sort((a, b)=> b.trust - a.trust)[0];
+    const k = COPY.roostRumor.indexOf("{name}");
+    rows.push(voice ? row("bat", fill(k > 0 ? COPY.roostRumor.slice(k) : COPY.roostRumor, {roost: esc(T.name), name: `<b>${esc(voice.name)}</b>`}), false, true) : row("question", COPY.roostNoRumor, false, true));
+  }
+  if(guard) rows.push(row("skull", COPY.roostGuard, true, true));
+  return `<div class="nf-rcard" aria-hidden="true"><div class="nf-rc-head"><span class="nf-rc-name">${esc(cap(T.name))}</span>`
+    + `${tags.map(t=> `<span class="nf-rc-tag">${t}</span>`).join("")}</div><ul class="nf-rrows">${rows.join("")}</ul></div>`;
 }
 /* P32: the roosts where the beg would find nobody tonight, when you are arriving with no blood. The rule is
    begAtRoost's: present, fed, and trusting you at least rescueMinTrust, or strangerShareTrust on a first night
@@ -1704,7 +1793,7 @@ function roostIntro(G){
   const storm = G.cond.key === "storm", locked = storm || G.night === 1;
   const stormLine = lockedRoost(G) === 0 ? COPY.stormDusk : fill(COPY.stormDuskAway, {roost: esc(roostName(lockedRoost(G)))});   // P37 A7: not "the hollow" once a storm took it
   const intro = G.night === 1 ? COPY.sleepNight1 : storm ? stormLine : COPY.sleepIntro;
-  return `<p class="wyd-story wyd-sleepintro">${intro}${locked ? "" : " " + COPY.roostTapHint}</p>`;
+  return `<p class="wyd-story wyd-sleepintro">${intro}</p>`;   // 12/11 (Bryson): no "Tap a roost on the picture to size it up."
 }
 
 /* ── scene: flight out (timed; Skip; pass-through under reduced motion) ──
@@ -1827,16 +1916,16 @@ function intelPanel(G){
   let cue = "";
   if(cow.occupied && cow.occupant.kind === "mate"){
     const m = G.partners[cow.occupant.pid];
-    cue = `<p class="cue occ">${esc(m.name)} <span class="gl">bond ${m.trust.toFixed(2)}</span></p>
+    cue = `<p class="cue occ"><span class="gl">${fill(COPY.occBond, {name: esc(m.name)})} ${m.trust.toFixed(2)}</span></p>
       <div class="wyd-bondbar"><b style="width:${(m.trust*100).toFixed(0)}%"></b></div>`;
   }
   const locked = cow.locked ? `<p class="cue locked">${COPY.occLocked}</p>` : "";
   return `<div class="wyd-intel wyd-partner${desp ? " wyd-desperate" : ""}" data-cow="${cow.id}" data-p="${p.toFixed(4)}" data-tier="${cow.tier}">
-    <h4>${T.label} · ${esc(cow.name)}</h4>
-    <div class="gl">${T.cue}${desp ? ` · <span class="wyd-deslabel">${COPY.desperate}</span>` : ""}</div>
-    <p class="wyd-story intel">${T.intel}</p>
-    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>${mealSpills(G, mealOf(G, cow)) ? `<div class="wyd-mealfits">${fill(COPY.intelMealFits, {fits: bp(mealFits(G, mealOf(G, cow)))})}</div>` : ""}
-    ${occStar(cow)}
+    <h4>${T.label}</h4>
+    ${T.cue || desp ? `<div class="gl">${[T.cue, desp ? `<span class="wyd-deslabel">${COPY.desperate}</span>` : ""].filter(Boolean).join(" · ")}</div>` : ""}
+    ${T.intel ? `<p class="wyd-story intel">${T.intel}</p>` : ""}
+    <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>
+    ${occStar(G, cow)}
     <div class="wyd-meters--phone">${meters(G, cow, p)}</div>
     ${cue}${locked}
   </div>`;
@@ -1852,25 +1941,25 @@ function mountMobInfo(G){
   if(!cow) return;
   const T = COW_TABLE[cow.tier], p = pFailOf(G, cow, cow.occupied);
   let who = "";
-  if(cow.occupied && cow.occupant.kind === "mate"){ const m = G.partners[cow.occupant.pid]; who = `<div class="wst-mobwho occ">${esc(m.name)} · bond ${m.trust.toFixed(2)}</div>`; }
+  if(cow.occupied && cow.occupant.kind === "mate"){ const m = G.partners[cow.occupant.pid]; who = `<div class="wst-mobwho occ">${fill(COPY.occBond, {name: esc(m.name)})} ${m.trust.toFixed(2)}</div>`; }
   if(cow.locked) who += `<div class="wst-mobwho locked">${COPY.occLocked}</div>`;
   const el = document.createElement("div");
   el.className = "wst-mobinfo";
-  el.innerHTML = `<div class="wst-mobname">${T.label} · ${esc(cow.name)}</div>${meters(G, cow, p)}${occStar(cow)}${who}`;
+  el.innerHTML = `<div class="wst-mobname">${T.label}</div>${meters(G, cow, p)}${occStar(G, cow)}${who}`;
   host.appendChild(el);
 }
 /* P6c (Bryson 2026-09-03): meal and risk as bars, the numbers small beside them. The meal bar is
    in crop units (a full crop = BAT.energyCap), drawn as pips of one blood each; the risk bar is
    the fail chance. Verb cards get the same risk bar for their odds (riskBar). */
 function meters(G, cow, p){
-  const meal = mealOf(G, cow), fits = mealFits(G, meal), spill = mealSpills(G, meal);
+  const meal = mealOf(G, cow);
   /* P27: the meal reads on the same 0 to 100 scale as the crop it goes into, in one bar.
-     P37 A3: the part your crop can take is solid; the part that would spill is a pale tail */
-  const fitW = clamp(fits / BAT.energyCap, 0, 1), allW = clamp(meal / BAT.energyCap, 0, 1);
-  const pips = spill
-    ? `<i><b style="transform:scaleX(${fitW.toFixed(3)})"></b><b class="spill" style="transform:translateX(${(fitW*100).toFixed(1)}%) scaleX(${(allW - fitW).toFixed(3)})"></b></i>`
-    : `<i><b style="transform:scaleX(${allW.toFixed(3)})"></b></i>`;
-  const mealLbl = spill ? fill(COPY.meterMealFits, {n: bp(meal), fits: bp(fits)}) : fill(COPY.meterMeal, {n: bp(meal), cap: BLOOD_MAX});
+     12/10 (Bryson: "the 33 fits is unclear, i would probably just say how much blood is available"):
+     the label and the bar show the whole meal, with no "fits" tail; the player works out what the
+     crop can take. mealFits() still sets the real gain at the bite. */
+  const allW = clamp(meal / BAT.energyCap, 0, 1);
+  const pips = `<i><b style="transform:scaleX(${allW.toFixed(3)})"></b></i>`;
+  const mealLbl = fill(COPY.meterMeal, {n: bp(meal), cap: BLOOD_MAX});
   // P25 finding 1: the bar over an animal and the status bar's Skill cell were the same number in
   // opposite directions, so they always summed to 100. Both now say how often the bite LANDS.
   const land = 1 - p;
@@ -1889,7 +1978,7 @@ function meters(G, cow, p){
     <div class="wyd-meter wyd-meter-meal" role="img" aria-label="${esc(mealLbl)}"><span class="gl">${mealLbl}</span><div class="wyd-bloodbar wyd-bar1">${pips}</div></div>
     <div class="wyd-meter wyd-meter-risk wyd-skillsrc" role="button" tabindex="0" aria-label="${esc(landLbl)}"
       data-p="${p.toFixed(4)}" data-skill="${land.toFixed(4)}" data-terms="${terms}"><span class="gl">${landLbl}</span><div class="wyd-riskbar${land < 0.5 ? " bad" : land < 0.75 ? " mid" : ""}"><b style="width:${(land*100).toFixed(0)}%"></b></div></div>
-    ${getIn === null ? "" : `<div class="wyd-meter wyd-meter-getin" role="img" aria-label="${esc(getInLbl)}"><span class="gl">${getInLbl}</span><div class="wyd-riskbar wyd-winbar"><b style="width:${(getIn*100).toFixed(0)}%"></b></div></div>`}
+    ${""/* 12/11 (Bryson: "get rid of the 'get in' %"): the get-in bar is no longer drawn; getInChance still runs the game */}
   </div>`;
 }
 /* P28 (Bryson: "dont bother with the note that says you can only hold 100 ... Just add a small star
@@ -1898,13 +1987,18 @@ function meters(G, cow, p){
    animal DOES need to say is that somebody is already on it, because that is a decision.
    spillLine() and COPY.mealSpill are kept unused rather than deleted, in case the note is wanted
    back; nothing calls them. */
-function occStar(cow){
+function occStar(G, cow){
   if(!(cow && cow.occupied && !cow.locked)) return "";
+  /* 12/10 (Bryson: "if it is quinoa who is on that cow make that clearer no where actually says that"): a roost-mate
+     on the animal is already named on this card (her bond row), so the star names her too. A rival stays unnamed
+     here: who she is comes out when you approach (the encounter), so the plain star line stays for her. */
+  const o = cow.occupant, m = o && o.kind === "mate" && G && G.partners ? G.partners[o.pid] : null;
+  const star = m ? fill(COPY.occStarMate, {name: esc(m.name)}) : COPY.occStar;
   /* P32: the cost, which P28 had dropped. P37: said truly. The fed-alone bonus exists only on a prime
      animal and only sharing the wound gives it up (a won shove or a wait still pays it). */
   const prime = cow.tier === "prime";
   const deal = onPhone() ? (prime ? COPY.occDealShort : "") : (prime ? COPY.occDeal : COPY.occDealPlain);
-  return `<p class="wyd-occstar">${COPY.occStar}</p>${deal ? `<p class="wyd-occdeal">${deal}</p>` : ""}`;
+  return `<p class="wyd-occstar">${star}</p>${deal ? `<p class="wyd-occdeal">${deal}</p>` : ""}`;
 }
 function spillLine(G, cow){
   const over = (G.energy + mealOf(G, cow)) - BAT.energyCap;
@@ -1931,6 +2025,7 @@ function getInChance(G, cow){
 /* the encounter's last outcome, rendered by the scene that follows it (pure) */
 function encOutcome(G){
   const R = G.run, e = R.enc && R.enc.last; if(!e) return "";
+  if(e.verb === "displace" && e.wo) return "";   // 12/11 (Bryson: "no one will read this"): the wing-off result is a popup (woResultPopup)
   const who = whoAt(G, R.board[R.enc.cowIdx]);
   const v = {Subj: who.Subj, subj: who.subj, name: esc(who.name)};
   const map = {
@@ -1994,16 +2089,20 @@ const SCENE_PASTURE = {
        the welcome rides on the first line. */
     const coach = G.night === 1 ? coachLine(G, cow ? "approach" : "pasture",
       cow ? COPY.coachApproach : (R.flightSeen ? "" : COPY.yrHead + " ") + COPY.coachPasture) : "";
-    return `<div class="wyd-round">${roundLabel(G, "the pasture")} <span class="wyd-ticksleft">${fill(COPY.ticksTag, {n:G.ticks})}</span></div>
-      <div class="wyd-cols">
+    /* 12/10 (Bryson: "this layout still looks a little uneven and blocky"): the round line moved into the
+       left column, so the two columns start on the same line (the animal's name on the right) */
+    /* 12/11 (Bryson: "this page is also a little repetitive or redundant, could probably merge into a single centered
+       tab/bar"): one centered bar. The status line; then ONE prompt (the night-1 tip as a plain line, else the lead;
+       the empty "Size up an animal" panel is gone); the picked animal's card; the two buttons side by side. */
+    const prompt = cow ? "" : `<p class="wyd-story nf-pastprompt">${G.night === 1 && coachOn(G) ? (R.flightSeen ? "" : COPY.yrHead + " ") + COPY.coachPasture : story}${damperOn(G) ? ` <strong>${COPY.damper}</strong>` : ""}</p>`;
+    return `<div class="wyd-cols wyd-pastcols nf-pastbar">
         <div>
-          ${coach || `<p class="wyd-story">${story}${damperOn(G) ? ` <strong>${COPY.damper}</strong>` : ""}</p>`}
+          <div class="wyd-round">${roundLabel(G, "the pasture")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
+          ${prompt}
+          ${cow ? (G.night === 1 ? coach : "") + intelPanel(G) : ""}
           ${last}
-        </div>
-        <div>
-          ${intelPanel(G)}
           <div class="wyd-choices wyd-cowpick">
-            <button class="btnx btnx--solid wyd-approachbtn" id="wyd-approach" ${ok ? "" : "disabled"}>${cow ? fill(COPY.approach, {name: esc(cow.name)}) : COPY.approachDefault}${ok ? "" : ` <span class="sub">${cow && cow.locked ? COPY.occLocked : G.ticks > 0 ? COPY.approachSub : COPY.approachNone}</span>`}</button>
+            <button class="btnx btnx--solid wyd-approachbtn" id="wyd-approach" ${ok ? "" : "disabled"}>${cow ? fill(COPY.approach, {name: esc(cow.name)}) : COPY.approachDefault}</button>
             <button class="btnx wyd-clay wyd-flyhomebtn" id="wyd-flyhome">${COPY.flyHome}</button>
           </div>
         </div>
@@ -2023,9 +2122,9 @@ const SCENE_PASTURE = {
       const p = pFailOf(G, c, c.occupied);
       /* P28 (Bryson): an animal that is done with you walks off rather than sitting there greyed out */
       if(c.locked && st.leave) st.leave(c.id);
-      const meal = mealOf(G, c), spill = mealSpills(G, meal), fits = bp(mealFits(G, meal));   // P37 A3: what your crop can take
-      const aria = `${T.label}, ${c.name}: meal plus ${bp(meal)}${spill ? `, only ${fits} fits in your crop` : ""}, bite fails about ${Math.round(p*100)} percent${c.occupied ? ", one bat already at the wound" : ""}${c.locked ? ", done with you tonight" : ""}`;
-      st.label(c.id, aria, `${T.label.toLowerCase()} · ${spill ? fill(COPY.stageMealFits, {fits}) : "+" + bp(meal)}${c.locked ? " · locked" : ""}`);
+      const meal = mealOf(G, c);
+      const aria = `${T.label}, ${c.name}: meal plus ${bp(meal)}, feeding success about ${Math.round((1-p)*100)} percent${c.occupied ? ", one bat already at the wound" : ""}${c.locked ? ", done with you tonight" : ""}`;
+      st.label(c.id, aria, `${T.label.toLowerCase()} · ${"+" + bp(meal)}${c.locked ? " · locked" : ""}`);
     });
     st.select(G.sel);
     // P6d: the picked cow's bars float above it on the stage; your own bars sit in the corner
@@ -2060,7 +2159,7 @@ const SCENE_PASTURE = {
         if(rebuff){
           last.rebuffShown = true; STAGE_AT = "grass";
           beat("rebuff");
-          st.caption(COPY.capChased, "The resident screams and you are knocked back into the grass");
+          st.caption(COPY.capChased, "The other bat screams and knocks you into the grass");
           await st.rebuff(rebuff);
           if(!live(b)) return;
           await new Promise(r=> at(reduceMotion() ? 0 : 400, r));
@@ -2182,11 +2281,18 @@ function woLine(wo){
   const n = Math.round(wo.s * 100);
   return wo.in ? fill(COPY.woIn, {n}) : fill(COPY.woOut, {n});
 }
+/* 12/11 (Bryson: "make the fight result a pop up whenever it ends"): a big plain result and one line, no roll math */
+function woResultPopup(G){
+  const R = G.run, e = R.enc && R.enc.last; if(!e || e.verb !== "displace") return;
+  const who = whoAt(G, R.board[R.enc.cowIdx]), v = {Subj: who.Subj, subj: who.subj, name: esc(who.name)};
+  popup({kind:"wingoff", title: e.ok ? COPY.woWinTitle : fill(COPY.woLoseTitle, v), body: `<p class="wyd-story">${fill(e.ok ? COPY.displaceWin : COPY.displaceLose, v)}</p>`});
+}
 function stopWingoff(){
   const wo = WO; if(!wo) return;
   wo.done = true;
   if(wo.timer){ clearTimeout(wo.timer); wo.timer = 0; }
   if(wo.hold2){ clearTimeout(wo.hold2); wo.hold2 = 0; }
+  (wo.count || []).forEach(clearTimeout); wo.count = [];
   (wo.off || []).forEach(f=>{ try{ f(); }catch(e){} });
   wo.off = [];
 }
@@ -2197,18 +2303,33 @@ function startWingoff(G, st, id){
   const panel = $("#wyd-wingoff"), bar = $("#wyd-wobar"), mk = $("#wyd-womark"), out = $("#wyd-woout"), verbs = $("#wyd-verbs");
   if(!panel || !bar || !mk){ pick(VERB_DISPLACE); return; }   // no bar on screen: roll the shown odds
   const wo = WO = {base, rm, pos:0.5, hold:null, done:false, t0:performance.now(), phase:Math.random() * 2 * Math.PI,
-                   armed: Date.now() + 120, timer:0, hold2:0, off:[]};
+                   armed: Infinity, timer:0, hold2:0, off:[], count:[]};
+  wo.t0 = Infinity;   // 12/11: the marker waits at its start until the player presses OK on the wing-off popup
+  /* 12/11 (Bryson: "while they're still reading the instructions, it's over"): a 3-2-1 count first (the marker waits
+     at its start), then at least windowMs to tap. The zone, the sweep speed and the odds are unchanged. */
+  /* 12/11 (Bryson: "the 3 2 1 text is no longer necessary for the wing off ... if theres any other small text like
+     that for the wing off just get rid of it"): the OK popup is the warning now, so only a short silent settle
+     (a tap left over from OK does not count) before the marker moves. No count, no intro card, no small lines. */
+  const ready = W.readyMs || 0;   // BAT.wingoff.readyMs, 500 ms
+  const begin = ()=>{
+  if(wo.done || WO !== wo) return;
+  wo.t0 = performance.now() + ready; wo.armed = Date.now() + ready + 120;
+  try{ bar.focus({preventScroll:true}); }catch(e){}
+  wo.timer = setTimeout(()=> resolve(false), ready + W.windowMs);
+  };
   if(verbs) verbs.classList.add("wyd-gone");
   panel.hidden = false;
   beat("wingoff");
   sfx("pick");
   if(st){ st.caption(COPY.capWingoff, "Your bat and the resident face each other, wings flared"); st.faceoff(id); }
-  try{ bar.focus({preventScroll:true}); }catch(e){}
   fitStage();
+  /* 12/11 (Bryson: "make it a popup with an explanation whenever it starts, and the user has to click ok before they
+     start"): the count and the tap window start only when this popup closes */
+  popup({kind:"wingoff", title: COPY.woPopTitle, body: `<p class="wyd-story">${rm ? COPY.woPopBodyStill : COPY.woPopBody}</p>`, onClose: begin});
   const loop = ()=>{
     if(wo.done || WO !== wo) return;
     const t = performance.now() - wo.t0;
-    wo.pos = wo.hold !== null ? wo.hold : 0.5 + 0.5 * Math.sin(2 * Math.PI * t / W.sweepMs + wo.phase);
+    wo.pos = wo.hold !== null ? wo.hold : 0.5 + 0.5 * Math.sin(2 * Math.PI * Math.max(0, t) / W.sweepMs + wo.phase);
     mk.style.left = (wo.pos * 100).toFixed(2) + "%";
     raf(loop);
   };
@@ -2218,15 +2339,16 @@ function startWingoff(G, st, id){
     if(tapped && Date.now() < wo.armed) return;          // the press that opened the wing-off is not a tap
     const tapAt = tapped ? (wo.hold !== null ? wo.hold : wo.pos) : null;
     stopWingoff();
+    if(st && st.barEnd) st.barEnd();   // 12/8: a phone's camera eases back from the bar's close-up before the result
     const s = tapped && !rm ? Math.round(wingoffShift(base, tapAt) * 100) / 100 : 0;
     const inZone = tapped && !rm && Math.abs(tapAt - 0.5) <= wingoffHalf(base);
     const res = {t: tapped ? 1 : 0, s, in: inZone ? 1 : 0, rm: rm ? 1 : 0};
     const p = clamp(base + s, 0.02, 0.95);
     if(tapped && !rm) mk.style.left = (tapAt * 100).toFixed(2) + "%";
     panel.classList.add(s > 0 ? "wo-good" : s < 0 ? "wo-bad" : "wo-even");
-    if(out) out.textContent = woLine(res) + " " + fill(COPY.woOdds, {p: Math.round(p * 100)});
+    if(out) out.textContent = "";   // 12/11: the result is a popup now, no line of numbers
     if(tapped) sfx(s > 0 ? "good" : s < 0 ? "bad" : "click");
-    if(st && tapped && !rm){ st.pulse(id); st.lunge(id); }
+    if(st && tapped && !rm){ st.pulse(id); st.lunge(id, inZone ? "in" : "out"); }   // P38: the tap's impact says where it landed
     /* a short hold so the player reads what the tap did, then the one roll. Raw timer: cancelTimers()
        (a scene change, Exit) runs stopWingoff, which clears it, so nothing rolls behind the player's back */
     wo.hold2 = setTimeout(()=>{
@@ -2235,6 +2357,7 @@ function startWingoff(G, st, id){
       R.enc.wo = res;
       WO = null;
       pick(VERB_DISPLACE);
+      woResultPopup(G);
     }, reduceMotion() ? 350 : 650);
   };
   const tap = e=>{ if(e && e.button > 0) return; if(e && e.cancelable) e.preventDefault(); resolve(true); };
@@ -2243,7 +2366,6 @@ function startWingoff(G, st, id){
   on(bar, "pointerdown", tap);
   on($("#wyd-stagehost"), "pointerdown", tap);
   on(document, "keydown", key, true);
-  wo.timer = setTimeout(()=> resolve(false), W.windowMs);
 }
 
 let ENC_SEEN = "";   // night:cow whose rear beat already played (the self-edge skips it)
@@ -2266,7 +2388,9 @@ const SCENE_ENCOUNTER = {
     const still = R.enc.last && R.enc.last.verb === "wait" ? encOutcome(G) : "";
     /* a verb card: label, then the real chance (prose on a desktop, a number on a phone), then the
        green bar of the chance of SUCCESS. Phones get a 2x2 grid of short labels. */
-    const card = (cls, label, short, long, p, cost, win)=> `<button class="btnx wyd-verb ${cls}"${p === null ? "" : ` data-p="${p.toFixed(4)}"`}><span class="lbl">${brief ? short : label}</span> <span class="sub">${p === null ? long : brief ? fill(cost ? COPY.verbOddsCost : COPY.verbOdds, {p: pct(p)}) : long}</span>${brief || p === null ? "" : winBar(p, win)}</button>`;
+    /* 12/11 (Bryson: "make these just bigger options without the subtext, ie just 'share the wound' and just 'Shove'"):
+       a card is only its full label, on every screen. The odds stay in data-p and in the game; no sub line, no bar. */
+    const card = (cls, label, short, long, p)=> `<button class="btnx wyd-verb ${cls}"${p === null ? "" : ` data-p="${p.toFixed(4)}"`} aria-label="${esc(label)}"><span class="lbl">${label}</span></button>`;
     const cards = [];
     if(mate) cards.push(card("join", COPY.joinLabel, COPY.joinShort, fill(COPY.joinSub, {p: pct(odds.join), subj: who.subj}), odds.join, false, COPY.winJoin));
     cards.push(card("displace", COPY.displaceLabel, COPY.displaceShort,
@@ -2276,16 +2400,15 @@ const SCENE_ENCOUNTER = {
       brief ? (G.ticks > 0 ? COPY.leaveSubBrief : COPY.leaveSubBriefHome) : G.ticks > 0 ? COPY.leaveSub : COPY.leaveSubNoHours, null));
     const h = wingoffHalf(odds.displace), rm = reduceMotion();
     const wingoff = `<div class="wyd-wingoff${rm ? " wo-still" : ""}" id="wyd-wingoff" hidden>
-        <p class="wyd-wohead">${rm ? COPY.woHeadStill : COPY.woHead}</p>
         <div class="wyd-wobar" id="wyd-wobar" role="button" tabindex="0" aria-label="${esc(COPY.woBarAria)}" aria-describedby="wyd-woout">
           <div class="wyd-wozone" style="left:${((0.5 - h)*100).toFixed(1)}%;width:${(h*200).toFixed(1)}%"></div>
           <div class="wyd-womark" id="wyd-womark" style="left:50%"></div>
         </div>
-        <p class="wyd-woout" id="wyd-woout" aria-live="polite">${fill(rm ? COPY.woNoteStill : COPY.woBase, {p: pct(odds.displace)})}</p>
+        <p class="wyd-woout" id="wyd-woout" aria-live="polite"></p>
       </div>`;
-    return `<div class="wyd-round">${roundLabel(G, "the encounter")} <span class="wyd-ticksleft">${fill(COPY.ticksTag, {n:G.ticks})}</span></div>
+    return `<div class="wyd-round">${roundLabel(G, "the encounter")} <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksTagOne : COPY.ticksTag, {n:G.ticks})}</span></div>
       <div class="wyd-enchead"><h3>${head}</h3>${brief ? chips : ""}</div>
-      ${brief ? "" : `<p class="wyd-story">${recog} <span class="wyd-ticksleft">${fill(COPY.ticksLeft, {n:G.ticks})}.</span></p>`}
+      ${brief ? "" : `<p class="wyd-story">${recog}${(G.ticks === 1 ? COPY.ticksLeftOne : COPY.ticksLeft) ? ` <span class="wyd-ticksleft">${fill(G.ticks === 1 ? COPY.ticksLeftOne : COPY.ticksLeft, {n:G.ticks})}.</span>` : ""}</p>`}
       ${brief ? "" : chips}${bond}${still}
       <div class="wyd-verbs wyd-verbs--n${cards.length}" id="wyd-verbs">${cards.join("")}</div>
       ${wingoff}`;
@@ -2323,6 +2446,7 @@ const SCENE_ENCOUNTER = {
     st.choice(false);
     st.commit(id);
     st.you(youPanelHtml(G)); R.board.forEach(c=> st.info(c.id, ""));
+    if(host) host.querySelectorAll(".wst-mobinfo").forEach(el=> el.remove());   // 12/8: the phone card goes too, as the laptop card does (its "investigate?" line is stale here)
     if(reduceMotion() || ENC_SEEN === key){
       // the static frame, or the self-edge after a wait: the resident is up
       if(STAGE_AT !== id){ const hx = st.cows[id].neck.x + WydStage.HOVER.dx, hy = st.cows[id].perch.y + WydStage.HOVER.dy; st.batTo(hx, hy, 0); STAGE_AT = id; }
@@ -2400,6 +2524,7 @@ const SCENE_BITE = {
     st.choice(false);
     st.commit(id);
     st.you(youPanelHtml(G)); R.board.forEach(c=> st.info(c.id, ""));
+    document.querySelectorAll("#wyd-stagehost .wst-mobinfo").forEach(el=> el.remove());   // 12/8: the phone card goes too, as in the standoff (it covered the bite flight)
     (async ()=>{
       const b = beatToken();
       const c = st.cows[id];
@@ -2417,7 +2542,7 @@ const SCENE_BITE = {
       await st.perch(id, 800); if(!live(b)) return;
       beat("reveal", fed ? "fed" : "miss");
       if(fed){
-        st.caption(COPY.capFeeding, "Your bat feeds from the cow's neck; blood runs from the bite");
+        st.caption(COPY.capFeeding, "Your bat drinks from a bite on the cow's neck");
         st.blood(id);
         sfx("drink", BITE_HOLD_FED - 400);   // P26 (Bryson): you can hear yourself drink, for as long as the blood runs
         if(story) story.innerHTML = `<strong>${COPY.fed}</strong>`;
@@ -2426,7 +2551,7 @@ const SCENE_BITE = {
         if(story) story.innerHTML = `<strong>${COPY.miss}</strong>`;
         sfx("kick");   // P10c: the kick has its own sound
         sfx("moo");    // P26 (Bryson): she wakes under you and lows about it. The thud reads first, the low swells over the tumble
-        st.kick(id); st.shake();
+        st.kick(id);   // P38: the shake moved to the landing frame (st.flung)
         await st.flung(c.x - 110, c.y + 2, 150);
         if(!live(b)) return;
         STAGE_AT = "grass";
@@ -2468,13 +2593,13 @@ const SCENE_FLIGHTHOME = {
       const R = G.run, e = R.enc && R.enc.last, cid = R.enc && R.board[R.enc.cowIdx] ? R.board[R.enc.cowIdx].id : null;
       if(e && !e.ok && (e.verb === "displace" || e.verb === "join") && !e.rebuffShown && cid && STAGE_AT === cid){
         e.rebuffShown = true; STAGE_AT = "grass";
-        beat("rebuff"); st.caption(COPY.capChased, "The resident screams and you are knocked back into the grass");
+        beat("rebuff"); st.caption(COPY.capChased, "The other bat screams and knocks you into the grass");
         await st.rebuff(cid);
         if(!live(b)) return;
       }
       beat("home");
       st.setPhase("dawn");
-      st.caption(COPY.capHome, G.run.fedTonight ? "Fed and heavy, your bat flies home to the roost" : "Empty, your bat flies home to the roost");
+      st.caption(COPY.capHome, G.run.fedTonight ? "Your bat flies home full" : "Your bat flies home hungry");
       st.look("roost", 2000);
       await st.home(2000, G.run.fedTonight);
       if(!live(b)) return;
@@ -2574,7 +2699,7 @@ function rollRoostHazards(G){
   if(first){
     const T = ROOST_TYPES[r.type];
     if(r.disease >= 0.6) hz.cues.push(T.cueSick);
-    if(r.aggro >= 0.6) hz.cues.push(T.cueAggro);
+    if(r.aggro >= 0.6 && tradeVal(G, r.id, "aggroMult", 1) !== 0) hz.cues.push(T.cueAggro);   // no bite can happen where aggroMult is 0 (the culvert), so no cue promises one
     r.known = true; r.cues = hz.cues.slice();
     G.ledger.roostsSlept++;
   }
@@ -2586,7 +2711,7 @@ function rollRoostHazards(G){
   if(TR.heal && G.myRoost !== 0 && (G.sick || G.hurt || G.pendingSick)){
     hz.healed = true; hz.sick = false; hz.hurt = false; hz.from = null; hz.sickOver = false; hz.hurtOver = false;
     G.sick = 0; G.hurt = 0; G.pendingSick = null;
-    log(`Night ${G.night}: the cool of ${roostName(G.myRoost)} cleared your fever and wounds.`, "good");
+    log(`Night ${G.night}: ${roostName(G.myRoost)} cleared your fever and wounds.`, "good");
   }
   R.hazard = hz;
 }
@@ -2623,6 +2748,59 @@ function flyHome(G){
    roll chip as its hover text, so nothing is lost and nothing else is on the screen. */
 const chipEl = (txt, kind, tip)=> `<span class="wyd-ptag${kind ? " " + kind : ""}"${tip ? ` title="${esc(tip)}" data-tip="${esc(tip)}"` : ""}>${txt}</span>`;
 const chipRow = list=>{ const c = list.filter(Boolean); return c.length ? `<div class="wyd-chips">${c.join("")}</div>` : ""; };
+/* revamp 12/8 (visual audit row 7): the night's results as a tally, one line per chip on a cream paper strip.
+   Same chips, same words, same order: each chip keeps its element, classes and text (the tests read them), and
+   only gains inner spans. A "+N points: ..." chip puts its points on the right (CSS order; the text order, and so
+   what a screen reader reads, is unchanged); a "+N blood from ..." chip does the same with its blood. */
+const TALLY_PTS = /^(<span class="wyd-ptag)([^>]*>)(\+\d+)( points)(: )([\s\S]*)<\/span>$/;
+const TALLY_BLOOD = /^(<span class="wyd-ptag)([^>]*>)(\+\d+)( \u{1FA78}️?)( )([\s\S]*)<\/span>$/u;
+const TALLY_ANY = /^(<span class="wyd-ptag)([^>]*>)([\s\S]*)<\/span>$/;
+function tallyRow(list){
+  const c = list.filter(Boolean);
+  if(!c.length) return "";
+  return `<div class="wyd-chips nf-tally">${c.map(h=>{
+    const m = h.match(TALLY_PTS) || h.match(TALLY_BLOOD);
+    if(m && m[3] === "+0") return "";   // 12/11: a row that gains nothing is not on the receipt
+    if(m) return `${m[1]} nf-tl nf-tl-num${m[2]}<span class="nf-tl-n"><b>${m[3]}</b><span class="nf-tl-u">${m[4]}</span></span><span class="nf-tl-s">${m[5]}</span><span class="nf-tl-w">${m[6]}</span></span>`;
+    const a = h.match(TALLY_ANY);
+    return a ? `${a[1]} nf-tl${a[2]}<span class="nf-tl-w">${a[3]}</span></span>` : h;
+  }).join("")}</div>`;
+}
+/* revamp 12/8 (audit rows 7 and 17, motion PLAN #8): a number that counts up and lands with one stamp. The
+   element's own text stays the final number all the time (the tests and screen readers read it); nf-skin.css
+   paints the moving digits from data-count while .nf-counting hides the real ones. Reduced motion: nothing moves.
+   el's text is "<prefix><digits><suffix>"; from: the start value; ms: the count; wait: ms before it starts. */
+const motionOff = ()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+function countUp(el, from, ms, wait, stamp){
+  if(!el || motionOff()) return;
+  const m = /^(\D*)(\d+)([\s\S]*)$/.exec(el.textContent || "");
+  if(!m) return;
+  const to = +m[2], f0 = Math.max(0, Math.min(to, from | 0));
+  if(to === f0) return;
+  const tok = {}; el._nfCount = tok;
+  const paint = v=>{ el.dataset.count = m[1] + v + m[3]; };
+  el.classList.remove("nf-stamp"); el.classList.add("nf-counting"); paint(f0);
+  const t0 = performance.now() + (wait || 0);
+  const step = now=>{
+    if(el._nfCount !== tok) return;
+    const k = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - k, 3);
+    paint(Math.round(f0 + (to - f0) * e));
+    if(k < 1){ requestAnimationFrame(step); return; }
+    el.classList.remove("nf-counting"); delete el.dataset.count;
+    if(stamp){ void el.offsetWidth; el.classList.add("nf-stamp"); setTimeout(()=>{ if(el._nfCount === tok) el.classList.remove("nf-stamp"); }, 360); }
+  };
+  requestAnimationFrame(step);
+}
+/* the night's tally: each line's number counts up in turn, then the points the night banked run into the
+   status bar's score (it already shows the new score; it counts from the old one) and land with the stamp */
+function tallyCount(G){
+  if(motionOff()) return;
+  const nums = Array.from(document.querySelectorAll("#wyd-scene .nf-tally .nf-tl-n b"));
+  nums.forEach((b, i)=> countUp(b, 0, 340, 140 + i * 80));
+  const R = G.run || {}, banked = R.fed ? (R.pts || 0) : (R.consolation || 0);
+  const gv = document.querySelector("#wyd-hud .wyd-scorecell .gv");
+  if(gv && banked > 0) countUp(gv, (parseInt(gv.textContent, 10) || 0) - banked, 380, 220 + nums.length * 80, true);
+}
 function biteRollLine(R){
   if(!R.rolled) return "";
   const story = stripTags(R.fedTonight ? COPY.fed : COPY.miss);
@@ -2655,22 +2833,16 @@ const SCENE_NIGHT = {
       C.push(chipEl(fill(COPY.chipPts, {pts: R.pts - (R.primeSolo ? BAT.pts.primeSolo : 0) - (R.farFed ? BAT.pts.farFed : 0)}), "good"));
       if(R.primeSolo) C.push(chipEl(fill(COPY.chipPrimeSolo, {pts: BAT.pts.primeSolo}), "good"));
       if(R.farFed) C.push(chipEl(fill(COPY.chipFarFed, {pts: BAT.pts.farFed}), "good"));
-      if(R.waited) C.push(chipEl(COPY.chipWaited));
-      C.push(encChip(G));
-      if(R.learnNote) C.push(chipEl(COPY.chipLearned, "good"));
+      /* 12/11 (Bryson: "just say how many points the user gains, and what you did"): the no-point rows (a waited
+         wound, the encounter, the learned cut) are off the receipt */
     } else {
       head = R.reason === "miss" ? COPY.missHead : COPY.emptyHead;
       C.push(chipEl(fill(R.far ? COPY.chipUnfedFar : COPY.chipUnfed, {burn: bp(R.burn)}), "hot"));
-      C.push(encChip(G));   // P37: a lost shove that took the last hour (reduced motion never sees the flight home)
       if(R.consolation) C.push(chipEl(fill(COPY.chipConsolation, {pts: R.consolation}), "good"));
     }
     // the night's own points, which the tester never saw named; only when you will live to bank them
     if(BAT.pts.night && G.energy > 0) C.push(chipEl(fill(COPY.chipNight, {pts: BAT.pts.night}), "good"));
-    if(R.fed){
-      C.push(R.starvCount ? chipEl(R.starvCount === 1 ? fill(COPY.chipStarvOne, {name: esc(R.starvName)}) : fill(COPY.chipStarvMany, {n: R.starvCount}), "hot")
-        : R.begCount ? chipEl(fill(COPY.chipBegs, {n: R.begCount, s: R.begCount > 1 ? "s" : ""}), "hot")
-        : chipEl(COPY.chipNoBegs));
-    }
+    /* 12/11: the begging / starving roost-mates row is off the receipt (the dawn roost shows who needs you) */
     if(R.mitesNew) C.push(chipEl(fill(COPY.chipMitesIn, {drain: bp(BAT.parasiteDrain)}), "hot"));
     else if(R.mitesCost) C.push(chipEl(fill(COPY.chipMitesCost, {drain: bp(BAT.parasiteDrain)}), "hot"));
     if(!R.fed && G.energy <= BAT.desperateAt && G.energy > 0 && G.night < BAT.nights) C.push(chipEl(COPY.chipHungry, "hot"));   // P37 A8: there is no next night after the last
@@ -2681,10 +2853,11 @@ const SCENE_NIGHT = {
     const stormHome = sleepLocked(G) && G.night > 1 ? `<p class="wyd-story wyd-stormhome">${COPY.stormDusk}</p>` : "";
     return `<div class="wyd-round">${roundLabel(G, "foraging")}</div>
       <h3>${head}</h3>
-      ${chipRow(C)}
+      ${tallyRow(C)}
       ${stormHome}${coach}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.nextDawn}</button></div>`;
   },
+  wire(G){ tallyCount(G); },   // revamp 12/8: presentation only (no G writes)
   /* P22 (Bryson: "the user should not be asked where to sleep the first night because there isn't a
      choice anyway"): night 1 is locked to the hollow, so skip the roostPick scene and settle at home
      on the way past. Storm nights keep theirs, because the storm itself is the thing worth reading. */
@@ -2714,7 +2887,7 @@ const SCENE_ROOSTPICK = {
       ${coach || `<h3>${COPY.roostPickHead}</h3>`}
       ${locked ? `<div class="wyd-cols"><div>${roostIntro(G)}</div><div>${roostCards(G)}
           <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-sleepat">${COPY.roostPickBtn}</button></div></div></div>`
-        : `${roostCards(G)}<div class="wyd-roostdetail" id="wyd-roostdetail" aria-hidden="true"></div>
+        : `<div class="nf-pickrow">${roostCards(G)}<div class="wyd-roostdetail" id="wyd-roostdetail" aria-hidden="true"></div></div>
           <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-sleepat"${picked ? "" : " disabled"}>${picked ? COPY.roostPickBtn : (onPhone() ? COPY.roostPickWaitShort : COPY.roostPickWait)}</button></div>`}`;
   },
   pops(G){
@@ -2739,7 +2912,7 @@ const SCENE_ROOSTPICK = {
       STAGE_KEY = st ? key : ""; STAGE_AT = null;
       if(!st) return;
       st.setPhase("dawn");
-      st.caption("flying home · the colony", "The colony's roosts across the valley; your bat is looking for a place to sleep");
+      st.caption("flying home · the colony", "The colony's roosts. Pick one to sleep in");
       if(G.run.roostPicked && sel !== G.myRoost) st.goRoost(sel, 0);
     }
     st.choice(true);
@@ -2795,30 +2968,39 @@ const SCENE_ROOSTPICK = {
       sfx("pick");
       G.roostSel = id; G.run.roostPicked = true;
       if(window.WydLog) WydLog.pick("roostPick", {id:"wyd-roost-" + id}, G);
+      const refocus = document.activeElement && document.activeElement.id === "wyd-roost-" + id;   // 12/8: a keyboard pick keeps its place
       renderScene("roostPick", {wipe:false});   // re-wires: the same stage instance is reused (key match)
+      if(refocus){ const c = document.getElementById("wyd-roost-" + id); if(c) c.focus({preventScroll: true}); }
       const b = beatToken();
       (async ()=>{ if(!live(b)) return; st.caption("flying home · " + roostName(id), "Your bat flies to " + roostName(id)); await st.goRoost(id, 900); })();
     };
     st.onRoost(pickRoost);
-    /* P37 phones: the picture is the picker. The cards shrink to a row of names (still buttons, for
-       the keyboard and screen readers) and the picked roost's card is shown once, in full, under
-       them; before a pick that space says how to pick, and a guarded roost says why it is greyed.
-       Cloned from the card itself, so its wording lives in one place (roostCards). */
+    /* P37 phones, and since 12/8 (visual audit row 16) every screen: the picture is the picker. The cards
+       shrink to a row of names (still buttons, for the keyboard and screen readers) and the picked roost's
+       card is shown once under them, as short rows (roostDetail); before a pick that space says how to
+       pick, and a guarded roost says why it is greyed. */
     const det = $("#wyd-roostdetail");
     if(det){
       const selCard = G.run.roostPicked ? document.getElementById("wyd-roost-" + G.roostSel) : null;
       const gNames = G.roosts.filter(r=> r && !r.gone && guarded.has(r.id)).map(r=> esc(cap(ROOST_TYPES[r.type].name)));
       const guardLine = gNames.length ? `<p class="rc-guard wyd-detguard"><strong>${gNames.join(", ")}:</strong> ${COPY.roostGuard}</p>` : "";
-      det.innerHTML = selCard ? `<div class="wyd-detcard">${selCard.innerHTML}</div>` : `<p class="wyd-story wyd-dethint">${COPY.roostTapHint}</p>${guardLine}`;
-      det.querySelectorAll("[id]").forEach(el=> el.removeAttribute("id"));
-      /* the detail box is where the phone reads: the long trade line, not the card's short one, and on a
-         roost you have not seen yet the trade line stands in for the scenery sentence (as on the cards) */
-      det.querySelectorAll(".rc-trade-s, .rc-short").forEach(el=> el.remove());
-      if(selCard && selCard.classList.contains("unknown") && det.querySelector(".rc-trade")) det.querySelectorAll(".rc-sub").forEach(el=> el.remove());
+      det.innerHTML = selCard ? `<div class="wyd-detcard">${roostDetail(G, G.roostSel)}</div>` : guardLine;   // 12/11 (Bryson): no tap hint
     }
+    /* 12/8: a name button under hover or keyboard focus lights its roost on the picture, and the other way
+       round (a class only: no motion, so nothing to turn off under reduced motion) */
+    const hot = (id, on)=>{
+      const g = document.querySelector(`#wyd-stagehost .wst-roostpick[data-roost="${id}"]`), c = document.getElementById("wyd-roost-" + id);
+      if(g) g.classList.toggle("nf-hot", on); if(c) c.classList.toggle("nf-hot", on);
+    };
     $$("#wyd-scene .wyd-roostcard.pickable[data-roost]").forEach(c=>{
       c.onclick = ()=> pickRoost(c.dataset.roost);
       c.onkeydown = e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pickRoost(c.dataset.roost); } };
+      c.onmouseenter = c.onfocus = ()=> hot(c.dataset.roost, true);
+      c.onmouseleave = c.onblur = ()=> hot(c.dataset.roost, false);
+    });
+    document.querySelectorAll("#wyd-stagehost .wst-roostpick[data-roost]").forEach(g=>{
+      g.onmouseenter = ()=> hot(g.dataset.roost, true);
+      g.onmouseleave = ()=> hot(g.dataset.roost, false);
     });
   },
 };
@@ -2900,12 +3082,15 @@ const SCENE_RESCUE = {
     const R = G.run;
     return `<div class="wyd-round">${roundLabel(G, COPY.roundNoBlood)}</div>
       <h3>${COPY.rescueHead}</h3>
-      ${chipRow([`<span class="wyd-ptag wyd-roll">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`,
-                 chipEl(fill(COPY.chipSavedBy, {name: esc(R.savior)}), "good"),
-                 chipEl(fill(COPY.chipReserve, {n: bp(Math.max(0, G.energy)), cap: BLOOD_MAX}))])}
       <p class="wyd-story">${R.young ? fill(COPY.rescueYoung, {name: esc(R.savior), n: BAT.youngNights + 1}) : fill(COPY.rescueStory, {name: esc(R.savior)})}</p>
       ${realLifeHtml(COPY.rescueReal, `${CITES.wilkinson1984} · ${CITES.carter2013}`)}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.rescueBtn}</button></div>`;
+  },
+  /* REVAMP 12/8 (visual audit row 4): on the roost stage above the card (desktop), the roost-mate who saved you
+     flies in and a short stream of blood crosses to you. Presentation only: no G writes, nothing waits on it. */
+  wire(G){
+    const st = STAGE_DECOR && STAGE && !STAGE.dead ? STAGE : null;
+    if(st && st.rescue) st.rescue({aria: fill(COPY.chipSavedBy, {name: G.run.savior || ""})});
   },
   choices: ()=> [{id:"wyd-next", apply: flyHome, goto:"dawn"}],   // P37 A11: the button no longer says "Fly home at dawn" (you begged at the roost)
 };
@@ -2917,13 +3102,27 @@ const SCENE_DEATH = {
   next: ["end"],
   render(G){
     const R = G.run;
-    const tried = R.tried && R.tried.length ? fill(COPY.deathTried, {names: R.tried.join(" and ")}) : COPY.deathNoOne;
+    /* 12/11 (Bryson: "This screen is still cluttered and busy on the phone view"): one centered stack, the head and
+       one line; the big chance number and its caption are gone, and the names read as a list */
+    const T = R.tried || [], names = T.length > 1 ? T.slice(0, -1).join(", ") + " and " + T[T.length - 1] : T.join("");
+    const tried = T.length ? fill(COPY.deathTried, {names}) : COPY.deathNoOne;
     return `<div class="wyd-round">${roundLabel(G, COPY.roundNoBlood)}</div>
-      <h3>${COPY.deathHead}</h3>
-      ${chipRow([`<span class="wyd-ptag wyd-roll hot">${fill(COPY.chipRescueOdds, {p: fmtP(R.pAny)})}</span>`])}
+      <h3 class="nf-endhead">${COPY.deathHead}</h3>
       <p class="wyd-story">${fill(COPY.starveLine, {tried: esc(tried)})}</p>
       ${realLifeHtml(COPY.deathReal, CITES.wilkinson1984)}
       <div class="wyd-choices"><button class="btnx btnx--solid" id="wyd-next">${COPY.deathBtn}</button></div>`;
+  },
+  /* REVAMP 12/8 (visual audit row 4): death gets its own stage beat (desktop, the roost stage above the card):
+     the sky drains, your bat lets go and drops out of the frame, then the head and the chance (one big number,
+     its sentence small) come up over the stage (bat-stage fall()). host[data-words] tells the CSS to hide the
+     card's own head and chance while the stage shows them (the card keeps them for screen readers). Phones have
+     no stage here: the card shows the same words large. Presentation only: no G writes, nothing waits on it. */
+  wire(G){
+    const st = STAGE_DECOR && STAGE && !STAGE.dead ? STAGE : null, h = $("#wyd-stagehost");
+    if(!st || !st.fall || !h) return;
+    const R = G.run;
+    h.dataset.words = "1";
+    st.fall({head: COPY.deathHead});   // 12/11: the head only over the stage
   },
   choices: ()=> [{id:"wyd-next", goto:"end"}],
 };
@@ -3191,12 +3390,178 @@ function netLabelPass(G, lay, only, fixed){
   });
   return out;
 }
+/* REVAMP 2026-12 (visual audit row 5): the dawn roost as a PICTURE, not a node chart. The layout above is
+   untouched (netLayout, nodePos, the labels, the node groups with their classes, hit discs, titles and
+   aria-labels); only what is drawn inside each node changes:
+   1. The backdrop: a soft dawn light in the roost and its ceiling across the top. One shared shape with a
+      small change per roost type (ROOST_TYPES[..].sil): the splintered hollow tree, the lobed mango hollow,
+      the outpost's rock, the ribbed culvert pipe, the barn's rafters.
+   2. (12/11: each bat is now icon A, the wings-spread bat from above, with no perch while alive; see DR_BAT.)
+      Before that, each bat was the P38 hanging silhouette (bat_sil_hang.webp, traced once into DR_BAT_HANG by
+      revamp12/dawnroost/trace_hang.py: sprite px from the torso, feet up), hanging by her feet from a short
+      perch at her place on the web. The bats you know (inner ring) get the full pose, all scaled down
+      together only as far as needed so no two overlap (drFull); the bats you barely know (outer ring) are
+      small hanging marks.
+   3. Each bat is a SOLID light shape on the dark roost (second pass, 12/8: an ink bat with a cream rim read
+      as a mask). State by fill, pose and scale, in the three inks only: you = full moon cream, the largest;
+      a bat you know = cream at about 3/4; a bat you barely know and the outer ring = cream at about 1/3;
+      starving = shrunk and solid blood red, with a red drop; hungry = the cream body with a red drop;
+      coughing = hunched, with the icon set's virus mark in ink on her body; a visitor = a small cream pennant
+      on her perch (the icon set's flying bat read as a second bat); a dead bat = her empty perch and a dashed
+      outline; picked = the roost pick's cream ring. The colors live in nf-skin.css section 15.
+   4. Bonds stay the threads from your bat (line.edge, the same widths). Each bat is drawn over a slightly
+      larger ink copy of herself, so a thread stops at a thin dark gap round her body. A slow sway (CSS
+      transform only, none under reduced motion). No dice: the small variety (lean, mirror, sway phase) comes
+      from the id. */
+/* the roost bat (DR_BAT, icon A): one closed outline, 118 x 48.5 units, centered; DR.top is just above her head */
+/* 12/11 (Bryson picked icon A on the decision card): every roost bat is now the wings-spread bat seen from
+   above, baked from the 3D model ("Bat" by Dzimge, CC BY 4.0) and traced by baticon/tools/trace.py (candidate A),
+   scaled x1.25: 118 x 48.5 units, centered on her place on the web. The old hanging outline stays as DR_BAT_HANG. */
+const DR_BAT = "M-0.8 -24.2 0.8 -23.9 2.6 -21.8 5.5 -22.6 6.1 -16.4 4.5 -14.5 4.9 -12.0 6.8 -8.9 11.4 -6.4 19.9 -16.4 19.2 -18.9 20.5 -17.4 22.0 -17.0 30.1 -18.2 38.9 -20.8 48.0 -21.1 59.2 -22.6 57.0 -20.8 55.5 -18.0 53.2 -10.5 53.2 -7.4 39.9 2.4 32.4 9.5 30.5 8.6 27.0 8.6 18.0 11.1 9.9 16.1 6.1 19.9 6.8 23.0 6.1 24.2 5.1 23.9 4.9 20.8 -0.1 23.0 -3.2 21.1 -5.5 20.8 -5.8 23.9 -7.0 23.9 -6.4 19.9 -11.1 15.5 -17.4 11.8 -25.1 9.2 -29.9 8.9 -32.4 9.9 -41.4 1.4 -43.6 -0.1 -44.5 0.1 -44.2 -0.8 -53.6 -7.0 -53.6 -10.5 -55.5 -16.8 -59.2 -22.0 -38.0 -20.5 -22.6 -17.0 -20.5 -17.6 -19.5 -19.2 -20.5 -17.4 -20.1 -16.4 -13.6 -8.0 -11.4 -6.8 -7.0 -8.9 -5.1 -12.0 -4.9 -14.5 -6.4 -16.4 -5.8 -22.6 -3.0 -21.8 -1.1 -23.9Z";
+const DR_BAT_HANG = "M-15.5 -43.6 -17.6 -41.6 -16.0 -36.9 -16.0 -32.2 -23.0 -22.3 -30.3 -14.2 -31.6 -16.3 -31.8 -20.6 -30.8 -25.8 -29.0 -29.3 -28.8 -32.3 -31.9 -36.6 -40.4 -39.8 -45.6 -39.6 -46.8 -37.8 -47.1 -32.6 -44.0 -25.6 -44.3 -23.3 -35.9 -12.8 -34.5 -8.4 -33.3 -7.2 -31.0 -6.8 -28.4 -4.6 -19.0 6.4 -17.6 12.2 -14.9 16.7 -15.1 29.7 -13.7 34.4 -11.5 33.8 -8.3 30.9 -3.8 23.2 -2.3 22.5 3.7 22.7 8.1 29.9 12.3 33.9 14.2 34.4 15.1 33.7 16.0 29.2 15.4 16.7 17.9 12.9 19.2 7.2 23.4 1.2 34.7 -9.5 36.3 -12.6 44.9 -23.1 44.3 -24.8 47.6 -32.3 46.9 -37.3 44.5 -39.8 40.7 -39.8 31.7 -36.7 29.4 -34.8 28.2 -33.1 28.1 -30.6 31.8 -21.3 31.7 -17.3 30.7 -16.3 23.2 -23.3 15.5 -33.1 17.0 -41.1 16.3 -42.8 13.2 -42.6 12.9 -34.1 7.8 -30.1 -6.3 -30.0 -12.8 -33.9 -13.9 -42.6Z";
+const DR_ICON = {
+  blood: {vb:"132.6 27.3 260.2 460.4", d:"M263.844 40.344C234.1 213.202 145.594 248.03 145.594 369.22c0 60.804 60.106 105.5 118.25 105.5 59.45 0 115.937-41.803 115.937-99.533 0-116.332-85.2-162.312-115.936-334.843zm-58.28 217.094c-27.963 75.53-5.105 154.567 54.25 179.375 15.185 6.348 31.724 7.714 47.905 6.28-116.134 49.787-185.836-79.816-102.158-185.656z"},
+  virus: {vb:"6.4 27.5 501.6 440.3", d:"M135.2 247.7A122 122 0 1 1 379.2 247.7A122 122 0 1 1 135.2 247.7ZM358.4 264.7L428.6 293.8L411 336.3L340.8 307.2ZM379.7 315.8A42 42 0 1 1 463.7 315.8A42 42 0 1 1 379.7 315.8ZM316.7 331.2L345.8 401.5L303.3 419.1L274.2 348.8ZM283.3 412.1A42 42 0 1 1 367.3 412.1A42 42 0 1 1 283.3 412.1ZM240.2 348.8L211.1 419.1L168.6 401.5L197.7 331.2ZM147.1 412.1A42 42 0 1 1 231.1 412.1A42 42 0 1 1 147.1 412.1ZM173.6 307.2L103.4 336.3L85.8 293.8L156 264.7ZM50.7 315.8A42 42 0 1 1 134.7 315.8A42 42 0 1 1 50.7 315.8ZM156 230.6L85.8 201.5L103.4 159L173.6 188.1ZM50.7 179.5A42 42 0 1 1 134.7 179.5A42 42 0 1 1 50.7 179.5ZM197.7 164.1L168.6 93.8L211.1 76.2L240.2 146.5ZM147.1 83.2A42 42 0 1 1 231.1 83.2A42 42 0 1 1 147.1 83.2ZM274.2 146.5L303.3 76.2L345.8 93.8L316.7 164.1ZM283.3 83.2A42 42 0 1 1 367.3 83.2A42 42 0 1 1 283.3 83.2ZM340.8 188.1L411 159L428.6 201.5L358.4 230.6ZM379.7 179.5A42 42 0 1 1 463.7 179.5A42 42 0 1 1 379.7 179.5Z"},
+  bat: {vb:"11.1 154.1 489.7 202.7", d:"M26 168 44 168 83 181 120 189 159 208 182 225 194 226 196 228 196 237 205 246 203 265 206 268 217 266 217 226 219 224 234 225 253 255 260 255 262 253 279 225 293 224 295 226 295 265 300 268 306 268 309 265 307 246 316 237 316 228 318 226 330 225 353 208 382 193 395 188 429 181 468 168 487 169 487 184 481 191 458 219 446 218 437 222 430 229 426 243 410 249 398 242 388 242 379 246 370 257 370 275 357 285 351 286 346 281 340 279 330 279 321 283 312 294 311 304 301 308 299 325 288 337 272 343 240 343 224 337 215 329 212 322 211 308 201 304 200 294 191 283 182 279 172 279 166 281 161 286 157 286 142 275 142 257 130 244 114 242 102 249 86 243 82 229 72 220 66 218 54 219 25 184z"},
+};
+/* full = an inner-ring bat at k = 1 (40 x 31.6 net units, the old disc and ears' footprint); a roomy dawn
+   draws them up to maxK larger (a label sits 16 units under a node's disc, so 1.3 still clears it), a
+   crowded one at most maxCrowd (about the old disc's r 15, which the label pass reserves);
+   small = an outer-ring mark; mid = a named bat past the first phoneFull on a crowded phone dawn (the audit:
+   only the 5 or 6 most urgent named bats get full poses there); you = your bat (60 wide);
+   starve / hungry = the shrink; hunch = the cough pose (wider, shorter: the head pulled up to the feet) */
+/* the roost picture explains itself, so the legend line (COPY.netLegend, in the dawn help popup) and the
+   "Network key" (its button and the phone story popup's copy) are cut from display; true puts all three back */
+const DR_KEY = false;
+const DR = {top:-27, w:119, h:49, full:0.39, small:0.22, mid:0.26, you:0.58, starve:0.8, hungry:0.94, hunch:[1.06, 0.78], minK:0.62, maxK:1.3, maxCrowd:0.9, phoneFull:6};
+const drF = v=> (Math.round(v * 10) / 10).toString();
+const drKind = G=> { const r = G.roosts && G.roosts[G.myRoost], T = r && ROOST_TYPES[r.type]; return (T && T.sil) || "snag"; };
+/* the one scale of the full poses: the largest k <= DR.maxK at which no two of them (nor one and YOU)
+   overlap by more than about a tenth; never below DR.minK. Reads only the frozen layout. */
+function drFull(lay, full){
+  const B = netBox(), hw = DR.w * DR.full / 2, hh = DR.h * DR.full / 2, slack = 1.12;
+  const yw = DR.w * DR.you / 2, yh = DR.h * DR.you / 2;
+  const pts = lay.inner.filter(p=> full.has(p.id)).map(p=> lay.pos[p.id]);
+  let k = lay.crowded ? DR.maxCrowd : DR.maxK;
+  pts.forEach((a, i)=>{
+    k = Math.min(k, slack * Math.max((Math.abs(a.x - B.cx) - yw) / hw, (Math.abs(a.y - B.cy) - yh) / hh));
+    for(let j = i + 1; j < pts.length; j++){
+      const b = pts[j];
+      k = Math.min(k, slack * Math.max(Math.abs(a.x - b.x) / (2 * hw), Math.abs(a.y - b.y) / (2 * hh)));
+    }
+  });
+  return Math.max(DR.minK, Math.min(DR.maxK, k));
+}
+/* the perch: a twig in the three trees, a pipe rib in the culvert, a beam in the barn */
+function drPerch(kind, y, s){
+  const m = s / DR.full, w = 9 * m;
+  if(kind === "culvert") return `<path class="nf-perch" d="M${drF(-w)} ${drF(y)}H${drF(w)}" stroke-width="${drF(2.6 * m)}"/>`;
+  if(kind === "barn") return `<path class="nf-perch" d="M${drF(-w * 1.15)} ${drF(y - 0.6 * m)}H${drF(w * 1.15)}" stroke-width="${drF(3.4 * m)}"/>`;
+  return `<path class="nf-perch" d="M${drF(-w * 1.3)} ${drF(y + 1.6 * m)}Q0 ${drF(y - 2.4 * m)} ${drF(w * 1.3)} ${drF(y + 0.6 * m)}M${drF(w * 0.55)} ${drF(y - 0.6 * m)}L${drF(w * 0.95)} ${drF(y - 5 * m)}" stroke-width="${drF(2.2 * m)}"/>`;
+}
+/* one bat at (x, y), her body there and her feet above it. o: kind, seed (the bat's id), size (the class:
+   nf-full, nf-mid or nf-small, for the CSS and the tests), hunch, drop ("starving" | "hungry" | ""), cough,
+   visitor, gone. The outer ring's small marks hang without a twig (at that size the twig read as a bow tie);
+   a dead bat keeps hers, as the empty perch is the mark */
+/* 12/11: one color per status, on the bat and on its mark (Okabe-Ito based, apart for the common color blindnesses):
+   hungry a light red, starving a deep red, coughing amber, visiting blue */
+const NF_STATUS = {hungry:"#f08c95", starving:"#d23a47", cough:"#e6a23c", visit:"#6fa8e0"};
+let DR_GID = 0;
+function drBat(x, y, s, o){
+  const m = s / DR.full, ft = DR.top * s;
+  const [hx, hy] = o.hunch ? DR.hunch : [1, 1];
+  const sd = o.seed == null ? null : +o.seed;
+  const lean = sd === null ? 0 : (((sd * 37) % 7) - 3) * 1.1;
+  const fl = sd !== null && sd % 2 ? -1 : 1;
+  const sway = sd === null ? 0 : ((sd * 1.7) % 6).toFixed(1);
+  const tf = `rotate(${drF(lean)}) scale(${(s * hx * fl).toFixed(3)} ${(s * hy).toFixed(3)}) translate(0 ${-DR.top})`;
+  /* 12/11 (Bryson: "any indicator should go next to the bat not on it, could also change the color of the bats for
+     these indicators too, and if there are multiple make the bat split colored"): her statuses, in one fixed order,
+     each with its own color (NF_STATUS). The marks stand in a row at her lower right; her body takes the color, and
+     with two or three statuses it splits into equal upright bands, one per status, in the same order. */
+  const st = o.gone ? [] : [o.drop || "", o.cough ? "cough" : "", o.visitor ? "visit" : ""].filter(Boolean);
+  let paint = "";
+  if(st.length){ const gid = "nfst" + (++DR_GID);
+    paint = `<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0">${(fl < 0 ? st.slice().reverse() : st).map((k, i)=> `<stop offset="${(i / st.length).toFixed(3)}" stop-color="${NF_STATUS[k]}"/><stop offset="${((i + 1) / st.length).toFixed(3)}" stop-color="${NF_STATUS[k]}"/>`).join("")}</linearGradient></defs>`;
+    paint = [paint, gid]; }
+  const sil = `<use href="#nf-dr-bat" class="nf-batgap" transform="${tf}"/><use href="#nf-dr-bat" class="nf-batsil${st.length ? " nf-batst" : ""}" transform="${tf}"${st.length ? ` style="fill:url(#${paint[1]});fill-opacity:1"` : ""}/>`;
+  let marks = st.length ? paint[0] : "", mx = 21 * hx * m;   // (the band order is flipped back for a mirrored bat)
+  const cell = 12.5 * m, my = 2 * m;   // the row's left edge (just past her right wing) and its middle
+  st.forEach(k=>{
+    if(k === "hungry" || k === "starving"){ const h = 12 * m;
+      marks += `<use href="#nf-dr-blood" class="nf-mk nf-mk-drop ${k}" x="${drF(mx + (cell - h * 0.57) / 2)}" y="${drF(my - h / 2)}" width="${drF(h * 0.57)}" height="${drF(h)}"/>`; }
+    else if(k === "cough") marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(mx)}" y="${drF(my - 5.3 * m)}" width="${drF(12 * m)}" height="${drF(10.6 * m)}"/>`;
+    else { const vx = mx + 2 * m, vb = my + 6 * m, vt = my - 6 * m;
+      marks += `<path class="nf-mk nf-mk-visit" d="M${drF(vx - 0.8 * m)} ${drF(vb)}V${drF(vt)}h${drF(1.6 * m)}V${drF(vb)}ZM${drF(vx + 0.8 * m)} ${drF(vt)}h${drF(8.5 * m)}l${drF(-2.4 * m)} ${drF(3.1 * m)}l${drF(2.4 * m)} ${drF(3.1 * m)}h${drF(-8.5 * m)}Z"/>`; }
+    mx += cell;
+  });
+  const perch = o.gone ? drPerch(o.kind, ft, s) : "";   // 12/11 icon A: a spread bat has no twig through her head; the empty perch still marks a dead bat
+  return `<g class="nf-bat${o.size ? " " + o.size : ""}" transform="translate(${drF(x)} ${drF(y)})">${perch}`
+    + `<g transform="translate(0 ${drF(ft)})"><g class="nf-sway"${sd === null ? "" : ` style="animation-delay:-${sway}s"`}>${sil}</g></g>${marks}</g>`;
+}
+/* the roost behind the bats: the dawn light and the ceiling, with its lit edge. Both run X0 past the web's own
+   box on each side: a laptop's svg is wider than its drawing, so the room fills the whole element */
+function drRoost(kind, B){
+  const w = B.w, d = netPhone() ? 10 : 17, X0 = 260, pts = [];
+  const J = [0, 2, -1, 3, 1, -2, 2, 4, 0, -1, 3, 1, -2, 1];
+  const mod = (a, b)=> ((a % b) + b) % b;
+  const arc = x=> Math.pow(Math.max(-1.2, Math.min(1.2, (x - w / 2) / (w / 2))), 2);   // the culvert's curve
+  for(let x = -X0, i = 0; x <= w + X0 + 0.1; x += 8, i++){
+    let y = d;
+    if(kind === "snag") y = d + J[i % J.length] * 0.8;
+    else if(kind === "mango") y = d - 2 + 6 * Math.sin(Math.PI * (mod(x, 46) / 46));
+    else if(kind === "outpost") y = d + (i % 2 ? 5 : -2) + (i % 5 === 2 ? 5 : 0);
+    else if(kind === "culvert") y = d + 10 * arc(x);
+    else if(kind === "barn") y = d - 2;
+    pts.push([x, y]);
+  }
+  /* splinters hanging from the hollow tree's ceiling */
+  let extra = "";
+  if(kind === "snag") [[-0.3, 8], [0.17, 9], [0.63, 7], [0.88, 10], [1.25, 8]].forEach(([fx, len])=>{
+    const x = fx * w, y = d + 1;
+    extra += `M${drF(x - 3)} ${drF(y - 2)}L${drF(x + 0.5)} ${drF(y + len)}L${drF(x + 3)} ${drF(y - 2)}Z`;
+  });
+  const edge = pts.map(([x, y], i)=> (i ? "L" : "M") + drF(x) + " " + drF(y)).join("");
+  const ceil = `M${-X0} -40H${w + X0}V${drF(pts[pts.length - 1][1])}` + pts.slice().reverse().map(([x, y])=> "L" + drF(x) + " " + drF(y)).join("") + "Z" + extra;
+  /* the culvert's pipe joints and the barn's roof boards: faint lines in the ceiling */
+  let lines = "";
+  if(kind === "culvert") for(let x = 50 - 75 * 3; x < w + X0; x += 75) lines += `M${x} -40V${drF(d + 10 * arc(x) - 1)}`;
+  if(kind === "barn"){
+    lines += `M${-X0} ${drF(d * 0.45)}H${w + X0}`;
+    for(let x = 20 - 64 * 4; x < w + X0; x += 64) lines += `M${x} -40V${drF(d - 2.5)}`;
+  }
+  /* the strip fades to nothing at both ends of the web's box (a laptop's picture column ends there) */
+  return `<g class="nf-roostbg nf-roost-${kind}" aria-hidden="true"><rect class="nf-dr-glow" x="${-X0}" y="-40" width="${w + 2 * X0}" height="${B.h + 80}" fill="url(#nf-dr-glow)"/>`
+    + `<g mask="url(#nf-dr-fade)"><path class="nf-dr-ceil" d="${ceil}"/><path class="nf-dr-rim" d="${edge}"/>${lines ? `<path class="nf-dr-line" d="${lines}"/>` : ""}</g></g>`;
+}
+/* the dawn light: one soft pool under the ceiling, in the web's own units so it is round on every box */
+const drDefs = B=> `<defs><radialGradient id="nf-dr-glow" gradientUnits="userSpaceOnUse" cx="${B.w / 2}" cy="${drF(B.h * 0.3)}" r="${drF(B.w * 0.62)}">`
+  + `<stop offset="0" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:.14"/><stop offset=".6" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:.05"/>`
+  + `<stop offset="1" style="stop-color:var(--nf-cream, #ece6d6); stop-opacity:0"/></radialGradient>`
+  + `<linearGradient id="nf-dr-fadeg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${B.w}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>`
+  + `<stop offset=".14" stop-color="#fff" stop-opacity="1"/><stop offset=".86" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+  + `<mask id="nf-dr-fade" maskUnits="userSpaceOnUse" x="-300" y="-60" width="${B.w + 600}" height="${B.h + 120}"><rect x="-300" y="-60" width="${B.w + 600}" height="${B.h + 120}" fill="url(#nf-dr-fadeg)"/></mask>`
+  + `<path id="nf-dr-bat" d="${DR_BAT}" vector-effect="non-scaling-stroke"/>`
+  + `<symbol id="nf-dr-blood" viewBox="${DR_ICON.blood.vb}"><path d="${DR_ICON.blood.d}" vector-effect="non-scaling-stroke"/></symbol>`
+  + `<symbol id="nf-dr-virus" viewBox="${DR_ICON.virus.vb}"><path d="${DR_ICON.virus.d}"/></symbol>`
+  + `<symbol id="nf-dr-visit" viewBox="${DR_ICON.bat.vb}"><path d="${DR_ICON.bat.d}"/></symbol></defs>`;
 function netSvg(){
   const B = netBox(), cx = B.cx, cy = B.cy, K = BAT.roosts;
   const lay = netLayout(G), L = lay.list, n = L.length;
   const labels = netLabels(G, lay);
   const P = id=> lay.pos[id];
-  let pp = "", edges = "", nodes = "";
+  const kind = drKind(G);
+  /* who gets a full pose: every named (inner-ring) bat, except on a crowded phone dawn, where only the
+     DR.phoneFull most urgent of them (the label pass's order) and the bat you picked do */
+  const full = new Set(lay.inner.map(p=> p.id));
+  if(netPhone() && lay.crowded && lay.inner.length > DR.phoneFull){
+    const pr = p=> (p.starving && !p.shared ? 40 : p.hungry && !p.shared ? 30 : 0) + (p.trust >= K.knownTrust ? 10 : 0) + p.trust;
+    const keep = lay.inner.slice().sort((a, b)=> pr(b) - pr(a)).slice(0, DR.phoneFull).map(p=> p.id);
+    full.clear(); keep.forEach(id=> full.add(id));
+    if(G.selected !== null) full.add(G.selected);
+  }
+  const kIn = drFull(lay, full);
+  let pp = "", edges = "", nodes = "", labTop = "";
   /* P11: the faint web behind the bats is drawn only between two named (inner) bats, or where the
      friendship is a strong one; at 16 present bats every pair drawn read as noise */
   for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){
@@ -3209,39 +3574,47 @@ function netSvg(){
   }
   L.forEach(p=>{
     const q = P(p.id), x = q.x, y = q.y, r = q.r, small = q.ring === "out";
+    const s0 = small ? DR.small : full.has(p.id) ? DR.full * kIn : DR.mid;
+    const size = small ? "nf-small" : full.has(p.id) ? "nf-full" : "nf-mid";
     if(!p.alive){
-      nodes += `<g class="node gone" aria-hidden="true"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}"/></g>`;
+      /* an empty place on the outer ring is drawn at the mid size: at the small size her perch was too faint to see */
+      nodes += `<g class="node gone" aria-hidden="true">${drBat(x, y, Math.max(s0, DR.mid), {kind, seed: p.id, size, gone: true})}</g>`;
       return;
     }
     edges += `<line class="edge" x1="${cx}" y1="${cy}" x2="${x.toFixed(0)}" y2="${y.toFixed(0)}"
       stroke-width="${(0.6 + p.trust*6).toFixed(1)}" opacity="${(0.2 + p.trust*0.65).toFixed(2)}"/>`;
     const begState = p.starving && !p.shared ? "starving" : (p.hungry && !p.shared ? "hungry" : "");
-    const far = !begState && !p.cough && p.trust < K.knownTrust;   // a bat you barely know: a grey ring
+    const far = !begState && !p.cough && p.trust < K.knownTrust;   // a bat you barely know: drawn dim
     const cls = "node " + q.ring + (begState === "starving" ? " starving" : begState === "hungry" ? " hungry" : "")
       + (G.selected === p.id ? " sel" : "") + (p.visitor ? " visitor" : "") + (p.cough ? " cough" : "") + (far ? " far" : "");
     const lab = labels[p.id];
+    const s = s0 * (begState === "starving" ? DR.starve : begState === "hungry" ? DR.hungry : 1);
+    const selR = Math.max(r + 5, DR.w * s0 / 2 + 3);   // the roost pick's cream ring, around the whole bat
     nodes += `<g class="${cls}" data-pid="${p.id}" tabindex="0" role="button"
       aria-label="${esc(p.name)}, bond ${p.trust.toFixed(2)}${begState ? ", " + begState : ""}${p.visitor ? ", visiting" : ""}${p.cough ? ", coughing" : ""}">
       <title>${esc(p.name)} · bond ${p.trust.toFixed(2)}</title>
       <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${small ? B.hit : B.hit + 2}" style="fill:transparent; stroke:none; animation:none; cursor:pointer"/>
-      ${G.selected === p.id ? `<circle class="selring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r + 7}"/>` : ""}
-      ${EARS(x, y, small ? 0.85 : 1)}
-      ${p.cough ? `<circle class="coughring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r + 3.5).toFixed(1)}" aria-hidden="true"/>` : ""}
-      <circle class="nshadow" cx="${(x + 1.5).toFixed(1)}" cy="${(y + 2.5).toFixed(1)}" r="${r}" aria-hidden="true"/>
-      <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" style="stroke-width:${(1.3 + p.trust*3.2).toFixed(1)}"/>
+      ${G.selected === p.id ? `<circle class="selring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${selR.toFixed(0)}"/>` : ""}
+      ${drBat(x, y, s, {kind, seed: p.id, size, hunch: !!p.cough, drop: begState, cough: !!p.cough, visitor: !!p.visitor})}
       ${lab ? `<text class="${lab.small ? "small" : ""}" x="${lab.x.toFixed(0)}" y="${lab.y.toFixed(0)}">${esc(lab.txt)}</text>` : ""}
-      ${p.visitor ? `<g class="nf-visitor-badge" aria-hidden="true" transform="translate(${(x+r*.8).toFixed(1)} ${(y-r*.8).toFixed(1)})"><rect x="-6" y="-6" width="12" height="12" rx="3"/><text x="0" y="3.5">V</text></g>` : ""}
     </g>`;
+    if(lab) labTop += `<text class="${lab.small ? "small" : ""}" x="${lab.x.toFixed(0)}" y="${lab.y.toFixed(0)}">${esc(lab.txt)}</text>`;
   });
   const many = lay.crowded;
+  /* 12/8 (the leftover sweep): on a crowded dawn a bat drawn later could cover part of an earlier bat's name. The
+     names are drawn once more in one group after every bat, at the same places (aria-hidden copies: each node keeps
+     its own label for the tests and the screen reader). Only on the dawn: the beg wait restyles its labels live. */
+  const labsAbove = many && G.scene === "dawn" && labTop ? `<g class="nf-labtop" aria-hidden="true">${labTop}</g>` : "";
   return `<svg class="wyd-net${many ? " wyd-net-many" : ""}${netPhone() ? " wyd-net-flat" : ""}" viewBox="0 0 ${B.w} ${B.h}" role="img"${many ? ' style="font-size:.82em"' : ""}
-    aria-label="The roost's social network tonight: you at the center, the bats you know on the inner ring and the bats you barely know around them, every one named; ring colour shows who is hungry and line thickness shows your bond. A starving bat may die if nobody feeds her.">
+    aria-label="The roost's network tonight: you in the center, bats you know on the inner ring, the rest around them. Ring color shows who is hungry, line thickness your bond. A starving bat may die if nobody feeds her.">
+    ${drDefs(B)}${drRoost(kind, B)}
     ${pp}${edges}
-    <g class="node you">${EARS(cx, cy, 1.15)}<circle class="nshadow" cx="${cx + 1.5}" cy="${cy + 2.5}" r="17"/><circle cx="${cx}" cy="${cy}" r="17"/><text x="${cx}" y="${cy+4}">YOU</text></g>
-    ${nodes}</svg>
+    <g class="node you">${drBat(cx, cy, DR.you, {kind, size: "nf-you"})}<text x="${cx}" y="${cy + 3}">YOU</text></g>
+    ${nodes}${labsAbove}</svg>
     <p class="wyd-netlegend">${COPY.netLegend}</p>`;
 }
-/* the bat-ear node motif from the approved prototype (two small triangles above the circle) */
+/* the bat-ear node motif from the approved prototype (two small triangles above the circle). Retired from the
+   dawn by the roost picture above (REVAMP 2026-12); kept so the old node can be put back in one line. */
 const EARS = (x, y, s)=>{ s = s || 1; return `<g class="ears" transform="translate(${(+x).toFixed(0)},${(+y).toFixed(0)}) scale(${s})"><path d="M-11,-10 L-6,-22 L-2,-13 Z"/><path d="M11,-10 L6,-22 L2,-13 Z"/></g>`; };
 function traitLine(p){
   const T = TRAITS[p.trait];
@@ -3371,7 +3744,7 @@ function needsStrip(G){
   const list = pr.filter(p=> rank(p) < 9).sort((a, b)=> (rank(a) - rank(b)) || (b.trust - a.trust));
   if(!list.length) return "";
   const word = p=> rank(p) === 0 ? COPY.chipStarvingShort : rank(p) === 1 ? COPY.chipBeggingShort : COPY.chipCough;
-  const chips = list.slice(0, NEEDS_MAX).map(p=> `<button type="button" class="wyd-ptag wyd-needchip${rank(p) === 0 ? " hot" : rank(p) === 2 ? " cough" : " beg"}" data-need="${p.id}">${esc(p.name)} · ${word(p)}${p.cough && rank(p) < 2 ? " · " + COPY.chipCough : ""}</button>`).join("");
+  const chips = list.slice(0, NEEDS_MAX).map(p=> `<button type="button" class="wyd-ptag wyd-needchip${rank(p) === 0 ? " hot" : rank(p) === 2 ? " cough" : " beg"}" data-need="${p.id}" aria-label="${esc(p.name + ": " + stripTags(word(p)) + (p.cough && rank(p) < 2 ? ", " + stripTags(COPY.chipCough) : ""))}">${esc(p.name)}</button>`).join("");
   const more = list.length > NEEDS_MAX ? `<span class="wyd-needmore">${fill(COPY.needsMore, {n: list.length - NEEDS_MAX})}</span>` : "";
   return `<div class="wyd-needs wyd-needs--panel"><span class="gl">${COPY.dawnNeeds}</span>${chips}${more}</div>`;
 }
@@ -3403,6 +3776,10 @@ function partnerPanel(){
   const gCap = groomCapPct(G), vCap = giveCapPct(G);
   const canGroom = !p.groomed && gCap >= SL().step;
   const canShare = canShareBase;   // canStillGive already holds vCap >= giveFloor
+  /* 12/11 (Bryson: "take away the groom option once you have no stamina and if you try make it like the feeding
+     response"): with no groom left, the groom tab works like a blocked Give blood (a tap shows why) and its panel
+     is empty; the open tab moves to Give blood when that one is possible */
+  const groomWhy = p.groomed ? cap(stripTags(COPY.chipGroomed)) : cap(COPY.shareWhyNoStamina);
   // P6a: what this bond is worth tonight under the season's rescue curve, and the contact risk
   /* P37 A6: the line is a FORECAST for the next time you come home empty (the beg after the next hunt),
      so it is conditional on her eating that night, it uses the floor for a roost you have now slept in
@@ -3417,6 +3794,7 @@ function partnerPanel(){
   const gainQ = (BAT.groomQuick.gain*gm*(1-BAT.dimReturns*p.trust)).toFixed(2);
   const gainL = (BAT.groomLong.gain*gm*(1-BAT.dimReturns*p.trust)).toFixed(2);
   if(DAWN_VIEW.pid !== p.id){ DAWN_VIEW.pid = p.id; DAWN_VIEW.kind = "groom"; }
+  if(!canGroom && canShare && DAWN_VIEW.kind === "groom" && !G.lastAct) DAWN_VIEW.kind = "give";   // 12/11: no groom left, so Give blood opens
   const risk = Math.round(catchP(G,p)*100);
   const facts = `<p data-rescue="1" data-p="${rescuePr.toFixed(4)}">${rescueLine}</p>${''}${traitHintLine(p)}`;   // P37 A12: data-p is the test hook (the line lives in a template since P33)
   /* P37: on a tips-on dawn the coach line stands where her status line was (the coach names it, and the web
@@ -3425,14 +3803,15 @@ function partnerPanel(){
   const status = `<div class="nf-risk"><span>${p.shared ? COPY.chipShared : p.starving ? COPY.chipStarving : p.hungry ? COPY.chipBegging : COPY.chipFed}</span>
       ${risk ? `<span class="nf-caution">${fill(COPY.nfRisk,{p:risk})}</span>` : ""}</div>`;
   return `<div class="wyd-partner nf-partner${G.lastAct ? " nf-acted" : ""}">
-    <div class="nf-person"><div><h4>${esc(p.name)}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div>
-      <button type="button" class="nf-about" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${COPY.nfAbout}</button></div>
-    ${coach && !risk ? coach : coach + status}
+    <div class="nf-person"><div><h4><button type="button" class="nf-about nf-namebtn" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${INFO_ICON}${esc(p.name)}</button>${(()=>{ /* 12/11: her statuses beside her name, each in its map color (the visitor tag follows) */
+        const bs = p.shared ? "" : p.starving ? "starving" : p.hungry ? "hungry" : "";
+        return [bs, p.cough ? "cough" : ""].filter(Boolean).map(k=> ` <span class="nf-sttag" style="color:${NF_STATUS[k]}"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>${COPY["nfTag" + cap(k)]}</span>`).join(""); })()}${p.visitor ? ` <span class="nf-visittag" title="${esc(COPY.nfKeyVisitor)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 12V1h1.2v11ZM3.2 1h7.8l-2 2.6 2 2.6H3.2Z"/></svg>${fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))})}</span>` : ""}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div></div>
+    ${coach}   <!-- 12/11 (Bryson): her fed state and illness risk live in her story (the name's i), not under her name -->
     <div class="nf-tabs" role="tablist" aria-label="${esc(COPY.nfChoose)}">
-      <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom">${COPY.slGroomLab}<small>${COPY.nfGroomPurpose}</small></button>
-      <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : "disabled"}>${COPY.slGiveGo}<small>${!canShare ? (p.shared ? COPY.chipShared : shareWhy) : p.starving ? COPY.slGiveGoSave : COPY.nfGivePurpose}</small></button>
+      <button type="button" id="nf-tab-groom" role="tab" aria-controls="nf-panel-groom" data-nf-kind="groom"${canGroom ? "" : ` aria-disabled="true" data-why="${esc(groomWhy)}"`}>${COPY.slGroomLab}</button>
+      <button type="button" id="nf-tab-give" role="tab" aria-controls="nf-panel-give" data-nf-kind="give" ${canShare ? "" : `aria-disabled="true" data-why="${esc(cap(stripTags(p.shared ? COPY.chipShared : shareWhy)))}"`}>${COPY.slGiveGo}</button>
     </div>
-    <div id="nf-panel-groom" role="tabpanel" aria-labelledby="nf-tab-groom">${sliderRow(G,p,"groom",pos.groom,gCap,canGroom,p.groomed ? COPY.chipGroomed : COPY.slNone)}</div>
+    <div id="nf-panel-groom" role="tabpanel" aria-labelledby="nf-tab-groom">${canGroom ? sliderRow(G,p,"groom",pos.groom,gCap,canGroom,p.groomed ? COPY.chipGroomed : COPY.slNone) : ""}</div>
     <div id="nf-panel-give" role="tabpanel" aria-labelledby="nf-tab-give">${sliderRow(G,p,"give",pos.give,vCap,canShare,p.shared ? COPY.chipShared : shareWhy)}
       ${coach ? "" : `<p class="nf-rule">${fill(COPY.nfDonation,{n:Math.max(0,BAT.sharesPerDawn-(G.run.dons||0))})}</p>`}</div>
     ${G.lastAct ? `<p class="nf-feedback" role="status" tabindex="-1">${G.lastAct}</p>` : ""}
@@ -3475,7 +3854,11 @@ function recipMods(G, p, pr){
   return pr;
 }
 /* what a groom of this size buys, in the words the player reads under the bar */
-const nfMetric = (label,value,sign)=> `<span class="nf-metric"><strong>${+value === 0 ? "" : sign}${value}</strong><span>${label}</span></span>`;   // P37 A12: never "-0"
+/* REVAMP 12/8 (visual audit row 15): the readout is ONE summary line ("-50 stamina | +0.11 bond | 35% grooms you back").
+   Each metric keeps its element and its full label; the words in NF_CUT are hidden from sight only (.nf-cut is
+   clipped, not display:none), so the label's text, the screen-reader description and the tests read it unchanged. */
+const NF_CUT = /\s(spent|gained)\b/g;
+const nfMetric = (label,value,sign)=> `<span class="nf-metric"><strong>${+value === 0 ? "" : sign}${value}</strong><span>${String(label).replace(NF_CUT, '<span class="nf-cut"> $1</span>')}</span></span>`;   // P37 A12: never "-0"
 function groomReadout(G, p, f){
   const wm = warmMult(G), gm = eventMult(p, false) * wm * mods(G).groomMult;
   const gain = groomGainAt(f) * gm * (1 - BAT.dimReturns * p.trust);
@@ -3499,8 +3882,93 @@ function giveReadout(G, p, f){
     + (!onPhone() && capped ? `<span class="nf-spill nf-bondcap">${fill(COPY.slGiveBondCap, {mark: giftMarkPct()})}</span>` : "")
     + (!onPhone() && lift > room + 0.05 ? `<span class="nf-spill">${COPY.slGiveSpill}</span>` : "");
 }
+/* REVAMP 12/8 (visual audit row 15): the bar is a feeding line. A small hanging bat at each end of the range (YOU
+   on the left, HER on the right; the roost picture's DR_BAT outline), each hanging from a stub of the thread so
+   the range's track reads as one thread between the two bats. Pictures only (aria-hidden); the range is unchanged. */
+const feedBat = (who, cls)=> `<span class="nf-feed nf-feed-${who}${cls}" aria-hidden="true"><svg viewBox="-60 -28 120 54" focusable="false">`
+  + `<path class="nf-feed-stub" d="M${who === "you" ? "0 -27H60" : "-60 -27H0"}"/><path class="nf-feed-bat" d="${DR_BAT}"/></svg></span>`;
+/* REVAMP 12/8 (visual audit row 15): the amount, drawn live on the roost picture while a bat is picked and her
+   open bar can be spent. Give blood: a row of red drops on the thread from YOU toward her, one drop per GIFT_DROP
+   blood, filling from your end as the bar fills from yours (at a full crop the row reaches her). Groom: a cream
+   thread over her bond thread, thicker and brighter with the amount. Built once per picture, bat and bar; a
+   slider move only toggles classes and two attributes (no layout). Under the bats, aria-hidden, no dice. The
+   action redraws the dawn, and her spent bar is then closed, so the preview is gone before the give or groom
+   stream (emitStream) starts. */
+const GIFT_DROP = 10;   // blood points per drop (BLOOD_MAX 100 = 10 drops)
+const GIFT_SLOTS = BLOOD_MAX / GIFT_DROP;
+function giftPreview(){
+  const svg = document.querySelector("#wyd-scene .wyd-net");
+  if(!svg) return;
+  let g = svg.querySelector(".nf-gift");
+  const p = G.selected !== null ? G.partners[G.selected] : null;
+  const kind = DAWN_VIEW.kind;
+  const r = p && p.alive ? document.getElementById("wyd-" + kind + "range") : null;
+  if(!r || r.disabled){ if(g) g.remove(); return; }
+  const key = p.id + ":" + kind;
+  if(!g || g.dataset.key !== key){
+    if(g) g.remove();
+    const B = netBox(), q = nodePos(p.id), ax = B.cx, ay = B.cy;
+    const dx = q.x - ax, dy = q.y - ay, len = Math.hypot(dx, dy) || 1;
+    g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", "nf-gift nf-gift-" + kind); g.setAttribute("aria-hidden", "true"); g.dataset.key = key;
+    if(kind === "groom"){
+      g.innerHTML = `<line class="nf-gift-thread" x1="${drF(ax)}" y1="${drF(ay)}" x2="${drF(q.x)}" y2="${drF(q.y)}"/>`;
+    } else {
+      /* the drops run between the two bodies: past an ellipse round your bat and one round hers (her drawn scale) */
+      const clear = (hw, hh)=> 1 / Math.max(1e-6, Math.hypot(dx / hw, dy / hh));
+      const sil = svg.querySelector(`.node[data-pid="${p.id}"] .nf-batsil`);
+      const m = sil && /scale\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(sil.getAttribute("transform") || "");
+      const sx = m ? Math.abs(+m[1]) : DR.full, sy = m ? Math.abs(+m[2]) : DR.full;
+      let t0 = clear(DR.w * DR.you * 0.42, DR.h * DR.you * 0.5), t1 = 1 - clear(DR.w * sx * 0.42, DR.h * sy * 0.5);
+      if(t1 - t0 < 0.2){ t0 = 0.3; t1 = 0.7; }
+      const gap = (t1 - t0) * len / GIFT_SLOTS, sz = Math.max(1.2, Math.min(3.6, gap * 0.34));   // upright drops: 2.5 sz wide along a flat thread
+      const d = `M0,${drF(-sz*1.9)} C${drF(sz*1.1)},${drF(-sz*.5)} ${drF(sz*1.25)},${drF(sz*.6)} ${drF(sz*.7)},${drF(sz*1.2)} C${drF(sz*.3)},${drF(sz*1.6)} ${drF(-sz*.3)},${drF(sz*1.6)} ${drF(-sz*.7)},${drF(sz*1.2)} C${drF(-sz*1.25)},${drF(sz*.6)} ${drF(-sz*1.1)},${drF(-sz*.5)} 0,${drF(-sz*1.9)} Z`;
+      let h = "";
+      for(let i = 0; i < GIFT_SLOTS; i++){
+        const t = t0 + (i + 0.5) / GIFT_SLOTS * (t1 - t0);
+        h += `<g class="nf-gift-slot" transform="translate(${drF(ax + dx * t)} ${drF(ay + dy * t - sz * 0.2)})"><path class="nf-gift-drop" d="${d}" style="animation-delay:${(i * 0.14).toFixed(2)}s"/></g>`;
+      }
+      g.innerHTML = h;
+    }
+    svg.insertBefore(g, svg.querySelector(".node.you"));
+  }
+  const f = Math.max(0, Math.min(1, (+r.value) / 100));
+  if(kind === "groom"){
+    const l = g.firstChild;
+    l.setAttribute("stroke-width", (2 + 10 * f).toFixed(2));
+    l.setAttribute("opacity", f > 0 ? (0.55 + 0.45 * f).toFixed(2) : "0");
+  } else {
+    const blood = bp(Math.min(f * BAT.energyCap, G.energy));
+    const n = Math.min(GIFT_SLOTS, Math.ceil(blood / GIFT_DROP - 1e-9));
+    g.dataset.drops = n;
+    [...g.children].forEach((s, i)=> s.classList.toggle("on", i < n));
+  }
+}
 /* one bar: label, live percentage, the range itself, what it buys, and the button that spends it.
    data-* carries the same numbers for the test harness, so it never has to read prose. */
+/* 12/11: her story card. Status tags in their map colors, then five rows (label left, short value right).
+   "Feeds you back" is the rescue forecast in words; her friends are the bats she is closest to (G.pp, the same
+   bonds the faint web on the map draws), never herself. */
+/* 12/11 (Bryson: "make the i in the circle better centered ... maybe use a real icon"): one drawn info icon (a ring, a
+   dot and a stem on a 24 grid, centered by construction) for every (i) */
+const INFO_ICON = `<svg class="nf-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="7.2" r="1.9" fill="currentColor"/><rect x="10.3" y="10.3" width="3.4" height="8" rx="1.5" fill="currentColor"/></svg>`;
+function herCard(G, p){
+  const pr = p.trust < BAT.roosts.rescueMinTrust ? 0 : G.night + 1 <= BAT.youngNights ? 1 : rescueP(G, p.trust);   // the same forecast as the panel's old line
+  const back = pr <= 0 ? COPY.herNotYet : pr >= 0.5 ? COPY.herOften : pr >= 0.2 ? COPY.herSometimes : COPY.herRarely;
+  const bs = p.shared ? "" : p.starving ? "starving" : p.hungry ? "hungry" : "";
+  const tags = [bs, p.cough ? "cough" : "", p.visitor ? "visit" : ""].filter(Boolean).map(k=>
+    `<span class="nf-hc-tag" style="color:${NF_STATUS[k]}">${k === "visit" ? fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))}) : COPY["nfTag" + cap(k)]}</span>`).join("");
+  const pp = (G.pp && G.pp[p.id]) || {};
+  const friends = G.partners.filter(q=> q.alive && q.id !== p.id && (pp[q.id] || 0) > 0.28)
+    .sort((a, c)=> (pp[c.id] || 0) - (pp[a.id] || 0)).slice(0, 3).map(q=> esc(q.name));
+  const row = (k, v)=> `<div class="nf-hc-row"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="nf-hcard">${tags ? `<div class="nf-hc-tags">${tags}</div>` : ""}`
+    + row(COPY.herRowBond, p.trust.toFixed(2))
+    + row(COPY.herRowFed, p.hungry || p.starving ? COPY.herNo : COPY.herYes)
+    + row(COPY.herRowBack, back)
+    + row(COPY.herRowHealth, p.cough ? COPY.nfTagCough : COPY.herHealthy)
+    + row(COPY.herRowFriends, friends.length ? friends.join(", ") : COPY.herNone) + `</div>`;
+}
 function sliderRow(G, p, kind, val, cap, enabled, why){
   const isG = kind === "groom", S = SL();
   const lab = isG ? COPY.slGroomLab : (p.starving ? COPY.slGiveLabSave : COPY.slGiveLab);
@@ -3512,9 +3980,9 @@ function sliderRow(G, p, kind, val, cap, enabled, why){
   const blood = Math.min(val * BAT.energyCap, G.energy);
   return `<div class="wyd-bar ${enabled ? "" : "off"}" data-kind="${kind}" data-pct="${pctI(val)}" data-cap="${pctI(cap)}"${isG ? "" : ` data-blood="${bp(blood)}" data-left="${bp(Math.max(0, G.energy - blood))}" data-bond="${giftBond(G, p, blood).toFixed(4)}" data-mark="${giftMarkPct()}"`}>
     <div class="bar-top"><span class="bar-lab">${isG ? COPY.nfSpendStamina : COPY.nfSpendBlood}</span><span class="bar-lab-s">${shortLab}</span><output class="bar-val" id="wyd-${kind}val" for="wyd-${kind}range">${fill(COPY.slPct, {pct: pctI(val)})}</output></div>
-    <input type="range" class="bar-range" id="wyd-${kind}range" min="0" max="100" step="${pctI(S.step)}" value="${pctI(val)}"
-      style="--cap:${pctI(cap)}%${isG ? "" : `;--markf:${(SL().gainCapBlood / BAT.energyCap).toFixed(4)}`}" data-cap="${pctI(cap)}" aria-valuemax="${pctI(cap)}"
-      ${enabled ? "" : "disabled"} aria-label="${esc(lab)}" aria-describedby="wyd-${kind}sub">
+    ${feedBat("you", "")}<input type="range" class="bar-range" id="wyd-${kind}range" min="0" max="100" step="${pctI(S.step)}" value="${pctI(val)}"
+      style="--cap:${pctI(cap)}%;--capf:${(pctI(cap) / 100).toFixed(2)};--vf:${(pctI(val) / 100).toFixed(2)}${isG ? "" : `;--markf:${(SL().gainCapBlood / BAT.energyCap).toFixed(4)}`}" data-cap="${pctI(cap)}" aria-valuemax="${pctI(cap)}"
+      ${enabled ? "" : "disabled"} aria-label="${esc(lab)}" aria-describedby="wyd-${kind}sub">${feedBat("her", p.starving && !p.shared ? " starving" : "")}${isG || !enabled ? "" : `<span class="nf-fulltag" aria-hidden="true" style="--markf:${(SL().gainCapBlood / BAT.energyCap).toFixed(4)}">${COPY.nfFullTag}</span>`}
     <p class="bar-cap">${enabled ? fill(COPY.nfLimit,{n:pctI(cap)}) : ""}</p>
     <p class="bar-sub" id="wyd-${kind}sub">${sub}</p>
     <button class="btnx ${enabled ? "btnx--solid" : ""}" id="wyd-${kind}go" ${enabled && val > 0 ? "" : "disabled"}>${go}</button>
@@ -3662,7 +4130,7 @@ const SCENE_DAWN = {
     // the who-needs-you strip on a crowded dawn: begging bats as chips that select them
     const needs = present.length >= K.manyAt && owed.length
       ? `<div class="wyd-needs"><span class="gl">${COPY.dawnNeeds}</span>${owed.sort((a,b)=> (b.starving - a.starving) || (b.trust - a.trust)).map(p=>
-          `<button type="button" class="wyd-ptag${p.starving ? " hot" : ""} wyd-needchip" data-need="${p.id}">${esc(p.name)} · ${p.starving ? "starving" : "begging"} · bond ${p.trust.toFixed(2)}</button>`).join("")}</div>`
+          `<button type="button" class="wyd-ptag${p.starving ? " hot" : ""} wyd-needchip" data-need="${p.id}" aria-label="${esc(p.name + ": " + (p.starving ? "starving" : "begging"))}">${esc(p.name)}</button>`).join("")}</div>`
       : "";
     const sel = G.selected !== null ? " wyd-dawn--sel" : "";   // P21 phones: the picked state, for the header trim
     // P32: a friend's meal on the way in was invisible on phones (the roost line is replaced by friendStat there); one chip on both layouts
@@ -3671,10 +4139,10 @@ const SCENE_DAWN = {
       <header class="nf-heading"><div><span>${fill(COPY.nfDawnAt,{n:G.night,roost:esc(roostName(G.myRoost))})}</span><h3>${COPY.dawnHead}</h3></div>
       <button type="button" class="nf-about" id="nf-roost-info">${COPY.nfRoostInfo}</button></header>
       <div class="wyd-roost nf-layout${G.selected !== null ? " wyd-roost--sel" : ""}">
-        <div class="nf-colony">${netSvg()}${ffChip}<button type="button" class="nf-about nf-key-open" id="nf-key-open">${COPY.nfNetworkKey}</button></div>
+        <div class="nf-colony">${netSvg()}${ffChip}<button type="button" class="nf-about nf-key-open" id="nf-key-open"${DR_KEY ? "" : " hidden"}>${COPY.nfNetworkKey}</button></div>
         <div class="nf-action">${partnerPanel()}</div>
       </div>
-      <footer class="nf-footer"><div class="wyd-sleepwarn">${starving.length ? fill(COPY.nfSleepStarving,{names:starving.map(p=>esc(p.name)).join(", ")}) : warn}</div><button class="btnx wyd-clay" id="wyd-sleep">${COPY.sleepBtn}</button></footer>
+      <footer class="nf-footer"><div class="wyd-sleepwarn"></div><button class="btnx wyd-clay" id="wyd-sleep">${COPY.sleepBtn}</button></footer>
       <template id="nf-roost-facts">${roostLine}<p>${fill(COPY.dawnStamina,{n:pctI(staminaFrac(G)),weak:weak.length ? fill(COPY.dawnWeak,{why:weak.join(" and ")}) : ""})}${canGiveTonight(G) ? COPY.dawnGroomShare : COPY.dawnNoShare} ${hyg}</p>${friendStat(G)}</template>
     </div>`;
   },
@@ -3721,11 +4189,13 @@ const SCENE_DAWN = {
       log(`Night ${G.night}: groomed ${p.name} for ${pct}% of the night. Bond ${p.trust.toFixed(2)}.`, "good");
       /* the bar right above already says how much, so the phone shows only what came of it */
       const back = reciprocate(p, groomRecipAt(f, t0));
-      G.lastAct = (onPhone() ? (back.trim() || fill(COPY.slGroomActShort, {name: esc(p.name)}))
-                             : fill(COPY.slGroomAct, {pct: pct, name: esc(p.name)}) + back) + G.deafNote;
+      /* 12/11 (Bryson: "if she grooms you back just make a little happy note ... and also just animate what it does to
+         your bond"): the result line is short; a returned groom is a small note, and the bond counts up in the header */
+      G.lastAct = fill(COPY.slGroomActShort, {name: esc(p.name)}) + G.deafNote;
+      G.bondAnim = {pid: p.id, from: t0, to: p.trust, back: !!back.trim()};
       const beads = Math.max(8, Math.round(BAT.staminaPerNight * f * 14));   // the stream runs as long as the groom does
       sfx("groom", beads*90 + 1100);
-      if(/grooms you back/.test(G.lastAct)) setTimeout(()=> sfx("good"), 1300);
+      if(G.bondAnim.back) setTimeout(()=> sfx("good"), 1300);
       G.fx = {pid: p.id, kind:"groom", n: Math.max(1, Math.min(3, Math.round(f / SL().quickAt)))};
       SLPOS = {pid:null, groom:null, give:null};
       wydSaveRun(G);   // P37 A11: a reload at dawn keeps this groom (the dice are already spent)
@@ -3794,6 +4264,8 @@ const SCENE_DAWN = {
           }
         }
         if(go) go.disabled = !(+r.value > 0);
+        r.style.setProperty("--vf", ((+r.value) / 100).toFixed(2));   // REVAMP 12/8 (audit row 15): the track's filled part
+        giftPreview();   // and the amount on the roost picture
         /* P29: one quiet blip per stop while dragging, and only when the value actually moved */
         if(r.dataset.last !== r.value){
           r.dataset.last = r.value;
@@ -3806,11 +4278,14 @@ const SCENE_DAWN = {
     });
     const showFacts = (id,title)=> popup({kind:"nf-facts",title:esc(title),body:document.getElementById(id).innerHTML});
     const about = document.getElementById("nf-about");
-    if(about) about.onclick = ()=> popup({kind:"nf-facts",title:esc(p.name),body:document.getElementById("nf-facts").innerHTML + document.getElementById("nf-roost-facts").innerHTML + (onPhone() ? nfNetworkKey() : "")});
+    /* 12/11 (Bryson: "simplify all of this text wayyy down and also make it more uniform"): her story is one card,
+       the same rows for every bat (herCard); nothing about you, no percentages */
+    if(about) about.onclick = ()=> popup({kind:"nf-facts",title:esc(p.name),body:herCard(G, p)});
     document.getElementById("nf-key-open").onclick = ()=> popup({kind:"nf-key",title:COPY.nfNetworkKey,body:nfNetworkKey()});
     document.getElementById("nf-roost-info").onclick = ()=> showFacts("nf-roost-facts",roostName(G.myRoost));
     const choose = (kind,focus,receipt=false)=>{
-      if(document.getElementById("nf-tab-"+kind)?.disabled && !receipt) kind="groom";
+      const off = t=> !!t && (t.disabled || t.getAttribute("aria-disabled") === "true");
+      if(off(document.getElementById("nf-tab-"+kind)) && !receipt){ const other = kind === "groom" ? "give" : "groom"; if(!off(document.getElementById("nf-tab-"+other))) kind = other; else if(DAWN_VIEW.kind && DAWN_VIEW.kind !== kind) return; }   /* 12/11: both shut: a key or tap never opens a shut panel */   // 12/11: either tab can be the blocked one
       DAWN_VIEW.kind = kind;
       ["groom","give"].forEach(k=>{
         const tab=document.getElementById("nf-tab-"+k),panel=document.getElementById("nf-panel-"+k);
@@ -3818,12 +4293,41 @@ const SCENE_DAWN = {
         tab.setAttribute("aria-selected",String(k===kind));tab.tabIndex=!tab.disabled && (k===kind || document.getElementById("nf-tab-"+kind)?.disabled)?0:-1;panel.hidden=k!==kind;
         if(k===kind && focus){if(tab.disabled)document.querySelector(".nf-feedback")?.focus({preventScroll:true});else tab.focus({preventScroll:true});}
       });
+      giftPreview();   // REVAMP 12/8 (audit row 15): the roost picture shows the open bar's amount
     };
     document.querySelectorAll("[data-nf-kind]").forEach(tab=>{
-      tab.onclick=()=>choose(tab.dataset.nfKind,false);
+      tab.onclick=()=>{
+        /* 12/11: Give blood is never greyed out with a reason under it; a tap when it is not possible shows a small note */
+        if(tab.getAttribute("aria-disabled") === "true"){ const old = tab.parentNode.querySelector(".nf-whynote"); if(old) old.remove();
+          const n = document.createElement("span"); n.className = "nf-whynote"; n.setAttribute("role", "status"); n.textContent = tab.dataset.why || "";
+          if(tab.dataset.nfKind === "groom"){ n.style.left = "0"; n.style.right = "auto"; }   // under the tab that was tapped
+          tab.parentNode.appendChild(n); setTimeout(()=> n.remove(), 2200); sfx("click"); return; }
+        choose(tab.dataset.nfKind,false); };
       tab.onkeydown=e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();choose(e.key==="Home"?"groom":e.key==="End"?"give":DAWN_VIEW.kind==="groom"?"give":"groom",true);}};
     });
     choose(DAWN_VIEW.kind,!!G.lastAct,!!G.lastAct);
+    /* 12/11: the bond counts up after a groom (a glow only under reduced motion); a returned groom gets a small note */
+    if(G.bondAnim && G.selected === G.bondAnim.pid){
+      const A = G.bondAnim, el = document.querySelector("#wyd-scene .nf-partner .nf-bond"), person = document.querySelector("#wyd-scene .nf-partner .nf-person");
+      if(el){ el.classList.add("nf-bond-up");
+        if(!reduceMotion()){ const t0 = performance.now(), D = 900; el.textContent = fill(COPY.bondLabel, {trust: A.from.toFixed(2)});
+          const step = ()=>{ const k = Math.min(1, (performance.now() - t0) / D), v = A.from + (A.to - A.from) * (1 - Math.pow(1 - k, 3));
+            el.textContent = fill(COPY.bondLabel, {trust: v.toFixed(2)}); if(k < 1 && el.isConnected) raf(step); };
+          raf(step); }
+        setTimeout(()=> el.classList.remove("nf-bond-up"), 1800); }
+      if(A.back && person){ const n = document.createElement("span"); n.className = "nf-backnote"; n.setAttribute("role", "status");
+        /* 12/11 (Bryson: "a little more exciting"): the note springs in, small hearts float up from it, and her bat
+           in the roost does a quick happy wiggle; under reduced motion a plain fade (nf-skin.css section 26) */
+        n.innerHTML = esc(fill(COPY.groomBackNote, {name: G.partners[A.pid].name}))
+          + [0,1,2,3,4].map(i=> `<span class="nf-ico nf-backheart" data-i="heart" aria-hidden="true" style="--hx:${[-90,-45,0,45,90][i]}px;--hd:${i * 110}ms"></span>`).join("");
+        /* 12/11 (Bryson: "centered and bigger on the screen so you cant miss it"): the note sits in the middle of the
+           screen; a tap closes it early, and it never blocks the page for more than its 2.6 s */
+        n.classList.add("nf-backnote--big"); n.addEventListener("click", ()=> n.remove());
+        (document.querySelector(".gpage.theme-bat") || person).appendChild(n); setTimeout(()=> n.remove(), 2600);
+        const node = document.querySelector(`#wyd-scene .node[data-pid="${A.pid}"]`);
+        if(node){ node.classList.add("nf-wiggle"); setTimeout(()=> node.classList.remove("nf-wiggle"), 900); } }
+    }
+    G.bondAnim = null;
     fitNet();   // P37: before the streams start, so they fly over the web at its final size
     if(G.fx){ runFx(G.fx); G.fx = null; }
   },
@@ -3926,7 +4430,7 @@ function sleepApply(G){
       if(q.id===p.id || !q.alive || !q.fed) continue;
       if(roll() < Math.min(BAT.rescueCap, BAT.rescueBase + BAT.rescueSlope*G.pp[p.id][q.id])){
         rescued = true;
-        if(p.present){ log(`Night ${G.night}: ${q.name} fed ${p.name}, a near thing.`, "good"); saved.push({by: q.name, name: p.name}); }
+        if(p.present){ log(`Night ${G.night}: ${q.name} fed ${p.name} just in time.`, "good"); saved.push({by: q.name, name: p.name}); }
         break;
       }
     }
@@ -3987,13 +4491,42 @@ function badgesFor(G){
   if(G.ledger.dispWins >= BAT.badges.rank) out.push({key:"rank", label:COPY.badges.rank});
   return out;
 }
+/* revamp 12/8 (visual audit row 17): the ten nights as the game recorded them, for the end card's moon marks.
+   Read only. The run record in G (G.rlog, bat-log.js) keeps one night summary per night ("ns": fed, the name of
+   the bat who fed you) and one sleep snapshot per dawn ("sl": who was alive). A friend lost: each hollow resident
+   in G.deaths, dated by the first snapshot that shows her dead. A starving bat dies after that dawn's snapshot, so
+   that is the night before, unless a killing event (hunters, the big storm) landed on the snapshot's night. With
+   no later snapshot, the death is G.lastDeathNight. States: fed, saved (unfed, a friend fed you), hungry (unfed,
+   on your own blood), starved (your last night), none (a night you did not reach), unknown (no summary kept). */
+function nightMarks(G){
+  const ev = (G.rlog && G.rlog.ev) || [], ns = {}, sl = [];
+  ev.forEach(e=>{ if(e.k === "ns") ns[e.n] = e; else if(e.k === "sl") sl.push(e); });
+  const killed = k=> (G.events || []).some(v=> v.fired && v.night === k && (v.key === "hunters" || v.key === "bigstorm"));
+  const lost = {};
+  (G.deaths || []).forEach(name=>{
+    const p = G.partners.find(q=> q.name === name && !q.alive); if(!p) return;
+    const s = sl.find(e=> (e.pt || []).some(t=> t[0] === p.id && t[1] === 0));
+    const k = s ? (killed(s.n) || s.n <= 1 ? s.n : s.n - 1) : (G.lastDeathNight || 0);
+    if(k >= 1 && k <= BAT.nights) (lost[k] = lost[k] || []).push(name);
+  });
+  const out = [];
+  for(let k = 1; k <= BAT.nights; k++){
+    const e = ns[k];
+    const state = k > G.night ? "none" : (!G.alive && k === G.night) ? "starved" : !e ? "unknown" : e.fed ? "fed" : e.sav ? "saved" : "hungry";
+    out.push({n: k, state, lost: k <= G.night ? (lost[k] || []) : []});
+  }
+  return out;
+}
+/* the seal's icon from the silhouette set (nf-icons.svg), by badge or achievement key */
+const SEAL_ICON = {survivor:"moon-full", fullRoost:"bat", bonded:"heart", connector:"dots", rank:"bat-angry",
+  firstNight:"dawn", night5:"moon-half", far:"cow", primeSolo:"blood", cofeed:"bull", stormFed:"rain", firstShare:"blood",
+  lifesaver:"plus", saved:"heart", lookedAfter:"heart", explorer:"wind", homebody:"pup", fever:"fever",
+  scarred:"wound", forgiveness:"bat-angry", patience:"dots", ghost:"moon-crescent", struckTwice:"skull"};
 function batEnd(){
   let score = Math.round(G.score), verdict;
   if(G.night > BAT.rampNights) tipsGraduate();   // P37: past the teaching nights, the next run starts without tips
   const alive = realBonds(G);
   const bonds = alive.reduce((a,p)=>a+p.trust,0);
-  const saved = G.partners.filter(p=>p.youSaved).map(p=>p.name);
-  const saviors = G.partners.filter(p=>p.fedYou).map(p=>p.name);
   const badges = badgesFor(G);
   // P6a achievements that land at the season's end
   if(G.alive){
@@ -4027,63 +4560,77 @@ function batEnd(){
       {key:"blood", label: fill(COPY.endLineBlood, {n: bp(bloodLeft), cap: BLOOD_MAX}), pts: pBlood},
       {key:"roost", label: pRoost ? COPY.endLineRoost : COPY.endLineNoRoost, pts: pRoost},
     ];
-    const bits = [];
-    if(saved.length) bits.push(fill(COPY.endBitSaved, {names: saved.join(" and ")}));
-    if(saviors.length) bits.push(fill(COPY.endBitSaviors, {names: saviors.join(" and ")}));
-    if(G.ledger.dispWins) bits.push(fill(COPY.endBitRank, {n: G.ledger.dispWins, s: G.ledger.dispWins>1?"s":""}));
-    if(G.ledger.roostsSlept > 1) bits.push(fill(COPY.endBitRoosts, {n: G.ledger.roostsSlept, total: G.roosts.length}));
-    bits.push(G.deaths.length === 0 ? COPY.fullRoostLine : fill(COPY.endLostLine, {names: G.deaths.join(" and ")}));
-    verdict = `${COPY.seasonEnd} ${fill(COPY.endSurvived, {nights: BAT.nights})} ${fill(COPY.endAlong, {bits: bits.filter(Boolean).join("; ")})} ${fill(COPY.endAvg, {avg: (bonds/Math.max(1,alive.length)).toFixed(2)})} ${COPY.endReal}`;
+    /* revamp 12/8 (visual audit row 17): the verdict is two sentences at most, the ones that carry the result.
+       Dropped from the shown text: seasonEnd, endAlong (with its endBit* parts, fullRoostLine and endLostLine),
+       endReal, badgesLine and badgeRankLine. The ten night marks show the lost friends and the seals the badges. */
+    verdict = `${fill(COPY.endSurvived, {nights: BAT.nights})} ${fill(COPY.endAvg, {avg: (bonds/Math.max(1,alive.length)).toFixed(2)})}`;
   } else {
     G.endLines = [{key:"nights", label: COPY.endLineNights, pts: Math.round(score)}];
     const tried = G.run && G.run.tried && G.run.tried.length ? " " + fill(COPY.deathTried, {names: G.run.tried.join(" and ")}) : "";
-    const dawns = Math.max(1, G.night - 1), diceDeath = G.ledger.grooms >= dawns && G.night <= 5;   // P32: groomed on every dawn and still died early: the dice, not the bonds
-    verdict = fill(COPY.deathVerdict, {night: G.night, storm: G.cond && G.cond.key === "storm" ? COPY.deathStorm : "", roost: roostName(G.myRoost), tried})
-      + (saved.length ? fill(COPY.deathSaved, {names: saved.join(" and ")}) : "") + (diceDeath ? COPY.deathAdviceDice : COPY.deathAdvice);
+    /* revamp 12/8: deathSaved, deathAdvice and deathAdviceDice are dropped from the shown text (two lines at most) */
+    verdict = fill(COPY.deathVerdict, {night: G.night, storm: G.cond && G.cond.key === "storm" ? COPY.deathStorm : "", roost: roostName(G.myRoost), tried});
   }
-  if(badges.length) verdict += fill(COPY.badgesLine, {list: badges.map(b=> b.label).join(", ")});
-  if(badges.some(b=> b.key === "rank")) verdict += ` ${COPY.badgeRankLine}`;
   verdict = verdict.replace(/\s+/g, " ").trim();
   if(window.WydLog) WydLog.end(G, score, badges);
   sfx(G.alive ? "great" : "bad");
   wydEnd({score, verdict, nights: G.night});
-  // the same badges as chips (wyd-core writes the verdict with textContent, ruling 29)
+  /* revamp 12/8 (visual audit row 17): the end card as a season bill. The score is the hero (it counts up and
+     lands with one stamp), the ten nights sit under it as ten moon marks, the badges and this run's achievements
+     are round seals (each once), the ledger folds away. Every word is the engine's (bat-copy.js). */
   const card = document.querySelector("#wyd-end .wyd-endcard");
   if(card){
-    const old = card.querySelector(".wyd-badges"); if(old) old.remove();
-    if(badges.length){
-      const div = document.createElement("div");
-      div.className = "wyd-badges";
-      div.setAttribute("aria-label", "Badges earned this season");
-      div.innerHTML = badges.map(b=> `<span class="wyd-badge wyd-badge-${b.key}${b.good ? " good" : ""}">${esc(b.label)}</span>`).join("");
-      const v = card.querySelector("#wyd-e-verdict");
-      if(v) v.insertAdjacentElement("afterend", div); else card.appendChild(div);
-    }
-    // P6a: the achievements this run unlocked, and the browser's tally
-    const oldA = card.querySelector(".wyd-achrow"); if(oldA) oldA.remove();
+    const endEl0 = document.getElementById("wyd-end");
+    if(endEl0) endEl0.dataset.end = G.alive ? "survived" : "starved";
+    card.querySelectorAll(".wyd-badges, .wyd-achrow, .nf-nights").forEach(e=> e.remove());
+    // 1. the ten nights, under the score
+    const scoreEl = card.querySelector("#wyd-e-score");
+    const marks = document.createElement("ol");
+    marks.className = "nf-nights";
+    marks.innerHTML = nightMarks(G).map(m=>{
+      const word = fill(COPY.evHeader, {night: m.n});
+      let say = m.state === "starved" ? COPY.deathVerdict.split("{night}")[0] + m.n
+        : m.state === "fed" ? `${word}, ${COPY.rollFed}` : m.state === "saved" ? `${word}, ${COPY.rescueHead}`
+        : m.state === "hungry" ? `${word}, ${COPY.emptyHead}` : word;
+      if(m.lost.length) say += "; " + fill(COPY.endLostLine, {names: m.lost.join(" and ")});
+      return `<li class="nf-night" data-n="${m.n}" data-state="${m.state}"${m.lost.length ? ` data-lost="${m.lost.length}"` : ""} title="${esc(say)}" style="--k:${m.n - 1}">`
+        + `<span class="nf-moon" aria-hidden="true"></span>${m.lost.length ? `<span class="nf-lost" aria-hidden="true">☠</span>` : ""}`
+        + `<span class="nf-nn" aria-hidden="true">${m.n}</span><span class="nf-vh">${esc(say)}</span></li>`;
+    }).join("");
+    if(scoreEl) scoreEl.insertAdjacentElement("afterend", marks); else card.appendChild(marks);
+    // 2. the seals: this season's badges, then the achievements this run unlocked for the first time, each key once
+    // (the badge and the achievement of the same key were two boxes before: "Full Roost" twice)
     const have = achLoad(), n = Object.keys(have).filter(k=> ACHIEVEMENTS.some(a=> a.key === k)).length;
     const got = (G.achNew || []).map(k=> ACHIEVEMENTS.find(a=> a.key === k)).filter(Boolean);
-    const row = document.createElement("div");
-    row.className = "wyd-achrow";
-    row.innerHTML = `<span class="gl">${got.length ? "Unlocked this run" : "Achievements"}</span>${
-      got.map(a=> `<span class="wyd-badge wyd-ach-chip${a.secret ? " secret" : ""}" title="${esc(a.desc)}">${esc(a.label)}</span>`).join("")}
-      <span class="wyd-achtally">${n} of ${ACHIEVEMENTS.length}</span>`;
-    const anchor = card.querySelector(".wyd-badges") || card.querySelector("#wyd-e-verdict");
-    if(anchor) anchor.insertAdjacentElement("afterend", row); else card.appendChild(row);
+    const seen = new Set(), seals = [];
+    badges.forEach(b=>{ if(seen.has(b.key)) return; seen.add(b.key); const a = ACHIEVEMENTS.find(x=> x.key === b.key); seals.push({key: b.key, label: b.label, badge: true, desc: a ? a.desc : ""}); });
+    got.forEach(a=>{ if(seen.has(a.key)) return; seen.add(a.key); seals.push({key: a.key, label: a.label, badge: false, desc: a.desc}); });
+    const ROT = [-5, 3, -2, 4, -3, 2];
+    let row = null;
+    if(seals.length){
+      row = document.createElement("div");
+      row.className = "wyd-badges nf-seals";
+      row.setAttribute("aria-label", "Badges earned this season");
+      row.innerHTML = seals.map((s, i)=> `<span class="nf-seal ${s.badge ? `wyd-badge wyd-badge-${s.key}` : "wyd-ach-chip"}"${s.desc ? ` title="${esc(s.desc)}"` : ""} style="--k:${i};--r:${ROT[i % ROT.length]}deg">`
+        + `<i class="nf-seal-ico" aria-hidden="true"><span class="nf-ico" data-i="${SEAL_ICON[s.key] || "star"}"></span></i><span class="nf-seal-n">${esc(s.label)}</span></span>`).join("")
+        + `<span class="wyd-achtally">${n} of ${ACHIEVEMENTS.length}</span>`;
+      const v = card.querySelector(".wyd-notice") || card.querySelector("#wyd-e-verdict");
+      if(v) v.insertAdjacentElement("afterend", row); else card.appendChild(row);
+    }
+    if(scoreEl) countUp(scoreEl, 0, 700, 80, true);   // 80 + 700 + the 340 ms stamp: landed inside 1.2 s
     // P32: the end card is the site's hook, so it points at the rest of the site and can be shared
     const oldK = card.querySelector(".wyd-endlinks"); if(oldK) oldK.remove();
     const links = document.createElement("div");
     links.className = "wyd-endlinks";
     const shareTxt = fill(G.alive ? COPY.shareText : COPY.shareTextDead, {nights: G.night, score: score, url: location.origin + location.pathname});
-    links.innerHTML = `<span class="gl">${esc(COPY.endLinksLead)}</span>
-      <a class="btnx" href="learn-bat.html">${esc(COPY.endLinkScience)}</a>
-      <a class="btnx" href="photography.html">${esc(COPY.endLinkPhotos)}</a>
-      <a class="btnx" href="research.html">${esc(COPY.endLinkResearch)}</a>
-      <button type="button" class="btnx wyd-share" id="wyd-share">${esc(COPY.shareBtn)}</button>`;
+    links.innerHTML = `<a class="btnx" href="learn-bat.html">${esc(COPY.endLinkScience)}</a>
+      <a class="btnx" href="research.html">${esc(COPY.endLinkResearch)}</a>`;   /* 12/11 (Bryson): only these two links on the end card */
     const post = card.querySelector(".wyd-postrow");
     if(post) post.insertAdjacentElement("afterend", links); else card.appendChild(links);
+    /* revamp 12/8: the CC BY credit of the bat model, last and quiet, below everything the fit tests ask for */
+    const oldC = card.querySelector(".wyd-credit"); if(oldC) oldC.remove();
+    const cred = document.createElement("p"); cred.className = "wyd-credit"; cred.innerHTML = COPY.creditModel; card.appendChild(cred);
     const sb = links.querySelector("#wyd-share");
-    sb.onclick = async ()=>{
+    if(sb) sb.onclick = async ()=>{
       try{
         if(navigator.share){ await navigator.share({text: shareTxt}); return; }
         await navigator.clipboard.writeText(shareTxt);
@@ -4091,18 +4638,23 @@ function batEnd(){
       }catch(e){ try{ await navigator.clipboard.writeText(shareTxt); sb.textContent = COPY.shareCopied; }catch(e2){} }
     };
     // P10: the ledger, so a player can see what two real friends and a full crop were worth
+    // revamp 12/8: folded under its own heading (a <details>: no script, keyboard and screen readers as usual)
     const oldL = card.querySelector(".wyd-ledger"); if(oldL) oldL.remove();
     if(G.endLines && G.endLines.length){
-      const led = document.createElement("div");
+      const led = document.createElement("details");
       led.className = "wyd-ledger";
-      led.innerHTML = `<span class="gl">${COPY.endLedgerHead}</span>`
+      led.innerHTML = `<summary class="gl">${COPY.endLedgerHead}</summary>`
         + G.endLines.map(l=> `<div class="wyd-ledline" data-line="${l.key}"><span>${l.label}</span><b>+${l.pts}</b></div>`).join("")
         + `<div class="wyd-ledline wyd-ledtotal" data-line="total"><span>${COPY.endLedgerTotal}</span><b>${score}</b></div>`;
-      row.insertAdjacentElement("afterend", led);
+      const at = row || card.querySelector(".wyd-notice");
+      if(at) at.insertAdjacentElement("afterend", led); else card.appendChild(led);
     }
   }
   /* P37: wydEnd centres the card, which on a short screen puts its top (the score and the verdict)
      above the fold. Its first screen is the score, the verdict and Play again, so it starts at the top. */
+  /* 12/10: Play again is the main (cream) button on the end card; Post to leaderboard steps back to the plain one */
+  { const again = document.getElementById("wyd-e-again"), post = document.getElementById("wyd-e-post");
+    if(again) again.classList.add("btnx--solid"); if(post) post.classList.remove("btnx--solid"); }
   const endEl = document.getElementById("wyd-end");
   if(endEl){ const top = ()=>{ try{ endEl.scrollIntoView({block:"start", behavior:"auto"}); }catch(e){} }; top(); requestAnimationFrame(top); }
 }

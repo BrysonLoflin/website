@@ -1,0 +1,1201 @@
+/* nf-skin.css: the Cut Moon skin (revamp 2026-12, phase 3); loaded after wyd.css so it overrides it.
+   Art direction "Cut Moon" (Bryson, 2026-12-08): a shadow-puppet diorama in three inks only.
+     night ink #0b1221, moon cream #ece6d6, blood red #c6303c.
+   What this file does (paint only: no sizes that the fit tests own, no words, no DOM; section 10, the title
+   card, is the one exception and owns the title's layout):
+     1. Primary buttons are a moon-cream paper tab with ink text and one clipped corner. Danger and
+        "fly home" actions are blood red. Mint green is gone from every button, chip and box; it stays
+        ONLY on the bond threads of the dawn network. Amber is gone from labels, the score and badges.
+     2. The HUD and the text area under the stage are flat night ink: no paper grain, no shadow, no
+        outlined box. A thin cream rule separates each from the stage. Paper stays on the stage and
+        on the moment cards (popups, the end card).
+     3. Chips, cards and ghost buttons lose their outlines: flat fills, spacing and type weight.
+     4. The small tracked labels are calmer: less letter-spacing, cream at reduced strength.
+     5. ONE condensed display face (--nf-display, Oswald 700, linked in play-bat.qmd) for big
+        moments only: popup titles, the end-card score, the choice verbs, the stage caption and the
+        cream tab. Story text stays Newsreader, numbers stay Archivo Narrow.
+     6. The HUD: blood is the strongest meter (red, full-strength label); stamina and mites are quieter.
+   Contrast (WCAG AA, 4.5:1 for small text): ink on cream 15.0; cream on ink 15.0; label cream at 62%
+   on ink about 6.2; light cream #fbf8f1 on blood red 5.1 (plain cream on red is 4.3, so red buttons
+   carry the lighter cream). Every rule is scoped under .gpage.theme-bat (the popup lives inside it). */
+
+/* 0. The three inks and the display face ---- */
+.gpage.theme-bat{
+  --nf-ink:#0b1221; --nf-cream:#ece6d6; --nf-red:#c6303c;
+  --nf-cream-hi:#fbf8f1;                     /* text on blood red: plain cream is 4.3:1 there, this is 5.1:1 */
+  --nf-cream-2:rgba(236,230,214,.78);        /* secondary text */
+  --nf-cream-lab:rgba(236,230,214,.62);      /* small labels: about 6.2:1 on ink */
+  --nf-fill:rgba(236,230,214,.07);           /* a flat cut of paper in place of an outlined box */
+  --nf-fill-2:rgba(236,230,214,.13);         /* the same, hovered or picked */
+  --nf-rule:rgba(236,230,214,.9);            /* the thin cream rule */
+  --nf-bond:#73c7a3;                         /* green: ONLY the bond threads of the dawn network */
+  --nf-cough:#e9b06a;                        /* the network's cough ring keeps its hue until phase 5 draws it as a pose */
+  --nf-display:"Oswald", "Archivo Narrow", "Archivo", sans-serif;
+  --nf-clip:polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);   /* the paper tab's one clipped corner */
+  /* the old green and amber tokens now point at the inks, so every generic rule follows */
+  --g-good:var(--nf-cream); --g-warm:var(--nf-cream); --g-on-good:var(--nf-ink);
+  --g-glow:transparent; --g-glow-good:transparent; --g-glow-warm:transparent;
+}
+
+/* 1. Buttons ---- */
+/* the primary action: a moon-cream paper tab, ink text, one clipped corner, no shadow, no glow */
+.gpage.theme-bat .btnx--solid, .gpage.theme-bat .g-start, .gpage.theme-bat .g-resume{
+  background:var(--nf-cream); border-color:var(--nf-cream); color:var(--nf-ink); border-radius:0;
+  box-shadow:none; filter:none; -webkit-clip-path:var(--nf-clip); clip-path:var(--nf-clip);
+  font-family:var(--nf-display); font-weight:700; font-size:.9rem; letter-spacing:.07em; line-height:.95; }
+.gpage.theme-bat .btnx--solid:hover, .gpage.theme-bat .g-start:hover, .gpage.theme-bat .g-resume:hover{
+  background:#fffaf0; border-color:#fffaf0; filter:none; box-shadow:none; }
+.gpage.theme-bat .btnx--solid:active, .gpage.theme-bat .g-start:active{ box-shadow:none; transform:translateY(1px); }
+/* a clip-path cuts an outside outline: focus draws inside the tab */
+.gpage.theme-bat .btnx--solid:focus-visible, .gpage.theme-bat .g-start:focus-visible, .gpage.theme-bat .btnx.wyd-clay:focus-visible{
+  outline:2px solid var(--nf-ink); outline-offset:-5px; }
+.gpage.theme-bat .btnx--solid .sub{ font-family:var(--f-ui); line-height:1.3; letter-spacing:.03em; }
+/* a primary you cannot take yet: a faint cut of paper, no outline */
+.gpage.theme-bat .btnx--solid[disabled]{ background:var(--nf-fill); border-color:transparent; color:var(--nf-cream-lab); box-shadow:none; }
+/* the title's Begin button keeps its size; only its paint and face change */
+.gpage.theme-bat .g-start{ font-size:1.12rem; letter-spacing:.06em; line-height:1; }
+/* danger and flying home: blood red, the same tab */
+.gpage.theme-bat .btnx.wyd-clay{ background:var(--nf-red); border-color:var(--nf-red); color:var(--nf-cream-hi); border-radius:0;
+  box-shadow:none; -webkit-clip-path:var(--nf-clip); clip-path:var(--nf-clip); }
+.gpage.theme-bat .btnx.wyd-clay{ font-family:var(--nf-display); font-weight:700; font-size:.9rem; letter-spacing:.07em; line-height:.95; }
+.gpage.theme-bat .btnx.wyd-clay .sub{ font-family:var(--f-ui); line-height:1.3; letter-spacing:.03em; }
+.gpage.theme-bat .btnx.wyd-clay:hover{ background:#d63a46; border-color:#d63a46; color:var(--nf-cream-hi); }
+.gpage.theme-bat .btnx.wyd-clay .nf-ico{ background-color:currentColor; }
+.gpage.theme-bat .btnx.wyd-clay:focus-visible{ outline-color:var(--nf-cream-hi); }
+/* the dawn gift's red Give button follows the red tab */
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .btnx--solid{ background:var(--nf-red); border-color:var(--nf-red); color:var(--nf-cream-hi); box-shadow:none; }
+/* every other button: a flat cut of paper, no outline, no shadow */
+.gpage.theme-bat .btnx{ border-color:transparent; box-shadow:none; border-radius:0; }
+.gpage.theme-bat .btnx:where(:not(.btnx--solid):not(.wyd-clay)){ background:var(--nf-fill); color:var(--nf-cream); }
+.gpage.theme-bat .btnx:where(:not(.btnx--solid):not(.wyd-clay)):hover{ background:var(--nf-fill-2); border-color:transparent; box-shadow:none; }
+.gpage.theme-bat .btnx:focus-visible{ outline:2px solid var(--nf-cream); outline-offset:2px; }
+.gpage.theme-bat .btnx.wyd-savebtn:not(:disabled){ box-shadow:inset 3px 0 0 var(--nf-red); }
+/* the choice verbs (dusk, standoff): the verb in the display face, the odds in quiet cream */
+.gpage.theme-bat .btnx.wyd-verb, .gpage.theme-bat .btnx.wyd-verb.join, .gpage.theme-bat .btnx.wyd-verb.displace, .gpage.theme-bat .btnx.wyd-verb.wait{
+  background:var(--nf-fill); border-color:transparent; color:var(--nf-cream); box-shadow:none; }
+.gpage.theme-bat .btnx.wyd-verb.leave{ background:transparent; border-color:transparent; color:var(--nf-cream-2); }
+.gpage.theme-bat .btnx.wyd-verb:hover, .gpage.theme-bat .btnx.wyd-verb:focus-visible{ background:var(--nf-fill-2); box-shadow:none; filter:none; }
+.gpage.theme-bat .wyd-verb .lbl{ font-family:var(--nf-display); font-weight:700; font-size:1.06rem; letter-spacing:.05em; line-height:1.05; }
+.gpage.theme-bat .wyd-verb .sub{ color:var(--nf-cream-2); }
+.gpage.theme-bat .wyd-verb .wyd-meter-win .gl, .gpage.theme-bat .wyd-meter-getin .gl{ color:var(--nf-cream-lab); letter-spacing:.06em; }
+.gpage.theme-bat .wyd-winbar, .gpage.theme-bat .wyd-riskbar{ background:rgba(236,230,214,.12); border-color:transparent; }
+.gpage.theme-bat .wyd-winbar b{ background:var(--nf-cream); }
+/* the hunt choices at dusk */
+.gpage.theme-bat .btnx.wyd-huntopt{ animation:none; }
+/* the wing-off bar: see section 12 (12/8: ink track, cream rule, blood-red zone, a bat marker) */
+.gpage.theme-bat .wyd-wingoff.wo-bad .wyd-woout{ color:#ef7b85; }
+.gpage.theme-bat .wyd-wingoff.wo-bad .wyd-womark{ background:var(--nf-red); }
+
+/* 2. Panels: the HUD and the text band are flat ink; the stage is the lit paper ---- */
+.gpage.theme-bat .wyd-ghud{ background:transparent; background-image:none; box-shadow:none; border-radius:0;
+  border-color:transparent; border-bottom-color:var(--nf-rule); }
+.gpage.theme-bat .wyd-scene, .gpage.theme-bat .wyd-scene:has(.nf-dawn){ background:transparent; background-image:none; box-shadow:none;
+  border-radius:0; border-color:transparent; border-top-color:var(--nf-rule); }
+/* no stage between the HUD and the text band (the dawn): one rule, not two */
+.gpage.theme-bat #wyd-stagehost[hidden] + .wyd-scene, .gpage.theme-bat .wyd-hud + .wyd-scene{ border-top-color:transparent; }
+.gpage.theme-bat .wyd-log{ background:transparent; background-image:none; box-shadow:none; border-color:transparent; border-top-color:rgba(236,230,214,.3); }
+.gpage.theme-bat .wyd-stage{ border-radius:0; border-color:var(--nf-ink); }   /* ink, not transparent: a clear border shows the stage's lighter fill as a thin line */
+/* the moment cards keep their paper, but no outlined edge and no glow */
+.gpage.theme-bat .wyd-modal__card, .gpage.theme-bat .wyd-endcard{ border-color:transparent; border-radius:0;
+  box-shadow:0 2px 0 rgba(2,5,12,.55), 0 26px 50px -24px rgba(0,0,0,.9); }
+/* the cards inside the text band: flat, no grain, no outline */
+.gpage.theme-bat .wyd-intel, .gpage.theme-bat .wyd-partner{ background-color:var(--nf-fill); background-image:none; border-color:transparent; box-shadow:none; border-radius:0; }
+.gpage.theme-bat .wyd-intel:has(.empty){ background-color:transparent; }   /* "Size up an animal": one line of text, not a box */
+.gpage.theme-bat .wyd-intel.wyd-desperate{ background-color:rgba(198,48,60,.12); border-color:transparent; }
+.gpage.theme-bat .nf-action .wyd-partner{ background:none; }
+.gpage.theme-bat .wyd-reallife{ background:transparent; border-left-color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-reallife .gl, .gpage.theme-bat .wyd-reallife h4{ color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-event, .gpage.theme-bat .wyd-grief{ background:transparent; }
+.gpage.theme-bat .wyd-grief.wyd-hazard, .gpage.theme-bat .wyd-event{ border-left-color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-saved{ border-left-color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-coach{ background:rgba(236,230,214,.05); border-left-color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-outcome{ border-top-color:rgba(236,230,214,.18); }
+/* the roost cards: flat cuts of paper; the picked one gets a cream edge mark, not a glowing outline */
+.gpage.theme-bat .wyd-roostcard, .gpage.theme-bat .wyd-roostcards--all .wyd-roostcard{ background:var(--nf-fill); background-image:none; border-color:transparent;
+  box-shadow:none; border-radius:0; }
+.gpage.theme-bat .wyd-roostcard:hover, .gpage.theme-bat .wyd-roostcard:focus-visible,
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard:hover, .gpage.theme-bat .wyd-roostcards--all .wyd-roostcard:focus-visible{ background:var(--nf-fill-2); border-color:transparent; }
+.gpage.theme-bat .wyd-roostcard.sel, .gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.sel{ background:var(--nf-fill-2); border-color:transparent; box-shadow:inset 3px 0 0 var(--nf-cream); }
+.gpage.theme-bat .wyd-roostcard.guarded{ border-color:transparent; background:transparent; }
+.gpage.theme-bat .wyd-roostcard .rc-rumor{ color:var(--nf-cream-2); font-style:italic; }
+.gpage.theme-bat .wyd-roostdetail .wyd-detcard{ border-color:transparent; background:var(--nf-fill); border-radius:0; }
+.gpage.theme-bat .wyd-roostdetail .rc-haz{ color:#ef7b85; }
+.gpage.theme-bat .wyd-yrrow{ background:var(--nf-fill); border-color:transparent; border-radius:0; }
+.gpage.theme-bat .wyd-yrrow:hover{ background:var(--nf-fill-2); }
+/* the dawn panel's controls */
+.gpage.theme-bat .nf-about, .gpage.theme-bat .nf-key-open{ background:var(--nf-fill); border-color:transparent; color:var(--nf-cream); box-shadow:none; border-radius:0; }
+.gpage.theme-bat .nf-about:hover{ background:var(--nf-fill-2); }
+.gpage.theme-bat .nf-tabs button{ background:var(--nf-fill); border-color:transparent; color:var(--nf-cream-2); box-shadow:none; border-radius:0; }
+.gpage.theme-bat .nf-tabs button[aria-selected=true]{ background:var(--nf-cream); border-color:transparent; color:var(--nf-ink); }
+.gpage.theme-bat .nf-tabs button[aria-selected=true] small{ color:rgba(11,18,33,.78); }
+.gpage.theme-bat .nf-tabs button[data-nf-kind=give][aria-selected=true]{ background:var(--nf-red); border-color:transparent; color:var(--nf-cream-hi); }
+.gpage.theme-bat .nf-tabs button[data-nf-kind=give][aria-selected=true] small{ color:var(--nf-cream-hi); }
+.gpage.theme-bat .nf-tabs button:disabled{ background:transparent; border-color:transparent; }
+.gpage.theme-bat .nf-feedback{ background:var(--nf-fill); border-left-color:var(--nf-cream); color:var(--nf-cream); }
+.gpage.theme-bat .nf-heading, .gpage.theme-bat .nf-footer{ border-color:rgba(236,230,214,.18); }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-val{ color:var(--nf-cream); }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range{ accent-color:var(--nf-cream); }
+.gpage.theme-bat .nf-risk, .gpage.theme-bat .nf-risk .nf-caution{ color:var(--nf-cream-2); }
+.gpage.theme-bat .nf-bond{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-bondbar{ border-color:transparent; background:rgba(236,230,214,.1); }
+.gpage.theme-bat .g-tips input{ accent-color:var(--nf-cream); }
+
+/* 3. Chips and stamps: flat fills, no outlines ---- */
+.gpage.theme-bat .wyd-ptag, .gpage.theme-bat .wyd-ptag.good, .gpage.theme-bat .wyd-ptag.wyd-ptrait, .gpage.theme-bat .wyd-ptag.wyd-cough,
+.gpage.theme-bat .wyd-needchip, .gpage.theme-bat .wyd-needs--panel .wyd-needchip.cough{
+  border-color:transparent; border-style:solid; background:var(--nf-fill); color:var(--nf-cream); border-radius:0; }
+.gpage.theme-bat .wyd-ptag.wyd-ptrait{ color:var(--nf-cream-2); font-style:italic; }
+/* the bad news: a blood-red stamp */
+.gpage.theme-bat .wyd-ptag.hot, .gpage.theme-bat .wyd-needs--panel .wyd-needchip.beg{ background:var(--nf-red); border-color:transparent; color:var(--nf-cream-hi); }
+.gpage.theme-bat .wyd-needchip:hover, .gpage.theme-bat .wyd-needchip:focus-visible{ background:var(--nf-fill-2); color:var(--nf-cream); border-color:transparent; }
+.gpage.theme-bat .wyd-ffchip{ border-color:transparent; }
+.gpage.theme-bat .wyd-flag{ border-color:transparent; background:var(--nf-fill-2); color:var(--nf-cream); }
+/* the end card's badges: flat cream stamps in the display face; the unlocked ones a quieter cut */
+.gpage.theme-bat .wyd-badge, .gpage.theme-bat .wyd-badge.good{ background:var(--nf-cream); border-color:transparent; color:var(--nf-ink); border-radius:0;
+  font-family:var(--nf-display); letter-spacing:.08em; }
+.gpage.theme-bat .wyd-achrow .wyd-ach-chip{ background:var(--nf-fill-2); border-color:transparent; color:var(--nf-cream); }
+.gpage.theme-bat .wyd-achrow .wyd-ach-chip.secret{ background:transparent; box-shadow:inset 0 0 0 1px rgba(236,230,214,.35); font-style:italic; }
+.gpage.theme-bat .wyd-ach .wyd-achmark, .gpage.theme-bat .wyd-ach.got .wyd-achmark{ box-shadow:none; border-color:transparent; }
+.gpage.theme-bat .wyd-ach.got .wyd-achmark{ background:var(--nf-cream); color:var(--nf-ink); }
+.gpage.theme-bat .wyd-ach.secret .wyd-achmark{ color:var(--nf-cream-2); }
+.gpage.theme-bat .wyd-ledger{ border-top-color:rgba(236,230,214,.3); }
+.gpage.theme-bat .wyd-lbtabs button[aria-pressed="true"]{ color:var(--nf-ink); }
+.gpage.theme-bat table.wyd-board tr.me td{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-postrow input{ background:var(--nf-fill); border-color:transparent; border-bottom-color:var(--nf-cream-lab); border-radius:0; color:var(--nf-cream); }
+.gpage.theme-bat .wyd-postrow input:focus{ outline-color:var(--nf-cream); }
+.gpage.theme-bat .wyd-notice{ color:var(--nf-cream-2); }
+
+/* 4. Labels: less tracking, cream at reduced strength; the stage caption is the one strong label ---- */
+.gpage.theme-bat .wyd-round{ color:var(--nf-cream-lab); letter-spacing:.06em; }
+.gpage.theme-bat .wyd-ghud .gl{ color:var(--nf-cream-lab); letter-spacing:.06em; }
+.gpage.theme-bat .wyd-ghud .gstat[data-tip] > .gl{ border-bottom-color:rgba(236,230,214,.22); }
+.gpage.theme-bat .wyd-ghud .gstat[data-tip]:hover > .gl, .gpage.theme-bat .wyd-ghud .gstat[data-tip]:focus-visible > .gl{ border-bottom-color:var(--nf-cream); }
+.gpage.theme-bat .wyd-ghud .gstat[data-tip]:hover .gl, .gpage.theme-bat .wyd-ghud .gstat[data-tip]:focus-visible .gl{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-modal__kicker, .gpage.theme-bat .wyd-modal__sub, .gpage.theme-bat .wyd-endkicker, .gpage.theme-bat .wyd-lbhead,
+.gpage.theme-bat .wyd-sleep h4, .gpage.theme-bat .wyd-season h4, .gpage.theme-bat .nf-heading>div>span, .gpage.theme-bat .wyd-yrbrief__k,
+.gpage.theme-bat .wyd-sheet .wyd-sheethead, .gpage.theme-bat .wyd-wohead, .gpage.theme-bat .wyd-needs .gl, .gpage.theme-bat .wyd-intel .gl,
+.gpage.theme-bat .wyd-achrow .gl, .gpage.theme-bat .wyd-ledger .gl, .gpage.theme-bat .g-kicker{
+  color:var(--nf-cream-lab); letter-spacing:.07em; }
+.gpage.theme-bat .wyd-intel .terms li.total .v, .gpage.theme-bat .wyd-intel .cue.occ, .gpage.theme-bat .wyd-occstar,
+.gpage.theme-bat .wyd-spill, .gpage.theme-bat .wyd-intel .wyd-mealfits, .gpage.theme-bat .wyd-rescueline{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-intel .terms .v.good{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-log .good{ color:var(--nf-cream); }
+/* the stage caption ("The pasture"): the display face, cream, no wide tracking */
+.gpage.theme-bat .wst-cap{ font-family:var(--nf-display); font-weight:700; color:var(--nf-cream); letter-spacing:.05em; font-size:15px; }
+/* the stage's floating cards: ink paper, no amber edge */
+.gpage.theme-bat .wst-infobox, .gpage.theme-bat .wst-mobinfo{ border-color:transparent; border-radius:0; background:rgba(11,18,33,.92); }
+.gpage.theme-bat .wst-you{ border-color:transparent; border-radius:0; }
+.gpage.theme-bat .wst-cow .wst-halo-ring, .gpage.theme-bat .wst-roostpick .wst-halo-ring{ stroke:rgba(236,230,214,.45); }
+.gpage.theme-bat .wst-cow.wst-sel .wst-halo-ring, .gpage.theme-bat .wst-roostpick.wst-sel .wst-halo-ring{ stroke:var(--nf-cream); }
+.gpage.theme-bat .wst-roostpick.wst-sel .wst-tag, .gpage.theme-bat .wst-cow.wst-sel .wst-tag{ fill:var(--nf-cream); }
+/* stage pass (12/8): the cow tags are moon cream at reduced strength (amber left the palette); the picked one is full cream */
+.gpage.theme-bat .wst-cow .wst-tag{ fill:var(--nf-cream-lab); }
+.gpage.theme-bat .wst-choice .wst-cow:hover .wst-tag, .gpage.theme-bat .wst-choice .wst-cow:focus-visible .wst-tag{ fill:var(--nf-cream); }
+
+/* 5. The display face for the big moments ---- */
+.gpage.theme-bat .wyd-modal h3{ font-family:var(--nf-display); font-weight:700; font-size:1.6rem; letter-spacing:.01em; line-height:1.1; color:var(--nf-cream); }
+.gpage.theme-bat #wyd-e-score{ font-family:var(--nf-display); font-weight:700; letter-spacing:0; color:var(--nf-cream); }
+
+/* 6. Popups: paper card, title in the display face, a cream tab, flat event cards ---- */
+.gpage.theme-bat .wyd-evcard{ border-color:transparent; background:transparent; border-radius:0; padding-left:0; padding-right:0; }
+.gpage.theme-bat .wyd-evcard__icon{ border-color:transparent; background:transparent; font-size:2.1rem; }
+.gpage.theme-bat .wyd-modal__x{ color:var(--nf-cream-2); border-radius:0; }
+.gpage.theme-bat .wyd-modal__x:hover{ background:var(--nf-fill-2); color:var(--nf-cream); }
+.gpage.theme-bat .wyd-modal__x:focus-visible, .gpage.theme-bat .wyd-coach-x:focus-visible, .gpage.theme-bat .wyd-yrrow:focus-visible,
+.gpage.theme-bat .wyd-verb:focus-visible, .gpage.theme-bat .wyd-wobar:focus-visible{ outline-color:var(--nf-cream); }
+
+/* 7. The HUD: blood leads; stamina and mites step back; no boxed score ---- */
+.gpage.theme-bat .wyd-ghud .gstat.wyd-c-blood > .gl{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-ghud .wyd-c-blood .wyd-bloodbar i{ height:14px; background:rgba(198,48,60,.16); border-color:transparent; }
+.gpage.theme-bat .wyd-ghud .wyd-c-blood .wyd-bloodbar i b{ background:var(--nf-red); }
+.gpage.theme-bat .wyd-ghud .wyd-c-stam > .gl, .gpage.theme-bat .wyd-ghud .wyd-c-mite > .gl{ color:rgba(236,230,214,.55); }
+.gpage.theme-bat .wyd-ghud .wyd-pips i, .gpage.theme-bat .wyd-ghud .wyd-c-mite .wyd-bloodbar i{ height:7px; background:rgba(236,230,214,.1); border-color:transparent; }
+.gpage.theme-bat .wyd-pips i b{ background:rgba(236,230,214,.55); }
+.gpage.theme-bat .wyd-pips i.on{ background:rgba(236,230,214,.1); border-color:transparent; }
+.gpage.theme-bat .wyd-pips.bad i b{ background:var(--nf-red); }
+.gpage.theme-bat .wyd-bloodbar.wyd-hyg i b{ background:rgba(236,230,214,.55); }
+.gpage.theme-bat .wyd-bloodbar.wyd-hyg.warn i b{ background:var(--nf-cream); }
+.gpage.theme-bat .wyd-bloodbar.wyd-hyg.bad i b{ background:var(--nf-red); }
+.gpage.theme-bat .wyd-pips.wyd-ticks i.on{ background:rgba(236,230,214,.55); border-color:transparent; }
+/* the score: a plain cream number, no amber box */
+.gpage.theme-bat .wyd-ghud .wyd-scorecell, .gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell{ border-color:transparent; background:transparent; }
+.gpage.theme-bat .wyd-ghud .wyd-scorecell .gv, .gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell .gv{ color:var(--nf-cream); }
+/* the year and event coins and the round controls: flat discs, no rings, no glow */
+.gpage.theme-bat .wyd-ev, .gpage.theme-bat .wyd-ev.year, .gpage.theme-bat .wyd-ev.active, .gpage.theme-bat .wyd-ev.secret{
+  border-color:transparent; border-style:solid; background:var(--nf-fill); box-shadow:none; }
+.gpage.theme-bat .wyd-ev.now{ border-color:transparent; background:var(--nf-fill-2); box-shadow:inset 0 0 0 2px var(--nf-cream); }
+.gpage.theme-bat .wyd-ev:hover, .gpage.theme-bat .wyd-ev:focus-visible{ background:var(--nf-fill-2); box-shadow:none; }
+.gpage.theme-bat .wyd-ev.year:hover, .gpage.theme-bat .wyd-ev.year:focus-visible{ box-shadow:none; }
+.gpage.theme-bat .wyd-evsep{ background:rgba(236,230,214,.25); }
+.gpage.theme-bat .wyd-soundbtn{ border-color:transparent; background:transparent; box-shadow:none; color:var(--nf-cream); }
+.gpage.theme-bat .wyd-soundbtn:hover, .gpage.theme-bat .wyd-soundbtn:focus-visible{ border-color:transparent; background:var(--nf-fill-2); }
+.gpage.theme-bat .wyd-hudtip.on{ border-top-color:rgba(236,230,214,.2); }
+/* phones: the HUD flags are flat discs too */
+@media (max-width:600px){
+  html.wyd-live .gpage.theme-bat .wyd-hflag{ background:var(--nf-fill-2); box-shadow:none; }
+  html.wyd-live .gpage.theme-bat .wyd-hflag.bad, html.wyd-live .gpage.theme-bat .wyd-hflag.hot{ background:var(--nf-red); box-shadow:none; color:var(--nf-cream-hi); }
+  .gpage.theme-bat .wyd-cowpick{ background:var(--nf-ink); border-top-color:rgba(236,230,214,.18); }
+}
+
+/* 8. The dawn network: green ONLY on the bond threads; the cough ring keeps its hue (phase 5 redraws the roost) ---- */
+.gpage.theme-bat .wyd-net .edge{ stroke:var(--nf-bond); }
+.gpage.theme-bat .wyd-net .you circle:not(.nshadow){ fill:var(--nf-cream); stroke:var(--nf-cream); }
+.gpage.theme-bat .wyd-net .you .ears path{ fill:var(--nf-cream); }
+.gpage.theme-bat .wyd-net .node .coughring{ stroke:var(--nf-cough) !important; }
+.gpage.theme-bat .wyd-net .node.cough:not(.hungry):not(.starving) circle:not(.nshadow):not(.selring){ stroke:var(--nf-cough); }
+.gpage.theme-bat .wyd-net .node.cough .ears path, .gpage.theme-bat .wyd-net .node.cough.hungry .ears path,
+.gpage.theme-bat .wyd-net .node.cough.starving .ears path{ fill:var(--nf-cough); }
+.gpage.theme-bat .wyd-net .node .beg.cough{ fill:var(--nf-cough); }
+.gpage.theme-bat .nf-key-symbol.cough{ border-color:var(--nf-cough); outline-color:var(--nf-cough); }
+.gpage.theme-bat .nf-key-symbol.friend{ border-color:var(--nf-cream); }
+.gpage.theme-bat .wyd-fxbead.groom{ fill:var(--nf-cream); }
+
+/* 9. Reduced motion: the tab press does not move */
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .btnx--solid:active, .gpage.theme-bat .g-start:active{ transform:none; }
+}
+
+/* 10. The title card (12/8, the approved "Cut Moon" mockup): this section also owns the title's layout.
+   Laptop: the name left, huge, NIGHT in moon cream over FLIGHT in blood red; the cut moon right (bat-title.js
+   draws it into #wyd-diorama). Phone: the moon on top, the name, the line and the button under it. Begin and
+   the privacy line stay above the fold on a laptop (1366 x 657); Begin stays above the fold on a 390 x 844 phone.
+   The hero is night ink in both site themes (its own background, never the theme's). ---- */
+.gpage.theme-bat .g-hero.nf-title{ background:var(--nf-ink); min-height:calc(100svh - 80px); padding:clamp(.8rem, 3vh, 2.2rem) 0;
+  display:flex; flex-direction:column; justify-content:center; }
+.gpage.theme-bat .g-hero.nf-title::after{ content:none; }
+/* a run hides the title (wyd.css: .gpage.wyd-playing .g-hero), as before */
+.gpage.theme-bat.wyd-playing .g-hero.nf-title{ display:none; }
+.gpage.theme-bat .nf-title .g-diorama{ position:absolute; inset:auto; z-index:0; aspect-ratio:600 / 540; pointer-events:none;
+  top:50%; right:max(1rem, calc((100% - 1260px) / 2 + 1rem)); width:min(46vw, calc(100svh - 90px), 660px); transform:translateY(-50%); }
+.gpage.theme-bat .nf-title .g-diorama .nf-title-art{ display:block; width:100%; height:100%; }
+.gpage.theme-bat .nf-title .g-inner{ position:relative; z-index:2; }
+/* 12/10: the title reads "You are a / vampire bat" (Bryson), so the size is set for 11 letters, not 6 */
+.gpage.theme-bat .nf-title .nf-name{ font-family:var(--nf-display); font-weight:700; text-transform:uppercase; margin:0;
+  font-size:min(6.2vw, 15svh, 5.2rem); line-height:.9; letter-spacing:-.01em; text-wrap:nowrap; }
+.gpage.theme-bat .nf-title .nf-name span{ display:block; }
+.gpage.theme-bat .nf-title .nf-name-1{ color:var(--nf-cream); }
+.gpage.theme-bat .nf-title .nf-name-2{ color:var(--nf-red); }
+.gpage.theme-bat .nf-title .nf-pitch{ margin:clamp(.6rem, 2.2vh, 1.2rem) 0 0; max-width:38ch; font-family:var(--f-disp); font-style:italic;
+  font-size:clamp(1.1rem, min(2vw, 3.6svh), 1.75rem); line-height:1.3; color:var(--nf-cream); }
+.gpage.theme-bat .nf-title .g-cta{ margin-top:clamp(.8rem, 2.6vh, 1.5rem); gap:.5rem; flex-direction:column; align-items:flex-start; }
+.gpage.theme-bat .nf-title .g-start{ font-size:clamp(1.1rem, min(1.9vw, 3.6svh), 1.6rem); padding:.85em 1.5em; letter-spacing:.05em; }
+/* the quiet row under Begin: the science link, the tips switch, the privacy line */
+.gpage.theme-bat .nf-title .g-learnlink{ margin-top:.15rem; font-size:.86rem; font-weight:500;
+  color:var(--nf-cream-2); border-bottom-color:rgba(236,230,214,.3); }
+.gpage.theme-bat .nf-title .g-learnlink:hover{ color:var(--nf-cream); border-bottom-color:var(--nf-cream); }
+.gpage.theme-bat .nf-title .g-tips{ margin-top:.45rem; font-size:.82rem; color:var(--nf-cream-2); }
+.gpage.theme-bat .nf-title .g-tips input{ width:.95rem; height:.95rem; }
+.gpage.theme-bat .nf-title .g-foot{ margin-top:.45rem; max-width:34rem; font-size:.74rem; line-height:1.45; color:var(--nf-cream-lab); }
+/* the bat's wingbeat: the sheet's 8 columns in a quarter second, its 2 rows in half a second (the stage's
+   0.5 s beat), and a slow bob; none of it under reduced motion, where frame 0 stands still */
+.gpage.theme-bat .nf-title-fx{ animation:nf-title-fx .25s steps(8) infinite; }
+.gpage.theme-bat .nf-title-fy{ animation:nf-title-fy .5s steps(2) infinite; }
+.gpage.theme-bat .nf-title-bob{ animation:nf-title-bob 3.2s ease-in-out infinite alternate; }
+@keyframes nf-title-fx{ to{ transform:translateX(-3320px); } }
+@keyframes nf-title-fy{ to{ transform:translateY(-692px); } }
+@keyframes nf-title-bob{ from{ transform:translate(-6px, 6px); } to{ transform:translate(6px, -8px); } }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .nf-title-fx, .gpage.theme-bat .nf-title-fy, .gpage.theme-bat .nf-title-bob{ animation:none; }
+}
+/* phones and narrow portrait screens: the moon on top, everything centered under it */
+@media (max-width:760px), (max-aspect-ratio:4/5){
+  .gpage.theme-bat .g-hero.nf-title{ min-height:0; justify-content:flex-start; padding:.6rem 0 1.6rem; }
+  .gpage.theme-bat .nf-title .g-diorama{ position:relative; top:auto; right:auto; transform:none; margin:0 auto .2rem;
+    width:min(80vw, 37svh, 420px); height:auto; }
+  .gpage.theme-bat .nf-title .g-inner{ text-align:center; }
+  .gpage.theme-bat .nf-title .nf-name{ font-size:min(16vw, 9svh, 6rem); }
+  .gpage.theme-bat .nf-title .nf-pitch{ margin-left:auto; margin-right:auto; max-width:22ch; font-size:1.18rem; }
+  .gpage.theme-bat .nf-title .g-cta{ align-items:center; }
+  .gpage.theme-bat .nf-title .g-start{ font-size:1.25rem; }
+  .gpage.theme-bat .nf-title .g-tips{ margin-left:auto; margin-right:auto; }
+  .gpage.theme-bat .nf-title .g-foot{ margin-left:auto; margin-right:auto; }
+}
+
+/* 11. Phone standoff (12/8): the verbs' display-face label is larger than wyd.css's phone label, so a long
+   label ("OTHER ANIMAL") pushed its chance line past the screen edge. The chance line now drops under the
+   label when the two do not fit on one line. Layout only. ---- */
+@media (max-width:600px){
+  .gpage.theme-bat .wyd-verbs .wyd-verb{ flex-wrap:wrap; row-gap:.1rem; min-width:0; }
+  .gpage.theme-bat .wyd-verbs .wyd-verb .lbl{ min-width:0; max-width:100%; }
+}
+
+/* 12. Stage moments (12/8, visual audit rows 2 and 4). Paint only: the bar keeps every size, position and
+   hit area of wyd.css (the marker's centre stays on its left %, so its travel is the same); the words over
+   the stage are the engine's (bat-stage fall()); no new words. ---- */
+/* the wing-off bar: an ink track with a thin cream rule along it, the target zone in blood red, and the
+   moving marker a small cream bat (the icon set's "bat", nf-icons.svg) in place of the plain bar */
+.gpage.theme-bat .wyd-wobar{ background:var(--nf-ink); border-color:transparent; border-radius:0; box-shadow:none; }
+.gpage.theme-bat .wyd-wobar::before{ content:""; position:absolute; left:0; right:0; top:50%; height:1px; margin-top:-.5px;
+  background:var(--nf-rule); pointer-events:none; }
+/* the rule's two end stops, so the track's length reads on the ink page */
+.gpage.theme-bat .wyd-wobar::after{ content:""; position:absolute; left:0; right:0; top:50%; height:14px; margin-top:-7px;
+  border-left:2px solid var(--nf-cream); border-right:2px solid var(--nf-cream); pointer-events:none; }
+.gpage.theme-bat .wyd-wozone{ background:var(--nf-red); border-left:0; border-right:0; }
+.gpage.theme-bat .wyd-womark{ top:50%; bottom:auto; width:44px; height:19px; margin:-9.5px 0 0 -22px; border-radius:0; z-index:1;
+  box-shadow:none; background:var(--nf-cream);
+  -webkit-mask:var(--nf-wo-bat) center/contain no-repeat; mask:var(--nf-wo-bat) center/contain no-repeat;
+  --nf-wo-bat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='11.1 154.1 489.7 202.7'%3E%3Cpath d='M26 168 44 168 83 181 120 189 159 208 182 225 194 226 196 228 196 237 205 246 203 265 206 268 217 266 217 226 219 224 234 225 253 255 260 255 262 253 279 225 293 224 295 226 295 265 300 268 306 268 309 265 307 246 316 237 316 228 318 226 330 225 353 208 382 193 395 188 429 181 468 168 487 169 487 184 481 191 458 219 446 218 437 222 430 229 426 243 410 249 398 242 388 242 379 246 370 257 370 275 357 285 351 286 346 281 340 279 330 279 321 283 312 294 311 304 301 308 299 325 288 337 272 343 240 343 224 337 215 329 212 322 211 308 201 304 200 294 191 283 182 279 172 279 166 281 161 286 157 286 142 275 142 257 130 244 114 242 102 249 86 243 82 229 72 220 66 218 54 219 25 184z'/%3E%3C/svg%3E"); }
+.gpage.theme-bat .wyd-wingoff.wo-good .wyd-womark, .gpage.theme-bat .wyd-wingoff.wo-even .wyd-womark{ background:var(--nf-cream); }
+.gpage.theme-bat .wyd-wingoff.wo-bad .wyd-womark{ background:var(--nf-cream); }
+@media (max-width:600px){ .gpage.theme-bat .wyd-womark{ width:38px; height:16px; margin:-8px 0 0 -19px; } }
+/* the death beat over the stage: the drain (ink between the sky and the front layer) and the engine's words */
+.gpage.theme-bat .wst-drain{ position:absolute; inset:0; background:var(--nf-ink); opacity:0; pointer-events:none;
+  transition:opacity .9s var(--e-drift, cubic-bezier(.37,.1,.63,.9)); }
+.gpage.theme-bat .wst-drain.wst-on{ opacity:.9; }
+.gpage.theme-bat .wst-words{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:.15rem; padding:0 1rem; text-align:center; pointer-events:none; }
+.gpage.theme-bat .wst-words p{ margin:0; opacity:0; transform:translateY(8px);
+  transition:opacity .36s var(--e-act, ease-out), transform .36s var(--e-act, ease-out); }
+.gpage.theme-bat .wst-words.wst-on p{ opacity:1; transform:none; }
+.gpage.theme-bat .wst-words.wst-on .wst-w-num{ transition-delay:.16s; }
+.gpage.theme-bat .wst-words.wst-on .wst-w-line{ transition-delay:.28s; }
+.gpage.theme-bat .wst-w-head{ font-family:var(--nf-display); font-weight:700; font-size:clamp(1.6rem, 3.4vw, 3rem); line-height:1;
+  letter-spacing:.01em; color:var(--nf-cream); }
+.gpage.theme-bat .wst-w-num{ font-family:var(--nf-display); font-weight:700; font-size:clamp(2.6rem, 5.4vw, 4.6rem); line-height:.95;
+  margin-top:.12em !important; color:#e65a64; font-variant-numeric:tabular-nums; }   /* 12/10: a lighter blood red, 5.3:1 on ink (was 3.5:1) */
+.gpage.theme-bat .wst-w-line{ font-size:.82rem; line-height:1.3; color:var(--nf-cream-2); max-width:34em; }
+/* the death card: the head large in the display face and the chance as one big number with its sentence small
+   (phones, and a laptop whose stage stepped aside). While the stage shows the same words (host[data-words]),
+   the card's copies leave the view but stay for screen readers (the stage's words are aria-hidden). */
+.gpage.theme-bat #wyd-scene h3.nf-endhead{ font-family:var(--nf-display); font-weight:700; font-size:2rem; line-height:1;
+  letter-spacing:.01em; margin:.15rem 0 .25rem; }
+.gpage.theme-bat #wyd-scene .nf-odds{ display:flex; align-items:center; gap:.65rem; margin:.1rem 0 .35rem; }
+.gpage.theme-bat #wyd-scene .nf-odds-n{ font-family:var(--nf-display); font-weight:700; font-size:2.6rem; line-height:.9; color:#e65a64; }   /* 12/10: same lighter red as .wst-w-num */
+.gpage.theme-bat #wyd-scene .nf-odds .wyd-chips{ margin:0; }
+.gpage.theme-bat #wyd-scene .nf-odds .wyd-ptag.hot{ background:none; border:0; padding:0; color:var(--nf-cream-2); font-weight:400;
+  text-transform:none; letter-spacing:0; font-size:.84rem; line-height:1.3; white-space:normal; }
+.gpage.theme-bat #wyd-stagehost[data-words]:not([hidden]) + #wyd-scene .nf-endhead,
+.gpage.theme-bat #wyd-stagehost[data-words]:not([hidden]) + #wyd-scene .nf-odds{ position:absolute; width:1px; height:1px; margin:0;
+  padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .wst-drain, .gpage.theme-bat .wst-words p{ transition:none; }
+}
+
+/* 13. The results (12/8, visual audit rows 7 and 17). Like section 10, this section owns the layout of what it
+   draws: the night's tally strip and the end card's season bill. No new words: every word is the engine's.
+   The count-up (bat-game.js countUp): the element keeps its final text; while .nf-counting hides it, ::before
+   paints the moving number from data-count. .nf-stamp is the one settle when it lands. ---- */
+.gpage.theme-bat .nf-counting{ position:relative; color:transparent !important; }
+.gpage.theme-bat .nf-counting::before{ content:attr(data-count); position:absolute; left:0; right:0; top:0; color:var(--nf-count, var(--nf-cream));
+  text-align:inherit; white-space:nowrap; }
+.gpage.theme-bat .nf-stamp{ animation:nf-stamp .34s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes nf-stamp{ 0%{ transform:scale(1.2) rotate(-2deg); } 55%{ transform:scale(.96) rotate(.6deg); } 100%{ transform:none; } }
+.gpage.theme-bat .wyd-ghud .wyd-scorecell .gv.nf-stamp{ display:inline-block; }
+
+/* 13a. The tally: a cream paper strip, ink type, one line per result. The top right corner is cut like the
+   paper tab; the bottom edge is torn (a zigzag mask). Points and blood sit right in the display face. */
+.gpage.theme-bat .wyd-chips.nf-tally{ display:block; max-width:34rem; margin:.3rem 0 .55rem; padding:.4rem .85rem .62rem;
+  background:var(--nf-cream); color:var(--nf-ink); -webkit-clip-path:var(--nf-clip); clip-path:var(--nf-clip);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/10px 5px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/10px 5px repeat-x; }
+.gpage.theme-bat .nf-tally .wyd-ptag, .gpage.theme-bat .nf-tally .wyd-ptag.good, .gpage.theme-bat .nf-tally .wyd-ptag.hot{
+  display:flex; align-items:baseline; gap:.75rem; margin:0; padding:.2rem 0 .2rem; min-height:0;
+  background:none; border:0; border-bottom:1px dashed rgba(11,18,33,.22); border-radius:0; box-shadow:none;
+  color:var(--nf-ink); font-family:var(--f-ui); font-weight:600; font-size:.8rem; line-height:1.3; letter-spacing:.01em;
+  text-transform:none; white-space:normal; }
+.gpage.theme-bat .nf-tally .wyd-ptag:last-child{ border-bottom:0; }
+.gpage.theme-bat .nf-tally .nf-tl-w{ order:1; flex:1 1 auto; min-width:0; }
+.gpage.theme-bat .nf-tally .nf-tl-s{ display:none; }
+.gpage.theme-bat .nf-tally .nf-tl-n{ order:2; flex:none; text-align:right; font-family:var(--f-ui); font-size:.68rem; font-weight:600;
+  color:rgba(11,18,33,.62); white-space:nowrap; }
+.gpage.theme-bat .nf-tally .nf-tl-n b{ display:inline-block; min-width:2.2ch; font-family:var(--nf-display); font-weight:700; font-size:1.18rem;
+  line-height:1; color:var(--nf-ink); font-variant-numeric:tabular-nums; --nf-count:var(--nf-ink); }
+/* bad news: blood red, as a mark at the line's start and in its number (no red text on cream: 4.1:1) */
+.gpage.theme-bat .nf-tally .wyd-ptag.hot{ box-shadow:inset 4px 0 0 var(--nf-red); padding-left:.6rem; }
+.gpage.theme-bat .nf-tally .nf-ico{ background-color:var(--nf-red); }
+.gpage.theme-bat .nf-tally .wyd-roll{ font-family:var(--f-ui); }
+@media (max-width:600px){
+  .gpage.theme-bat .wyd-chips.nf-tally{ max-width:none; padding:.3rem .7rem .55rem; margin:.2rem 0 .45rem; }
+  .gpage.theme-bat .nf-tally .wyd-ptag, .gpage.theme-bat .nf-tally .wyd-ptag.good, .gpage.theme-bat .nf-tally .wyd-ptag.hot{
+    font-size:.74rem; padding:.12rem 0; line-height:1.25; gap:.5rem; }
+  .gpage.theme-bat .nf-tally .wyd-ptag.hot{ padding-left:.55rem; }
+  .gpage.theme-bat .nf-tally .nf-tl-n b{ font-size:1.02rem; }
+}
+
+/* 13b. The end card: a season bill on the night ink. The score in the display face is the hero (blood red
+   when you starved); the ten nights under it; then the verdict (two sentences), Play again and the leaderboard
+   row; the seals; the folded ledger; the links; the credit. */
+.gpage.theme-bat .wyd-endcard{ background:var(--nf-ink); background-image:none; }
+.gpage.theme-bat .wyd-endcard > .nf-nights{ order:2; }
+.gpage.theme-bat #wyd-e-score{ font-size:clamp(4.4rem, 9.5vw, 7.4rem); line-height:.86; margin:.15rem 0 .55rem;
+  font-variant-numeric:tabular-nums lining-nums; }
+.gpage.theme-bat #wyd-end[data-end="starved"] #wyd-e-score{ color:var(--nf-red); --nf-count:var(--nf-red); }
+.gpage.theme-bat #wyd-e-verdict{ font-size:1.08rem; line-height:1.45; color:var(--nf-cream-2); max-width:44ch; }
+.gpage.theme-bat .wyd-endkicker{ margin:0; }
+/* the ten nights: full moon = fed; hollow = home hungry; hollow with a red drop = a friend fed you; red = you
+   starved; faint = a night not reached. A small red skull over a night: a friend of the hollow died. */
+.gpage.theme-bat .nf-nights{ list-style:none; display:flex; justify-content:center; gap:.5rem; margin:0 auto 1rem; padding:1.05rem 0 0; }
+.gpage.theme-bat .nf-night{ position:relative; display:flex; flex-direction:column; align-items:center; gap:.22rem; width:1.55rem; margin:0; padding:0; }
+.gpage.theme-bat .nf-moon{ position:relative; display:block; width:1.3rem; height:1.3rem; border-radius:50%; box-sizing:border-box;
+  box-shadow:inset 0 0 0 1.5px rgba(236,230,214,.24); }
+.gpage.theme-bat .nf-night[data-state="fed"] .nf-moon{ background:var(--nf-cream); box-shadow:none; }
+.gpage.theme-bat .nf-night[data-state="hungry"] .nf-moon, .gpage.theme-bat .nf-night[data-state="saved"] .nf-moon{ box-shadow:inset 0 0 0 2px var(--nf-cream); }
+.gpage.theme-bat .nf-night[data-state="saved"] .nf-moon::after{ content:""; position:absolute; left:50%; top:50%; width:.42rem; height:.42rem;
+  margin:-.21rem 0 0 -.21rem; border-radius:50%; background:var(--nf-red); }
+.gpage.theme-bat .nf-night[data-state="starved"] .nf-moon{ background:var(--nf-red); box-shadow:none; }
+.gpage.theme-bat .nf-night[data-state="unknown"] .nf-moon{ box-shadow:inset 0 0 0 1.5px var(--nf-cream-lab); }
+.gpage.theme-bat .nf-nn{ font-family:var(--nf-display); font-weight:700; font-size:.62rem; line-height:1; color:var(--nf-cream-lab); }
+.gpage.theme-bat .nf-night[data-state="none"] .nf-nn{ color:rgba(236,230,214,.3); }
+.gpage.theme-bat .nf-lost{ position:absolute; left:50%; top:-.88rem; transform:translateX(-50%); font-size:.72rem; line-height:1; color:var(--nf-red); }
+.gpage.theme-bat .nf-lost .nf-ico{ background-color:var(--nf-red); vertical-align:0; }
+.gpage.theme-bat .nf-vh{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* the seals: a cream double ring, an ink center, the icon in cream, the name under it in the display face;
+   each pressed on at its own small angle. Each key once (the badge and the achievement of one key are one seal). */
+.gpage.theme-bat .wyd-endcard > .nf-seals{ order:6; }
+.gpage.theme-bat .nf-seals{ display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:.9rem 1.15rem;
+  max-width:58rem; margin:1.1rem auto .2rem; }
+.gpage.theme-bat .nf-seals .nf-seal, .gpage.theme-bat .nf-seals .nf-seal.wyd-badge{ display:flex; flex-direction:column; align-items:center; gap:.38rem;
+  width:5.6rem; padding:0; margin:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--nf-cream); animation:none;
+  font-family:var(--nf-display); font-weight:700; font-size:.7rem; line-height:1.1; letter-spacing:.06em; text-transform:uppercase; text-align:center; }
+.gpage.theme-bat .nf-seal-ico{ display:flex; align-items:center; justify-content:center; width:3.3rem; height:3.3rem; margin:0;
+  border-radius:50%; background:var(--nf-ink); font-size:1.45rem;
+  box-shadow:inset 0 0 0 3px var(--nf-cream), inset 0 0 0 6px var(--nf-ink), inset 0 0 0 7px var(--nf-cream);
+  transform:rotate(var(--r, 0deg)); }
+.gpage.theme-bat .nf-seal-ico .nf-ico{ background-color:var(--nf-cream); vertical-align:0; }
+.gpage.theme-bat .nf-seal-ico .nf-ico:is([data-i="blood"], [data-i="heart"], [data-i="wound"], [data-i="bat-angry"], [data-i="skull"]){ background-color:var(--nf-red); }
+.gpage.theme-bat .nf-seals .wyd-achtally{ flex:0 0 100%; text-align:center; margin:-.25rem 0 0; font-family:var(--nf-display); font-weight:700; font-size:.72rem;
+  letter-spacing:.05em; color:var(--nf-cream-lab); }
+/* the ledger, folded: one quiet line until opened */
+.gpage.theme-bat .wyd-endcard > .wyd-ledger{ max-width:30rem; margin:.7rem auto 0; padding-top:.45rem; border-top:1px solid rgba(236,230,214,.18); }
+.gpage.theme-bat .wyd-ledger > summary.gl{ display:block; cursor:pointer; list-style:none; margin:0; font-size:.62rem; text-transform:uppercase;
+  letter-spacing:.07em; font-weight:700; text-align:center; color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-ledger > summary.gl::-webkit-details-marker{ display:none; }
+.gpage.theme-bat .wyd-ledger > summary.gl::after{ content:"+"; margin-left:.45rem; font-size:.8rem; color:var(--nf-cream-2); }
+.gpage.theme-bat .wyd-ledger[open] > summary.gl{ margin-bottom:.35rem; }
+.gpage.theme-bat .wyd-ledger[open] > summary.gl::after{ content:"\2212"; }
+.gpage.theme-bat .wyd-ledger > summary.gl:hover{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-ledger > summary.gl:focus-visible{ outline:2px solid var(--nf-cream); outline-offset:2px; }
+.gpage.theme-bat .wyd-ledline{ font-size:.8rem; color:var(--nf-cream-2); }
+.gpage.theme-bat .wyd-ledline b{ font-family:var(--nf-display); color:var(--nf-cream); }
+.gpage.theme-bat .wyd-ledline.wyd-ledtotal{ border-top:1px solid rgba(236,230,214,.18); margin-top:.15rem; }
+/* the motion: the nights rise in one by one under the counting score; the seals are pressed on as it lands */
+.gpage.theme-bat #wyd-end .nf-night{ animation:nf-night-in .3s cubic-bezier(.2,.9,.3,1) both; animation-delay:calc(.12s + var(--k) * 55ms); }
+.gpage.theme-bat #wyd-end .nf-seal .nf-seal-ico{ animation:nf-seal-in .3s cubic-bezier(.2,.9,.3,1) both; animation-delay:calc(.95s + var(--k) * 80ms); }
+@keyframes nf-night-in{ from{ opacity:0; transform:translateY(5px); } to{ opacity:1; transform:none; } }
+@keyframes nf-seal-in{ 0%{ opacity:0; transform:scale(1.35) rotate(var(--r, 0deg)); } 60%{ opacity:1; transform:scale(.95) rotate(var(--r, 0deg)); }
+  100%{ opacity:1; transform:rotate(var(--r, 0deg)); } }
+@media (min-width:601px) and (max-height:820px){
+  .gpage.theme-bat #wyd-e-score{ font-size:clamp(4rem, 13vh, 6.4rem); margin-bottom:.45rem; }
+  .gpage.theme-bat .nf-nights{ margin-bottom:.75rem; }
+  .gpage.theme-bat .nf-seals{ margin-top:.8rem; gap:.7rem 1rem; }
+  .gpage.theme-bat .nf-seal-ico{ width:2.9rem; height:2.9rem; font-size:1.28rem; }
+}
+@media (max-width:600px){
+  .gpage.theme-bat #wyd-e-score{ font-size:4.1rem; margin:.1rem 0 .4rem; }
+  .gpage.theme-bat #wyd-e-verdict{ font-size:.98rem; }
+  .gpage.theme-bat .nf-nights{ gap:.28rem; margin-bottom:.7rem; padding-top:1rem; }
+  .gpage.theme-bat .nf-night{ width:1.45rem; }
+  .gpage.theme-bat .nf-moon{ width:1.18rem; height:1.18rem; }
+  .gpage.theme-bat .nf-seals{ gap:.7rem .6rem; margin-top:.9rem; }
+  .gpage.theme-bat .nf-seals .nf-seal, .gpage.theme-bat .nf-seals .nf-seal.wyd-badge{ width:4.6rem; font-size:.62rem; }
+  .gpage.theme-bat .nf-seal-ico{ width:2.75rem; height:2.75rem; font-size:1.2rem; }
+}
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .nf-stamp, .gpage.theme-bat #wyd-end .nf-night, .gpage.theme-bat #wyd-end .nf-seal .nf-seal-ico{ animation:none; }
+}
+
+/* 14. The roost pick (12/8, visual audit row 16). The picture is the picker on every screen; under it the
+   roosts' names are a row of small buttons (wyd.css section 3 lays them out) and the picked roost has ONE
+   card: a cream paper card like the tally strip (13a), its name in the display face, then short rows of an
+   icon and a value (bat-game.js roostDetail). Like 13, this section owns the card's layout. The locked night's single card wears the same paper. No new
+   words, no motion (the class changes are instant; the halo's pulse stops under reduced motion). ---- */
+/* the picture: hover, and the matching name button under hover or keyboard focus (.nf-hot), draw a full
+   cream ring and a cream name; the picked roost has a thicker ring, a faint cream pool and the name in
+   full cream, and once a roost is picked the other names step back */
+.gpage.theme-bat .wst-choice .wst-roostpick:hover .wst-halo-ring, .gpage.theme-bat .wst-roostpick.nf-hot .wst-halo-ring{
+  opacity:1; stroke:var(--nf-cream); stroke-width:2.5; }
+.gpage.theme-bat .wst-choice .wst-roostpick:hover .wst-tag, .gpage.theme-bat .wst-roostpick.nf-hot .wst-tag{ opacity:1; fill:var(--nf-cream); }
+.gpage.theme-bat .wst-roostpick.wst-sel .wst-halo-ring{ opacity:1; stroke:var(--nf-cream); stroke-width:3.5; fill:rgba(236,230,214,.16); }
+.gpage.theme-bat .wst-roostpick.wst-sel .wst-tag{ opacity:1; fill:var(--nf-cream); font-weight:700; }
+.gpage.theme-bat .wst-choice:has(.wst-roostpick.wst-sel) .wst-roostpick:not(.wst-sel):not(.nf-hot):not(:hover) .wst-tag{ opacity:.62; }
+.gpage.theme-bat .wst-roostpick.wst-guarded .wst-halo-ring{ stroke-dasharray:6 6; }
+/* the names: flat cuts of paper; the picked one is the cream tab (ink text), as on the dawn's tabs */
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard{ background:var(--nf-fill); box-shadow:none; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard .rc-name{ font-family:var(--f-disp); font-weight:500; color:var(--nf-cream); }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard:hover, .gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.nf-hot{ background:var(--nf-fill-2); }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard:focus-visible{ background:var(--nf-fill-2); outline:2px solid var(--nf-cream); outline-offset:2px; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.sel{ background:var(--nf-cream); box-shadow:none; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.sel .rc-name{ color:var(--nf-ink); }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.guarded{ background:transparent; opacity:.6; outline:1px dashed var(--nf-cream-lab); outline-offset:-3px; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.guarded .rc-name{ color:var(--nf-cream-2); text-decoration:line-through; text-decoration-thickness:1px; }
+/* the hint before a pick, and the guard line, on the night ink */
+.gpage.theme-bat .wyd-roostdetail .wyd-dethint{ color:var(--nf-cream-2); font-style:italic; }
+.gpage.theme-bat .wyd-roostdetail .wyd-detguard{ color:var(--nf-cream); padding-left:.55rem; box-shadow:inset 3px 0 0 var(--nf-red); }
+.gpage.theme-bat .wyd-roostdetail .wyd-detguard strong{ font-family:var(--nf-display); font-weight:700; letter-spacing:.03em; line-height:1; }
+/* the card: cream paper, the top right corner cut like the paper tab, the bottom edge torn (13a's mask) */
+.gpage.theme-bat .wyd-roostdetail .wyd-detcard{ display:block; }
+/* (no display on the locked card: on a phone wyd.css hides it, as before; the reason line says it all there) */
+.gpage.theme-bat .wyd-roostdetail .wyd-detcard, .gpage.theme-bat .wyd-roostcard.nf-hasrows{ max-width:46rem; margin:0; padding:0;
+  background:none; border:0; border-radius:0; box-shadow:none; }
+.gpage.theme-bat .nf-rcard{ display:block; padding:.42rem .9rem .66rem; background:var(--nf-cream); color:var(--nf-ink);
+  -webkit-clip-path:var(--nf-clip); clip-path:var(--nf-clip);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/10px 5px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/10px 5px repeat-x; }
+.gpage.theme-bat .nf-rc-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .45rem; padding-bottom:.22rem;
+  border-bottom:1.5px solid var(--nf-ink); }
+.gpage.theme-bat .nf-rc-name{ font-family:var(--nf-display); font-weight:700; font-size:1.12rem; line-height:1.05; letter-spacing:.03em;
+  text-transform:uppercase; color:var(--nf-ink); margin-right:.15rem; }
+.gpage.theme-bat .nf-rc-tag{ font-family:var(--f-ui); font-weight:700; font-size:.6rem; line-height:1; letter-spacing:.07em; text-transform:uppercase;
+  padding:.2rem .38rem .18rem; background:var(--nf-ink); color:var(--nf-cream); }
+/* the rows: a short row takes half the width, a wide row all of it; a dashed rule between them, as on the tally */
+.gpage.theme-bat .nf-rrows{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:1.1rem; }
+.gpage.theme-bat .nf-rr{ align-items:baseline; gap:.5rem; padding:.24rem 0 .2rem; border-top:1px dashed rgba(11,18,33,.22);
+  font-family:var(--f-ui); font-weight:600; font-size:.8rem; line-height:1.3; color:var(--nf-ink); min-width:0; }
+.gpage.theme-bat .nf-rr--w{ grid-column:1 / -1; }
+/* the rule sits above each row; none above the first line (one row, or a pair of short rows): the head's rule is there */
+.gpage.theme-bat .nf-rr:first-child, .gpage.theme-bat .nf-rr:first-child:not(.nf-rr--w) + .nf-rr:not(.nf-rr--w){ border-top:0; }
+.gpage.theme-bat .nf-rr .nf-ico{ flex:none; width:1.85em; background-color:var(--nf-ink); }   /* one icon column: the bat and the cow are wider than the rest */
+/* the trade's sentences: one line each on a laptop, the dashed rule between them */
+.gpage.theme-bat .nf-rr.nf-rr--trade{ display:block; padding:0; border-top:0; }
+.gpage.theme-bat .nf-rr--trade .nf-tp{ display:flex; align-items:baseline; gap:.5rem; padding:.24rem 0 .2rem; border-top:1px dashed rgba(11,18,33,.22); }
+.gpage.theme-bat .nf-rr--trade:first-child .nf-tp:first-child{ border-top:0; }
+.gpage.theme-bat .nf-rr .nf-ico:is([data-i="heart"], [data-i="wound"], [data-i="fever"], [data-i="skull"], [data-i="virus"]){ background-color:var(--nf-red); }
+.gpage.theme-bat .nf-rr-v{ min-width:0; }
+.gpage.theme-bat .nf-rr b{ font-family:var(--nf-display); font-weight:700; font-size:1.12rem; line-height:1; font-variant-numeric:tabular-nums; }
+.gpage.theme-bat .nf-rr-names{ font-weight:500; color:rgba(11,18,33,.72); }
+/* bad news: the tally's red mark at the line's start (no red text on cream: 4.1:1) */
+.gpage.theme-bat .nf-rr.hot{ box-shadow:inset 4px 0 0 var(--nf-red); padding-left:.55rem; }
+/* the locked night: the card's sentences stay for screen readers, the rows are what the eye reads */
+.gpage.theme-bat .wyd-roostcard.nf-hasrows > :not(.nf-rcard){ position:absolute !important; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; margin:0; padding:0; border:0; }
+.gpage.theme-bat .wyd-roostcard.nf-hasrows{ position:relative; }
+@media (max-width:600px){
+  .gpage.theme-bat .wyd-roostdetail .wyd-detcard, .gpage.theme-bat .wyd-roostcard.nf-hasrows{ max-width:none; }
+  .gpage.theme-bat .nf-rcard{ padding:.3rem .65rem .55rem; }
+  .gpage.theme-bat .nf-rc-name{ font-size:1rem; }
+  .gpage.theme-bat .nf-rc-tag{ font-size:.52rem; padding:.16rem .3rem .14rem; }
+  .gpage.theme-bat .nf-rrows{ column-gap:.7rem; }
+  .gpage.theme-bat .nf-rr{ font-size:.74rem; line-height:1.25; padding:.14rem 0 .12rem; gap:.4rem; }
+  .gpage.theme-bat .nf-rr b{ font-size:1rem; }
+  /* a phone runs the trade's sentences on as one paragraph, each keeping its icon (a hanging first icon) */
+  .gpage.theme-bat .nf-rr.nf-rr--trade{ padding:.14rem 0 .12rem 2.25em; text-indent:-2.25em; }
+  .gpage.theme-bat .nf-rr.nf-rr--trade:not(:first-child){ border-top:1px dashed rgba(11,18,33,.22); }
+  .gpage.theme-bat .nf-rr--trade .nf-tp{ display:inline; padding:0; border:0; text-indent:0; }
+  .gpage.theme-bat .nf-rr--trade .nf-tp .nf-ico{ margin-right:.4em; }
+  .gpage.theme-bat .nf-rr--trade .nf-tp + .nf-tp .nf-ico{ width:1.2em; margin:0 .25em 0 .15em; }
+}
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .wst-roostpick.wst-sel .wst-halo-ring{ animation:none; }
+  .gpage.theme-bat .wst-roostpick .wst-halo-ring, .gpage.theme-bat .wst-roostpick .wst-tag{ transition:none; }
+}
+
+/* 15. The dawn roost (12/8, visual audit row 5): the network is drawn as the roost (bat-game.js drBat, drRoost).
+   Paint only, in the three inks: the layout, the node groups and their tap discs are unchanged. The bats are SOLID
+   light shapes on the dark roost (second pass: no rim), hanging from cream perches under the ink ceiling, each on a
+   slightly larger ink copy of herself (.nf-batgap) so the threads stop short of her body. The fill carries the
+   bond and the state: you = full cream; a bat you know = cream at .78; a bat you barely know and the outer ring =
+   cream at .36; starving = solid blood red (the code also shrinks her and adds the drop); hungry = the cream body
+   with the red drop; coughing = hunched with the virus mark in ink on her body; visiting = the cream pennant on her
+   perch; dead = her empty perch and a dashed outline; picked = the roost pick's cream ring and pool (section 14).
+   The bond threads are cream. The slow sway is a transform on each bat's inner group; none under reduced
+   motion. ---- */
+.gpage.theme-bat .wyd-net{ color:var(--nf-cream); }   /* the faint web between two bats (stroke="currentColor") */
+.gpage.theme-bat .wyd-net .edge{ stroke:var(--nf-cream); stroke-linecap:round; }
+.gpage.theme-bat .wyd-net .nf-dr-ceil{ fill:color-mix(in srgb, var(--nf-cream) 11%, var(--nf-ink)); }
+.gpage.theme-bat .wyd-net .nf-dr-rim{ fill:none; stroke:var(--nf-cream); stroke-opacity:.42; stroke-width:1.2; stroke-linejoin:round; }
+.gpage.theme-bat .wyd-net .nf-dr-line{ fill:none; stroke:var(--nf-cream); stroke-opacity:.14; stroke-width:1; }
+.gpage.theme-bat .wyd-net .nf-perch{ fill:none; stroke:var(--nf-cream); stroke-opacity:.55; stroke-linecap:round; }
+.gpage.theme-bat .wyd-net .nf-batgap{ fill:var(--nf-ink); stroke:var(--nf-ink); stroke-width:2.6; stroke-linejoin:round; }
+.gpage.theme-bat .wyd-net .nf-batsil{ fill:var(--nf-cream); fill-opacity:.78; stroke:none; }
+.gpage.theme-bat .wyd-net .node .nf-bat{ pointer-events:none; }
+.gpage.theme-bat .wyd-net .node.far .nf-batsil{ fill-opacity:.36; }
+.gpage.theme-bat .wyd-net .node.out .nf-batsil{ fill-opacity:.4; }   /* the small outer marks: a touch lighter, so the hooked wings show */
+.gpage.theme-bat .wyd-net .node.far .nf-perch, .gpage.theme-bat .wyd-net .node.out .nf-perch{ stroke-opacity:.3; }
+.gpage.theme-bat .wyd-net .node.hungry .nf-batsil, .gpage.theme-bat .wyd-net .node.cough .nf-batsil{ fill-opacity:.78; }
+.gpage.theme-bat .wyd-net .node.starving .nf-batsil{ fill:var(--nf-red); fill-opacity:1; }
+.gpage.theme-bat .wyd-net .nf-mk-drop{ fill:var(--nf-red); stroke:var(--nf-ink); stroke-width:1.2; paint-order:stroke; }
+.gpage.theme-bat .wyd-net .nf-mk-cough{ fill:var(--nf-ink); }
+.gpage.theme-bat .wyd-net .nf-mk-visit{ fill:var(--nf-cream); stroke:var(--nf-ink); stroke-width:.8; paint-order:stroke; stroke-linejoin:round; }
+/* your bat: moon cream, the word on her body in ink */
+.gpage.theme-bat .wyd-net .you .nf-batsil{ fill:var(--nf-cream); fill-opacity:1; stroke:none; }
+.gpage.theme-bat .wyd-net .you text{ fill:var(--nf-ink); font-family:var(--nf-display); font-weight:700; font-size:8.5px; letter-spacing:.04em;
+  stroke:none; paint-order:normal; pointer-events:none; }
+.gpage.theme-bat .wyd-net-flat .you text{ font-size:9.5px; }
+/* a dead bat's place: her perch, empty, and a dashed outline where she hung */
+.gpage.theme-bat .wyd-net .node.gone .nf-batgap{ display:none; }
+.gpage.theme-bat .wyd-net .node.gone .nf-batsil{ fill:none; stroke:var(--nf-cream); stroke-opacity:.45; stroke-width:1.1; stroke-dasharray:2.5 2; }
+.gpage.theme-bat .wyd-net .node.gone .nf-perch{ stroke-opacity:.8; }
+/* picked: the roost pick's ring and pool */
+.gpage.theme-bat .wyd-net .selring, .gpage.theme-bat .wyd-net .node circle.selring{ stroke:var(--nf-cream); fill:rgba(236,230,214,.16); }
+/* the night with no blood (begWait): the bat being asked gets a bright rim; one who came is drawn in blood red */
+.gpage.theme-bat .wyd-net .node.begasking .nf-batsil{ fill-opacity:1; stroke:var(--nf-cream); stroke-width:2.4; }
+.gpage.theme-bat .wyd-net .node.begyes .nf-batsil{ fill:var(--nf-red); fill-opacity:1; stroke:var(--nf-cream); stroke-width:1.2; }
+/* the slow sway: each bat swings a little from her feet (the inner group's origin), each at her own phase */
+.gpage.theme-bat .wyd-net .nf-sway{ transform-box:view-box; transform-origin:0 0; animation:nf-dr-sway 5.6s ease-in-out infinite alternate; }
+@keyframes nf-dr-sway{ from{ transform:rotate(-2.2deg); } to{ transform:rotate(2.2deg); } }
+/* the legend and the network key are cut from display while bat-game.js DR_KEY is false */
+.gpage.theme-bat .nf-key-open[hidden]{ display:none; }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .wyd-net .nf-sway{ animation:none; }
+}
+
+/* 16. The dawn gift and groom (12/8, visual audit row 15): the bar is a feeding line, and the roost picture shows the
+   amount. The range input stays the one control (its id, steps, keys, aria text and handlers are unchanged); this
+   section draws it. The track is a cream thread from a small YOU bat at the left end to a small bat for HER at the
+   right end (bat-game.js feedBat, the DR_BAT outline); the filled part, from your end to the thumb, is the amount
+   (blood red for blood, cream for stamina); past your limit the thread is faint; the give bar's full-crop mark is a
+   short cream tick. The thumb is a blood drop (give) or a cream mark (groom), on a transparent 44 px tall box (44 px
+   wide on a phone) so the tap target does not shrink. The fill follows --vf (bat-game.js paint sets it); the thumb
+   center at value v is tw/2 + v * (width - tw), and the fill, the tick and the limit use that same formula. On the
+   roost picture: .nf-gift (bat-game.js giftPreview), upright red drops on the thread from YOU toward her (a swell runs along them), or a cream thread
+   over her bond thread. Under reduced motion the drops appear without a fade or a flow. ---- */
+.gpage.theme-bat .nf-partner .wyd-bar{ --tw:30px; --bh:44px;
+  --thumb-give:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Cpath d='M8 1.2C6.2 5.6 2.2 9.6 2.2 14.2a5.8 5.8 0 0 0 11.6 0C13.8 9.6 9.8 5.6 8 1.2Z' fill='%23c6303c' stroke='%23ece6d6' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M5.2 14.4c.1 1.6 1 2.7 2.3 3.1' fill='none' stroke='%23ece6d6' stroke-opacity='.75' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  --thumb-groom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Ccircle cx='8' cy='11' r='6.4' fill='%23ece6d6' stroke='%230b1221' stroke-width='1.6'/%3E%3Cpath d='M5.6 9.2v3.6M8 8.4v5.2M10.4 9.2v3.6' stroke='%230b1221' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  --fillc:var(--nf-cream); }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give]{ --fillc:var(--nf-red); }
+@media (min-width:601px) and (max-height:750px){ .gpage.theme-bat .nf-partner .wyd-bar{ --bh:36px; } }
+@media (max-width:600px){ .gpage.theme-bat .nf-partner .wyd-bar{ --tw:44px; --bh:44px; } }
+/* the track: the thread, the filled amount, and (give) the full-crop tick */
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-webkit-slider-runnable-track{ height:var(--bh); border:0; border-radius:0;
+  background:
+    linear-gradient(var(--nf-cream), var(--nf-cream)) no-repeat calc(var(--tw) / 2 + var(--markf, -1) * (100% - var(--tw)) - 1px) 50% / 2px 12px,
+    linear-gradient(var(--fillc), var(--fillc)) no-repeat 0 50% / calc(var(--tw) / 2 + var(--vf, 0) * (100% - var(--tw))) 4px,
+    linear-gradient(to right, rgba(236,230,214,.6) 0 calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))), rgba(236,230,214,.2) calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))) 100%) no-repeat 0 50% / 100% 2px; }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-moz-range-track{ height:var(--bh); border:0; border-radius:0;
+  background:
+    linear-gradient(var(--nf-cream), var(--nf-cream)) no-repeat calc(var(--tw) / 2 + var(--markf, -1) * (100% - var(--tw)) - 1px) 50% / 2px 12px,
+    linear-gradient(var(--fillc), var(--fillc)) no-repeat 0 50% / calc(var(--tw) / 2 + var(--vf, 0) * (100% - var(--tw))) 4px,
+    linear-gradient(to right, rgba(236,230,214,.6) 0 calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))), rgba(236,230,214,.2) calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))) 100%) no-repeat 0 50% / 100% 2px; }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-moz-range-progress{ background:transparent; }
+/* the thumb: a transparent box the height of the bar, the drop or the cream mark drawn in its middle */
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:var(--tw); height:var(--bh); margin-top:0;
+  border:0; border-radius:0; box-shadow:none; background:var(--thumb-groom) no-repeat 50% 50% / 16px 22px; }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-range::-moz-range-thumb{ width:var(--tw); height:var(--bh);
+  border:0; border-radius:0; box-shadow:none; background:var(--thumb-groom) no-repeat 50% 50% / 16px 22px; }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .bar-range::-webkit-slider-thumb{ background-image:var(--thumb-give); }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .bar-range::-moz-range-thumb{ background-image:var(--thumb-give); }
+@media (max-width:600px){
+  .gpage.theme-bat .nf-partner .wyd-bar .bar-range::-webkit-slider-thumb{ background-size:18px 25px; }
+  .gpage.theme-bat .nf-partner .wyd-bar .bar-range::-moz-range-thumb{ background-size:18px 25px; }
+}
+/* the two bats at the ends: you in full cream, her at the roost picture's 3/4 (blood red when she is starving) */
+.gpage.theme-bat .nf-partner .nf-feed .nf-feed-bat{ fill:var(--nf-cream); }
+.gpage.theme-bat .nf-partner .nf-feed-her .nf-feed-bat{ fill-opacity:.78; }
+.gpage.theme-bat .nf-partner .nf-feed-her.starving .nf-feed-bat{ fill:var(--nf-red); fill-opacity:1; }
+.gpage.theme-bat .nf-partner .nf-feed .nf-feed-stub{ fill:none; stroke:rgba(236,230,214,.6); stroke-width:2px; vector-effect:non-scaling-stroke; }
+/* the summary line: numbers in the number face, labels quiet, the rules between them faint cream */
+.gpage.theme-bat .nf-partner .wyd-bar .nf-metric{ border-left-color:rgba(236,230,214,.28); }
+.gpage.theme-bat .nf-partner .wyd-bar .nf-metric strong{ color:var(--nf-cream); }
+.gpage.theme-bat .nf-partner .wyd-bar .nf-metric>span{ color:var(--nf-cream-lab); }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .nf-metric:first-child strong{ color:var(--nf-cream); }
+/* the amount on the roost picture */
+.gpage.theme-bat .wyd-net .nf-gift{ pointer-events:none; }
+.gpage.theme-bat .wyd-net .nf-gift-slot{ opacity:0; transition:opacity .18s ease-out; }
+.gpage.theme-bat .wyd-net .nf-gift-slot.on{ opacity:1; }
+.gpage.theme-bat .wyd-net .nf-gift-drop{ fill:var(--nf-red); stroke:var(--nf-ink); stroke-width:.8; paint-order:stroke; transform-box:fill-box; transform-origin:50% 60%; animation:nf-gift-flow 1.4s ease-in-out infinite; }
+/* each drop swells in turn, your end first (bat-game.js staggers the delays), so a pulse runs along the row to her */
+@keyframes nf-gift-flow{ 0%, 60%, 100%{ transform:scale(.88); } 25%{ transform:scale(1.14); } }
+.gpage.theme-bat .wyd-net .nf-gift-thread{ stroke:var(--nf-cream); stroke-linecap:round; transition:stroke-width .15s ease-out, opacity .15s ease-out; }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .wyd-net .nf-gift-slot, .gpage.theme-bat .wyd-net .nf-gift-thread{ transition:none; }
+  .gpage.theme-bat .wyd-net .nf-gift-drop{ animation:none; }
+}
+
+/* 17. The leftover sweep (12/8): paint only (color, border, radius, background, font), no new words, no size that makes a
+   scene taller. Meaning colors: warning or bad news = blood red, emphasis = cream, quiet = cream at lower alpha.
+   The sweep's list of what needs more than paint: build_nightflight/revamp_2026-12/sweep/leftovers.md. ---- */
+/* the two line tokens were navy-blue (#24375a, #36507a): the leaderboard table and its select, the closed
+   panels under the game, the sound switches and the beg wait's roost box. Now ink mixed with cream. */
+.gpage.theme-bat{ --g-line:color-mix(in srgb, var(--nf-cream) 14%, var(--nf-ink)); --g-line2:color-mix(in srgb, var(--nf-cream) 24%, var(--nf-ink)); }
+/* the give bar's warning ("some of this would be wasted") was amber: a light blood red (5.8:1 on the ink); the
+   bond-cap note beside it is quiet */
+.gpage.theme-bat .nf-spill{ color:color-mix(in srgb, var(--nf-red) 62%, var(--nf-cream)); }
+.gpage.theme-bat .nf-spill.nf-bondcap{ color:var(--nf-cream-2); }
+/* the dawn's tabs and "Her story" / "Roost details" kept an amber keyboard ring */
+.gpage.theme-bat .nf-tabs button:focus-visible, .gpage.theme-bat .nf-about:focus-visible{ outline-color:var(--nf-cream); }
+/* square corners on the boxes that kept a round one (the HUD's year and event coins and the end card's seals and
+   moons stay round: they are discs, not boxes) */
+.gpage.theme-bat .wyd-riskbar, .gpage.theme-bat .wyd-winbar, .gpage.theme-bat #wyd-lbsrc, .gpage.theme-bat .wyd-sheet .wyd-ev,
+.gpage.theme-bat .wyd-sw .sw-track, .gpage.theme-bat .wyd-sw .sw-knob{ border-radius:0; }
+/* the small labels (HUD, the standoff's odds) were uppercase at 8 to 9 px: sentence case at the same size reads
+   better and takes less width */
+.gpage.theme-bat .wyd-ghud .gl, .gpage.theme-bat .wyd-ghud .wyd-of, .gpage.theme-bat .wyd-verbs .gl{ text-transform:none; letter-spacing:.02em; }
+/* the roost card's trade: a number keeps its next word on its line (bat-game.js roostDetail wraps the pair) */
+.gpage.theme-bat .nf-nb{ white-space:nowrap; }
+/* the dawn gift (part 2d): the groom mark gets an ink ring and an ink center, so it reads on the cream fill and
+   on the faint thread alike */
+.gpage.theme-bat .nf-partner .wyd-bar{
+  --thumb-groom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Ccircle cx='8' cy='11' r='6.3' fill='%23ece6d6' stroke='%230b1221' stroke-width='2.4'/%3E%3Ccircle cx='8' cy='11' r='2.1' fill='%230b1221'/%3E%3C/svg%3E"); }
+/* on a phone the drops on the roost picture were about 5 px wide: 1.4 times that (the drop's own center stays put,
+   so the row still ends short of your wing and her body) */
+@media (max-width:600px){ .gpage.theme-bat .wyd-net-flat .nf-gift-drop{ scale:1.4; } }
+/* the crowded dawn (part 2e): the names drawn again above every bat (bat-game.js netSvg .nf-labtop), styled as the
+   node labels are */
+.gpage.theme-bat .wyd-net .nf-labtop text{ font-family:var(--f-ui); font-size:11px; font-weight:600; fill:var(--nf-cream); text-anchor:middle;
+  pointer-events:none; paint-order:stroke; stroke:var(--nf-ink); stroke-width:3px; }
+.gpage.theme-bat .wyd-net .nf-labtop text.small{ font-size:8.5px; opacity:.85; }
+.gpage.theme-bat .wyd-net-flat .nf-labtop text{ font-size:14px; }
+.gpage.theme-bat .wyd-net-flat .nf-labtop text.small{ font-size:11px; }
+
+/* 18. The popups (12/8, visual audit row 12): two families of card, set by bat-game.js nextPopup from the popup's
+   kind. Paint, the picture band and the motion only: the queue, the words, the buttons, their ids and keys are
+   unchanged. No new words.
+   MOMENT (.nf-pop-moment: event, hazard, dawnev, year, season, rival, mate, share, groom): a cream paper card
+   like the tally (13a) and the roost card (14), the top right corner cut, the lower edge torn; ink text. The
+   event's silhouette sits large in the picture band (#wyd-modal-art) at the top left (80 px; 72 px on a short
+   laptop, 56 px on a phone, 48 px on a short phone), the kicker and the title in the display face beside it, an
+   ink rule under them (a card with no title puts its body beside the picture); the body in the story face; OK is
+   an ink tab. Each card stays no taller than before the pass at 1440x900, 1366x657, 390x844 and 360x740. Bad news
+   (every hazard, and the angry bat, sickness, a wound, a death, the storm, the hunters) draws the picture in
+   the dark blood red. Entrance: one slam-in with a small overshoot (scale 1.08 and 4 px up, to rest in 220 ms).
+   REFERENCE (.nf-pop-ref: help, hudtip, sheet, skill, menu, sound, nf-facts, nf-key, chip): flat night ink
+   lifted with 7% cream (on the ink-to-cream line, not navy), a thin cream rule on top, cream text, no picture.
+   Entrance: a fade.
+   Reduced motion: both fade. The backdrop is night ink at .86; its 3 px blur stays on laptops and is cut on
+   phones (a full-screen filter repainted under every frame of the roost's sway, for a blur that ink at .86
+   hides anyway).
+   Contrast (WCAG, measured by revamp-popups.js): ink on cream 15.0; ink at .84 on cream (body) 10.0; ink at .76
+   (kicker, notes) 7.7; the dark blood red (82% red, 18% ink) on cream 5.65 (plain red on cream is 4.3); cream on
+   the lifted ink 13.0; cream at .86 (body) 9.9 (8.4 on a sound row); cream at .74 (notes, credits) 7.7. ---- */
+.gpage.theme-bat{ --nf-red-ink:color-mix(in srgb, var(--nf-red) 82%, var(--nf-ink));      /* red on cream: 5.7:1 */
+  --nf-pop-ink:color-mix(in srgb, var(--nf-cream) 7%, var(--nf-ink)); }                     /* the reference card */
+.gpage.theme-bat .wyd-modal{ background:rgba(11,18,33,.86); }
+@media (max-width:600px){ .gpage.theme-bat .wyd-modal{ -webkit-backdrop-filter:none; backdrop-filter:none; } }
+.gpage.theme-bat .wyd-modal__card.nf-pop-moment, .gpage.theme-bat .wyd-modal__card.nf-pop-ref{ background-image:none; border-radius:0; }
+
+/* 18a. The moment card: the paper, the inks of its text (the old tokens point at ink inside it) */
+.gpage.theme-bat .wyd-modal__card.nf-pop-moment{
+  --g-ink:var(--nf-ink); --g-muted:rgba(11,18,33,.84); --g-dim:rgba(11,18,33,.76); --g-warm:var(--nf-ink);
+  --g-card2:transparent; --g-bg2:rgba(11,18,33,.08); --g-line2:rgba(11,18,33,.22);
+  --nf-cream-2:rgba(11,18,33,.76); --nf-cream-lab:rgba(11,18,33,.76); --nf-fill:rgba(11,18,33,.07); --nf-fill-2:rgba(11,18,33,.13);
+  --nf-art:80px;
+  display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr) auto; column-gap:1rem;
+  background-color:var(--nf-cream); color:var(--nf-ink); border:0; box-shadow:none;
+  padding:clamp(.8rem, 2.4vw, 1.1rem) clamp(1.1rem, 3vw, 1.6rem) calc(clamp(.8rem, 2.4vw, 1.1rem) + 5px);
+  -webkit-clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/12px 6px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/12px 6px repeat-x;
+  animation:nf-slam .22s var(--e-act, cubic-bezier(.2,.9,.3,1)) both; }
+/* the picture band: the kicker and the title sit beside the picture; an ink rule closes the band */
+.gpage.theme-bat .nf-pop-moment > .nf-popart{ grid-column:1; grid-row:1 / 3; align-self:center; display:flex; align-items:center; justify-content:center;
+  width:var(--nf-art); height:var(--nf-art); margin:0 0 .4rem; font-size:calc(var(--nf-art) * .8); line-height:1; color:var(--nf-ink); }
+.gpage.theme-bat .nf-pop-moment > .nf-popart[hidden]{ display:none; }
+.gpage.theme-bat .nf-pop-moment > .nf-popart .nf-ico{ width:var(--nf-art); height:var(--nf-art); vertical-align:0; background-color:var(--nf-ink); }
+.gpage.theme-bat .nf-pop-moment > .nf-popart .nf-ico:is([data-i="bat"], [data-i="bat-angry"]){ width:calc(var(--nf-art) * 1.2); }
+.gpage.theme-bat .nf-pop-moment > .nf-popart .nf-ico:is([data-i="skull"], [data-i="fever"], [data-i="wound"], [data-i="virus"], [data-i="bat-angry"],
+  [data-i="tornado"], [data-i="hunters"], [data-i="blood"], [data-i="heart"]),
+.gpage.theme-bat .wyd-modal[data-kind="hazard"] .nf-pop-moment > .nf-popart .nf-ico{ background-color:var(--nf-red-ink); }
+.gpage.theme-bat .nf-pop-moment > .wyd-modal__kicker{ grid-column:2; grid-row:1; align-self:end; margin:0 2.4rem .3rem 0; color:var(--nf-cream-lab); }
+.gpage.theme-bat .nf-pop-moment > h3{ grid-column:2; grid-row:2; align-self:start; margin:0 0 .4rem; padding-right:1.6rem; color:var(--nf-ink); }
+.gpage.theme-bat .nf-pop-moment > .nf-popart[hidden] ~ .wyd-modal__kicker, .gpage.theme-bat .nf-pop-moment > .nf-popart[hidden] ~ h3{ grid-column:1 / -1; }
+.gpage.theme-bat .nf-pop-moment > .wyd-modal__body{ grid-column:1 / -1; grid-row:3; min-height:0; padding-top:.4rem; border-top:1.5px solid var(--nf-ink); }
+.gpage.theme-bat .nf-pop-moment > .wyd-choices{ grid-column:1 / -1; grid-row:4; margin-top:.55rem; }
+/* no title: the kicker sits in the middle of the band; the dawn's event and the season (no title by design) put
+   their body beside the picture, under the kicker, so the picture adds no height */
+.gpage.theme-bat .nf-pop-moment > .wyd-modal__kicker:has(+ h3[hidden]){ grid-row:1 / 3; align-self:center; margin-bottom:.4rem; }
+.gpage.theme-bat .wyd-modal:is([data-kind="dawnev"], [data-kind="season"]) .nf-pop-moment > .nf-popart{ grid-row:1 / 4; align-self:start; margin:.1rem 0 0; }
+.gpage.theme-bat .wyd-modal:is([data-kind="dawnev"], [data-kind="season"]) .nf-pop-moment > .wyd-modal__kicker{ grid-row:1; align-self:start; margin-bottom:.8rem; }   /* the body's rule starts under the X */
+.gpage.theme-bat .wyd-modal:is([data-kind="dawnev"], [data-kind="season"]) .nf-pop-moment > .wyd-modal__body{ grid-column:2; }
+.gpage.theme-bat .nf-pop-moment .wyd-cues--bars{ margin-top:0; }
+.gpage.theme-bat .nf-pop-moment .wyd-cues--bars li{ padding-top:.2rem; padding-bottom:.2rem; border-top-color:rgba(11,18,33,.22); }
+.gpage.theme-bat .nf-pop-moment .wyd-riskbar{ background:rgba(11,18,33,.12); }   /* the bar's empty track, on paper */
+/* the body: the story face in ink; the event card loses its small icon (the band carries it) and its padding */
+.gpage.theme-bat .nf-pop-moment .wyd-modal__body p, .gpage.theme-bat .nf-pop-moment .wyd-modal__body li{ color:var(--g-muted); }
+.gpage.theme-bat .nf-pop-moment .wyd-modal__body strong, .gpage.theme-bat .nf-pop-moment .wyd-modal__body b,
+.gpage.theme-bat .nf-pop-moment .wyd-modal__body h4, .gpage.theme-bat .nf-pop-moment .wyd-modal__body .wyd-hazard{ color:var(--nf-ink); }
+.gpage.theme-bat .nf-pop-moment .wyd-modal__body .wyd-modal__note{ color:var(--g-dim); margin-top:.55rem; }
+.gpage.theme-bat .nf-pop-moment .wyd-modal__body .wyd-story:last-child{ margin-bottom:.1rem; }
+.gpage.theme-bat .nf-pop-moment .wyd-evcard, .gpage.theme-bat .nf-pop-moment .wyd-evcard.wyd-evcard--row{ display:block; margin:.15rem 0 0; padding:0; }
+.gpage.theme-bat .nf-pop-moment .wyd-evcard__icon{ display:none; }
+.gpage.theme-bat .nf-pop-moment .wyd-evcard p{ font-size:.92rem; line-height:1.55; }
+.gpage.theme-bat .nf-pop-moment .wyd-modal__body a{ color:var(--nf-ink); text-decoration:underline; text-underline-offset:2px; }
+.gpage.theme-bat .nf-pop-moment .wyd-modal__body .nf-ico{ background-color:var(--nf-ink); }
+.gpage.theme-bat .nf-pop-moment .wyd-modal__body .nf-ico:is([data-i="blood"], [data-i="heart"], [data-i="wound"], [data-i="bat-angry"]){ background-color:var(--nf-red-ink); }
+/* the season bars (a ?debug popup) on paper */
+.gpage.theme-bat .nf-pop-moment .wyd-season{ margin-top:.2rem; padding:0; background:transparent; border:0; border-radius:0; }
+/* the close X and the OK tab: ink on the paper */
+.gpage.theme-bat .nf-pop-moment .wyd-modal__x{ color:rgba(11,18,33,.8); }
+.gpage.theme-bat .nf-pop-moment .wyd-modal__x:hover{ background:rgba(11,18,33,.1); color:var(--nf-ink); }
+.gpage.theme-bat .nf-pop-moment .wyd-modal__x:focus-visible{ outline-color:var(--nf-ink); }
+.gpage.theme-bat .nf-pop-moment .btnx--solid{ background:var(--nf-ink); border-color:var(--nf-ink); color:var(--nf-cream); }
+.gpage.theme-bat .nf-pop-moment .btnx--solid:hover{ background:color-mix(in srgb, var(--nf-cream) 14%, var(--nf-ink)); border-color:transparent; color:var(--nf-cream); }
+.gpage.theme-bat .nf-pop-moment .btnx--solid:focus-visible{ outline:2px solid var(--nf-cream); outline-offset:-5px; }
+@keyframes nf-slam{ 0%{ opacity:0; transform:translateY(-4px) scale(1.08); } 60%{ opacity:1; transform:translateY(0) scale(.985); } 100%{ opacity:1; transform:none; } }
+
+/* 18b. The reference card: flat lifted ink, a thin cream rule on top, cream text */
+.gpage.theme-bat .wyd-modal__card.nf-pop-ref{
+  --g-ink:var(--nf-cream); --g-muted:rgba(236,230,214,.86); --g-dim:rgba(236,230,214,.74); --g-warm:var(--nf-cream-lab);
+  --g-card2:var(--nf-fill); --g-bg2:rgba(236,230,214,.1); --g-line2:rgba(236,230,214,.22);
+  background-color:var(--nf-pop-ink); color:var(--nf-cream); border:0; border-top:2px solid var(--nf-rule);
+  box-shadow:0 26px 50px -24px rgba(0,0,0,.9); animation:nf-popfade .16s var(--e-act, cubic-bezier(.2,.9,.3,1)) both; }
+.gpage.theme-bat .nf-pop-ref .wyd-modal__body p, .gpage.theme-bat .nf-pop-ref .wyd-modal__body li{ color:var(--g-muted); }
+.gpage.theme-bat .nf-pop-ref .wyd-modal__body strong, .gpage.theme-bat .nf-pop-ref .wyd-modal__body b, .gpage.theme-bat .nf-pop-ref .wyd-modal__body h4{ color:var(--nf-cream); }
+.gpage.theme-bat .nf-pop-ref .wyd-modal__body .wyd-modal__note, .gpage.theme-bat .nf-pop-ref .wyd-credit{ color:var(--g-dim); }
+.gpage.theme-bat .nf-pop-ref .wyd-modal__body a{ color:inherit; text-decoration:underline; text-underline-offset:2px; }
+.gpage.theme-bat .nf-pop-ref .wyd-modal__body a:hover{ color:var(--nf-cream); }
+/* the sound panel's three rows and the menu's rows keep their layout: flat cuts of paper, a cream knob track */
+.gpage.theme-bat .nf-pop-ref .wyd-sw{ background:var(--nf-fill); border-color:transparent; border-radius:0; color:var(--nf-cream); }
+.gpage.theme-bat .nf-pop-ref .wyd-sw:hover{ background:var(--nf-fill-2); border-color:transparent; }
+.gpage.theme-bat .nf-pop-ref .wyd-sw .sw-lab small, .gpage.theme-bat .nf-pop-ref .wyd-sw .sw-state{ color:var(--g-muted); }   /* on the row's fill: 8.6:1 */
+.gpage.theme-bat .nf-pop-ref .wyd-sw .sw-track{ background:transparent; border-color:rgba(236,230,214,.45); }
+.gpage.theme-bat .nf-pop-ref .wyd-sw .sw-knob{ background:rgba(236,230,214,.55); }
+.gpage.theme-bat .nf-pop-ref .wyd-sw[aria-checked="true"] .sw-track{ background:var(--nf-cream); border-color:var(--nf-cream); }
+.gpage.theme-bat .nf-pop-ref .wyd-sw[aria-checked="true"] .sw-knob{ background:var(--nf-ink); }
+.gpage.theme-bat .nf-pop-ref .wyd-sw[aria-checked="true"] .sw-state{ color:var(--nf-cream); }
+.gpage.theme-bat .nf-pop-ref .wyd-sw:focus-visible{ outline-color:var(--nf-cream); }
+@keyframes nf-popfade{ from{ opacity:0; } to{ opacity:1; } }
+
+/* 18c. Short screens: the picture shrinks first (down to 48 px on a short phone), so a long moment card fits */
+@media (min-width:601px) and (max-height:760px){ .gpage.theme-bat .wyd-modal__card.nf-pop-moment{ --nf-art:72px; } }
+@media (max-width:600px){ .gpage.theme-bat .wyd-modal__card.nf-pop-moment{ --nf-art:56px; column-gap:.8rem; }
+  .gpage.theme-bat .nf-pop-moment > h3{ font-size:1.4rem; }   /* beside the picture, a long title keeps to two lines */
+  /* the close X: a 44 px tap target on a phone (it was 40); its glyph stays where it was */
+  .gpage.theme-bat .wyd-modal__card .wyd-modal__x{ width:44px; height:44px; top:calc(.4rem - 2px); right:calc(.5rem - 2px); } }
+@media (max-width:600px) and (max-height:760px){ .gpage.theme-bat .wyd-modal__card.nf-pop-moment{ --nf-art:48px; } }
+
+/* 18d. Reduced motion: both families fade */
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .wyd-modal__card.nf-pop-moment, .gpage.theme-bat .wyd-modal__card.nf-pop-ref{ animation:nf-popfade .16s var(--e-act, cubic-bezier(.2,.9,.3,1)) both; }
+}
+
+/* 19. STAGE B (Bryson's pick 12/10 from the 12/8 mock): the big moon backdrop. Flat ink sky and ground, a very large
+   cream moon low behind the herd or the roost, ink cut-outs in front. bat-stage.js puts the class nf-stage-b on the
+   stage root (?stage=blue drops it, for before and after pictures only). The sky stops, the hill fills and the canvas
+   colors are in bat-stage.js STAGE_PAINT. ---- */
+.gpage.theme-bat .wyd-stage.nf-stage-b{ background:var(--nf-ink); --wst-sil:#070b13; --wst-moon:var(--nf-cream);
+  --wst-rim:#92918e;                                                   /* ink + 60% cream: the thin rim that carries a no-moon night */
+  --nf-moonrim:#707172; }                                              /* ink + 45% cream: the rim light on the animals and the trees */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-star{ fill:var(--nf-cream); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-edge{ stroke:var(--nf-cream); opacity:.6; }
+.gpage.theme-bat .wyd-stage.nf-stage-b[data-storm="1"] .wst-edge{ opacity:.35; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-lip{ fill:var(--nf-ink); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-crater{ fill:var(--nf-ink); opacity:.09; }   /* 12/10 moon v2: a faint surface texture */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-hollow{ stroke:var(--wst-rim); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-puff circle{ fill:var(--nf-cream); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-eye{ fill:var(--nf-cream); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-halo{ display:none; }
+/* the moon's unlit part (and the whole disc on a no-moon night) is a faint lighter ink, so a silhouette in front of it
+   still has an edge; the cream ring marks the disc */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-bigring{ fill:#1d2331; stroke:rgba(236,230,214,.34); stroke-width:1.6; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cloud{ fill:var(--nf-ink); opacity:.94; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cloud .wst-cloudshadow{ display:none; }
+/* the trees are baked in the inks (assets/img/stage, ink with a grey moon rim); the animals get the same rim light
+   as a 1 px glow, so they read on the ink sky at every moon phase */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cow use.wst-cowsil{
+  filter:drop-shadow(0 0 .6px var(--wst-rim)) drop-shadow(0 0 .5px var(--nf-moonrim)); }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cow use.wst-cowshadow{ display:none; }
+/* the words over the stage sit on cream (the disc) or on ink (the sky): a solid ink outline carries both */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cow .wst-tag, .gpage.theme-bat .wyd-stage.nf-stage-b .wst-roostpick .wst-tag{
+  paint-order:stroke; stroke:var(--nf-ink); stroke-width:6px; stroke-linejoin:round; }
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cow .wst-tag{ fill:var(--nf-cream); }
+/* on a phone the caption can sit on the cream disc: an ink plate behind it */
+.gpage.theme-bat .wyd-stage.nf-stage-b .wst-cap{ background:var(--nf-ink); padding:2px 7px; text-shadow:none; }
+
+/* 20. The wing-off intro card (12/10, PLAN #3; words are a DRAFT for Bryson): bat-stage.js introCard() puts .nf-woin
+   over the stage for 1.5 s (the first wing-off of a run) or 0.65 s (later ones). Ink letterbox bars close in, the
+   title slams onto the hit frame with a blood red rule under it, then all of it lifts away. No pointer events: the bar
+   under the stage is live at once. ---- */
+.gpage.theme-bat .nf-woin{ position:absolute; inset:0; pointer-events:none; z-index:6; overflow:hidden; }
+.gpage.theme-bat .nf-wol{ position:absolute; left:0; right:0; height:16%; background:var(--nf-ink); }
+.gpage.theme-bat .nf-wol-t{ top:0; transform-origin:top; }
+.gpage.theme-bat .nf-wol-b{ bottom:0; transform-origin:bottom; }
+.gpage.theme-bat .nf-woin-w{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.gpage.theme-bat .nf-woin-t{ margin:0; font-family:var(--nf-display); font-weight:700; text-transform:uppercase; letter-spacing:.02em;
+  font-size:clamp(2rem, 4.6vw, 4rem); line-height:1; color:var(--nf-cream); transform:rotate(-2deg);
+  text-shadow:.05em .06em 0 rgba(0,0,0,.55); padding-bottom:.12em; border-bottom:.08em solid var(--nf-red); }
+.gpage.theme-bat .nf-woin-s{ margin:.45em 0 0; font-family:var(--nf-display); font-weight:700; text-transform:uppercase;
+  letter-spacing:.06em; font-size:clamp(.8rem, 1.6vw, 1.1rem); color:var(--nf-cream); }
+.gpage.theme-bat .nf-woin-full .nf-wol{ animation:nf-wol-full 1.5s var(--e-act, cubic-bezier(.2,.9,.3,1)) both; }
+.gpage.theme-bat .nf-woin-full .nf-woin-w{ animation:nf-woin-full 1.5s linear both; }
+.gpage.theme-bat .nf-woin-quick .nf-wol{ animation:nf-wol-quick .65s var(--e-act, cubic-bezier(.2,.9,.3,1)) both; }
+.gpage.theme-bat .nf-woin-quick .nf-woin-w{ animation:nf-woin-quick .65s linear both; }
+@keyframes nf-wol-full{ 0%{ transform:scaleY(0); } 25%, 79%{ transform:scaleY(1); } 100%{ transform:scaleY(0); } }
+@keyframes nf-woin-full{ 0%, 31%{ opacity:0; transform:scale(2.6); } 37%{ opacity:1; transform:scale(1); animation-timing-function:ease-out; }
+  40%{ transform:scale(1.06); } 44%, 79%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(1.3); } }
+@keyframes nf-wol-quick{ 0%{ transform:scaleY(0); } 37%, 74%{ transform:scaleY(1); } 100%{ transform:scaleY(0); } }
+@keyframes nf-woin-quick{ 0%, 28%{ opacity:0; transform:scale(2.2); } 40%, 74%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(1.25); } }
+@media (prefers-reduced-motion:reduce){
+  .gpage.theme-bat .nf-woin .nf-wol{ animation:none; }
+  .gpage.theme-bat .nf-woin-full .nf-woin-w, .gpage.theme-bat .nf-woin-quick .nf-woin-w{ animation:nf-woin-rm .65s linear both; }
+}
+@keyframes nf-woin-rm{ 0%{ opacity:0; } 25%, 75%{ opacity:1; } 100%{ opacity:0; } }
+
+/* 21. The pasture panel (12/10, Bryson: "this layout still looks a little uneven and blocky"). The round line now sits
+   at the top of the left column (bat-game.js), so both columns start on one line: the round line on the left, the
+   animal's name on the right in the same small caps. The animal's card is not a box anymore. Approach and Fly home
+   empty are one matched pair: the same width and height, Approach solid cream, Fly home the plain filled ink button. The stage's info box
+   over the animal is lighter (a thin plate, no frame). */
+.gpage.theme-bat .wyd-pastcols{ align-items:start; }
+.gpage.theme-bat .wyd-pastcols > div > .wyd-round{ margin:0 0 .35rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-intel, .gpage.theme-bat .wyd-pastcols .wyd-intel.wyd-partner{ background-color:transparent; padding:0; margin-top:0; max-height:none; }
+.gpage.theme-bat .wyd-pastcols .wyd-intel.wyd-desperate{ background-color:transparent; box-shadow:inset 3px 0 0 var(--nf-red); padding-left:.7rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-intel h4{ font-family:var(--f-num); font-weight:700; font-size:.74rem; line-height:1.35;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--nf-cream); margin:0 0 .35rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-intel .wyd-meternum{ font-size:.92rem !important; color:var(--nf-cream-lab) !important; margin:0; }
+.gpage.theme-bat .wyd-pastcols .wyd-cowpick{ grid-template-columns:1fr 1fr; align-items:stretch; gap:.6rem; margin-top:.8rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-cowpick .btnx{ min-height:48px; margin:0; clip-path:none; }   /* the notch cut the outline: both plain */
+/* the secondary button is the game's plain filled button (the revamp sweep bans outline-only boxes) */
+.gpage.theme-bat .wyd-pastcols .wyd-flyhomebtn.btnx.wyd-clay{ justify-self:stretch; opacity:1; background:var(--nf-fill);
+  border:0; color:var(--nf-cream); font-size:1rem; letter-spacing:.06em; padding:.85rem 1rem; }
+.gpage.theme-bat .wyd-pastcols .wyd-flyhomebtn.btnx.wyd-clay:hover{ background:var(--nf-fill-2); color:var(--nf-cream-hi); }
+.gpage.theme-bat .wyd-pastcols .wyd-flyhomebtn.btnx.wyd-clay:focus-visible{ outline-color:var(--nf-cream-hi); }
+.gpage.theme-bat .wst-infobox{ background:rgba(7,11,19,.8); border:0; box-shadow:none; width:396px; padding:9px 12px; gap:2px; }
+.gpage.theme-bat .wst-infobox .wyd-meter .gl{ width:214px; color:var(--nf-cream); }
+@media (max-width:600px){
+  /* the phone card on the stage: "feeding success 63%" is longer than "bite lands 63%", so the label column grows */
+  .gpage.theme-bat .wst-mobinfo .wyd-meter .gl{ width:140px; }
+  .gpage.theme-bat .wst-mobinfo .wyd-meter > div{ flex:1 1 auto; min-width:0; width:auto; }
+  .gpage.theme-bat .wyd-pastcols .wyd-cowpick{ grid-template-columns:1fr; gap:.4rem; }
+  .gpage.theme-bat .wyd-pastcols .wyd-flyhomebtn.btnx.wyd-clay{ font-size:.92rem; padding:.7rem .8rem; min-height:44px; }
+}
+
+/* 22. The HUD as one tidy row (12/10, Bryson: "these are also still clunky / not aligned"). Every cell is the same
+   two rows: a label row (one size, one color, one baseline, no dotted rule) and a value row of one height. Every bar
+   is the same height and width and sits on the center line of the value row; the numbers (night, score) and the
+   event icons sit on that same line. The cells keep their ids, classes and tips; only the box model changes. */
+.gpage.theme-bat .wyd-ghud{ --hud-lab:15px; --hud-val:28px; --hud-bar:9px; --hud-barw:92px; align-items:start; column-gap:clamp(1.2rem, 2.6vw, 2.4rem); }
+.gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate){ display:grid; grid-template-rows:var(--hud-lab) var(--hud-val); row-gap:.3rem;
+  align-items:center; justify-items:start; min-width:0; padding:0; }
+.gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate) > .gl{ grid-row:1; align-self:end; font-size:.66rem; line-height:var(--hud-lab); height:var(--hud-lab);
+  color:var(--nf-cream-lab); border-bottom:0; padding:0; margin:0; white-space:nowrap; }
+.gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate) > :not(.gl){ grid-row:2; align-self:center; margin:0; }
+.gpage.theme-bat .wyd-ghud .gstat[data-tip]:hover > .gl, .gpage.theme-bat .wyd-ghud .gstat[data-tip]:focus-visible > .gl{ color:var(--nf-cream); }
+.gpage.theme-bat .wyd-ghud .gstat.wyd-c-blood > .gl, .gpage.theme-bat .wyd-ghud .wyd-c-stam > .gl, .gpage.theme-bat .wyd-ghud .wyd-c-mite > .gl{ color:var(--nf-cream-lab); }
+.gpage.theme-bat .wyd-ghud .gl .nf-ico{ width:.95em; height:.95em; vertical-align:-.12em; }
+.gpage.theme-bat .wyd-ghud .gv, .gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell .gv{ font-size:1.45rem; line-height:var(--hud-val); height:var(--hud-val); }
+.gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell{ border:0; padding:0; background:transparent; }
+.gpage.theme-bat .wyd-ghud .wyd-c-blood .wyd-bloodbar, .gpage.theme-bat .wyd-ghud .wyd-c-stam .wyd-pips, .gpage.theme-bat .wyd-ghud .wyd-c-mite .wyd-bloodbar{ width:var(--hud-barw); }
+.gpage.theme-bat .wyd-ghud .wyd-c-blood .wyd-bloodbar i, .gpage.theme-bat .wyd-ghud .wyd-pips i,
+.gpage.theme-bat .wyd-ghud .wyd-c-mite .wyd-bloodbar i{ display:block; width:var(--hud-barw); height:var(--hud-bar); border-radius:0; }
+.gpage.theme-bat .wyd-ghud .wyd-stam-idle .wyd-pips i b{ opacity:.6; }
+.gpage.theme-bat .wyd-ghud .wyd-events{ height:var(--hud-val); align-items:center; }
+.gpage.theme-bat .wyd-ghud .gstat.wyd-ctrlcell{ justify-items:end; }
+.gpage.theme-bat .wyd-ghud .gstat.wyd-ctrlcell .wyd-hudbtns{ height:var(--hud-val); align-items:center; }
+@media (max-width:600px){
+  .gpage.theme-bat .wyd-ghud{ --hud-lab:13px; --hud-val:22px; --hud-bar:8px; --hud-barw:100%; column-gap:.6rem; }
+  .gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate){ row-gap:.2rem; justify-items:stretch; }
+  .gpage.theme-bat .wyd-ghud .gstat:not(.wyd-hudstate) > .gl{ font-size:.56rem; letter-spacing:.02em; }
+  .gpage.theme-bat .wyd-ghud .gv, .gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell .gv{ font-size:1.1rem; }
+  .gpage.theme-bat .wyd-ghud .gstat.wyd-ctrlcell{ display:block; }
+}
+
+/* 23. 12/11 playtest: the encounter's four choices are equal, larger, label-only buttons (no sub line, no bar) */
+.gpage.theme-bat .wyd-verbs{ display:grid !important; grid-template-columns:1fr 1fr; gap:.6rem; }
+.gpage.theme-bat .wyd-verbs .btnx.wyd-verb{ min-height:4.2rem; display:flex; align-items:center; justify-content:center; text-align:center; padding:.8rem 1rem; }
+.gpage.theme-bat .wyd-verbs .wyd-verb .lbl{ font-size:1.3rem; }
+.gpage.theme-bat .wyd-verbs .btnx.wyd-verb.leave{ border:1px solid rgba(236,230,214,.28); }
+@media (max-width: 759px){
+  .gpage.theme-bat .wyd-verbs{ gap:.45rem; }
+  .gpage.theme-bat .wyd-verbs .btnx.wyd-verb{ min-height:3.4rem; padding:.55rem .6rem; }
+  .gpage.theme-bat .wyd-verbs .wyd-verb .lbl{ font-size:1.02rem; white-space:normal; overflow-wrap:anywhere; }
+  .gpage.theme-bat .wyd-verbs .btnx.wyd-verb{ width:auto; max-width:none; min-width:0; overflow:hidden; }
+}
+
+/* 24. 12/11 playtest: a quieter groom panel. No stamina label, limit or odds row under the groom bar; plain tabs;
+   the bond counts up with a short glow; small notes for a returned groom and for a Give blood that is not possible */
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=groom] .bar-lab, .gpage.theme-bat .nf-partner .wyd-bar[data-kind=groom] .bar-cap,
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=groom] .bar-sub{ display:none; }
+.gpage.theme-bat .nf-tabs button small{ display:none; }
+.gpage.theme-bat .nf-tabs button{ display:flex; align-items:center; justify-content:center; text-align:center; }
+.gpage.theme-bat .nf-tabs button[aria-disabled=true]{ opacity:.55; }
+.gpage.theme-bat .nf-tabs{ position:relative; }
+.gpage.theme-bat .nf-partner .nf-person{ position:relative; }
+.gpage.theme-bat .nf-bond{ transition:color .3s, text-shadow .3s; }
+.gpage.theme-bat .nf-bond.nf-bond-up{ color:var(--nf-cream); text-shadow:0 0 10px rgba(236,230,214,.7); }
+.gpage.theme-bat .nf-backnote, .gpage.theme-bat .nf-whynote{ position:absolute; z-index:5; padding:.35rem .7rem; border-radius:999px; font-size:.9rem; font-weight:700;
+  pointer-events:none; animation:nf-note 2.4s ease forwards; white-space:nowrap; }
+.gpage.theme-bat .nf-backnote{ left:0; top:100%; margin-top:.3rem; background:var(--nf-red); color:var(--nf-cream); }
+.gpage.theme-bat .nf-whynote{ right:0; top:100%; margin-top:.3rem; background:var(--nf-fill-2); color:var(--nf-cream); border:1px solid rgba(236,230,214,.3); }
+@keyframes nf-note{ 0%{ opacity:0; transform:translateY(4px); } 12%{ opacity:1; transform:none; } 80%{ opacity:1; } 100%{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .gpage.theme-bat .nf-backnote, .gpage.theme-bat .nf-whynote{ animation:none; } }
+
+/* 25. 12/11 playtest: every button and slider is its label only. A roost pick card shows just its name (the picked
+   roost's rows sit under the cards); the year rows show just the year's name; the give bar loses its label, limit,
+   stats and notes like the groom bar, and her full point is a hatched "full" zone with a tiny tag on the mark */
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.pickable > :not(.rc-name){ display:none !important; }
+.gpage.theme-bat .wyd-roostcards--all .wyd-roostcard.pickable{ justify-content:center; align-items:center; text-align:center; min-height:3.4rem; }
+.gpage.theme-bat .wyd-roostpicked{ margin-top:.6rem; }
+.gpage.theme-bat .nf-partner .wyd-bar .bar-lab, .gpage.theme-bat .nf-partner .wyd-bar .bar-cap,
+.gpage.theme-bat .nf-partner .wyd-bar .bar-sub{ display:none; }
+.gpage.theme-bat .nf-partner .wyd-bar .nf-fulltag{ grid-area:range; justify-self:start; align-self:start; position:relative; z-index:2; pointer-events:none;
+  margin-left:calc(var(--tw) / 2 + var(--markf) * (100% - var(--tw))); transform:translate(-50%, -2px);
+  font:700 .62rem/1 var(--f-ui); letter-spacing:.12em; text-transform:uppercase; color:var(--nf-cream); opacity:.85; }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .bar-range::-webkit-slider-runnable-track{
+  background:
+    linear-gradient(var(--nf-cream), var(--nf-cream)) no-repeat calc(var(--tw) / 2 + var(--markf, -1) * (100% - var(--tw)) - 1px) 50% / 2px 22px,
+    linear-gradient(var(--fillc), var(--fillc)) no-repeat 0 50% / calc(var(--tw) / 2 + min(var(--vf, 0), var(--markf, 1)) * (100% - var(--tw))) 4px,
+    linear-gradient(rgba(198,48,60,.4), rgba(198,48,60,.4)) no-repeat 0 50% / calc(var(--tw) / 2 + var(--vf, 0) * (100% - var(--tw))) 4px,
+    repeating-linear-gradient(135deg, rgba(236,230,214,.22) 0 2px, transparent 2px 6px) no-repeat 100% 50% / calc(100% - var(--tw) / 2 - var(--markf, 2) * (100% - var(--tw))) 14px,
+    linear-gradient(to right, rgba(236,230,214,.6) 0 calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))), rgba(236,230,214,.2) calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))) 100%) no-repeat 0 50% / 100% 2px; }
+.gpage.theme-bat .nf-partner .wyd-bar[data-kind=give] .bar-range::-moz-range-track{
+  background:
+    linear-gradient(var(--nf-cream), var(--nf-cream)) no-repeat calc(var(--tw) / 2 + var(--markf, -1) * (100% - var(--tw)) - 1px) 50% / 2px 22px,
+    linear-gradient(var(--fillc), var(--fillc)) no-repeat 0 50% / calc(var(--tw) / 2 + min(var(--vf, 0), var(--markf, 1)) * (100% - var(--tw))) 4px,
+    linear-gradient(rgba(198,48,60,.4), rgba(198,48,60,.4)) no-repeat 0 50% / calc(var(--tw) / 2 + var(--vf, 0) * (100% - var(--tw))) 4px,
+    repeating-linear-gradient(135deg, rgba(236,230,214,.22) 0 2px, transparent 2px 6px) no-repeat 100% 50% / calc(100% - var(--tw) / 2 - var(--markf, 2) * (100% - var(--tw))) 14px,
+    linear-gradient(to right, rgba(236,230,214,.6) 0 calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))), rgba(236,230,214,.2) calc(var(--tw) / 2 + var(--capf, 1) * (100% - var(--tw))) 100%) no-repeat 0 50% / 100% 2px; }
+
+/* 26. 12/11: the groomed-you-back note springs in, five hearts float up from it, and her bat wiggles */
+.gpage.theme-bat .nf-backnote{ animation:nf-note-spring 2.4s cubic-bezier(.3,1.6,.5,1) forwards; overflow:visible; }
+.gpage.theme-bat .nf-backheart{ position:absolute; left:50%; top:10%; width:14px; height:14px; margin-left:var(--hx);
+  background-color:var(--nf-red); opacity:0; animation:nf-heart-up 1.5s ease-out var(--hd) forwards; }
+.gpage.theme-bat .nf-backnote .nf-backheart{ background-color:#ff8f9a; }
+@keyframes nf-note-spring{ 0%{ opacity:0; transform:scale(.4) translateY(6px); } 14%{ opacity:1; transform:scale(1.12); } 24%{ transform:scale(.96); }
+  32%{ transform:scale(1); } 82%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(.98); } }
+@keyframes nf-heart-up{ 0%{ opacity:0; transform:translateY(0) scale(.5); } 20%{ opacity:1; transform:translateY(-10px) scale(1.1); }
+  100%{ opacity:0; transform:translateY(-46px) scale(.8) rotate(-12deg); } }
+.gpage.theme-bat .wyd-net .node.nf-wiggle :is(.nf-batsil, .nf-batgap){ transform-box:fill-box; transform-origin:50% 0; animation:nf-wiggle .85s ease-in-out; }
+@keyframes nf-wiggle{ 0%,100%{ rotate:0deg; } 20%{ rotate:-9deg; } 40%{ rotate:8deg; } 60%{ rotate:-5deg; } 80%{ rotate:3deg; } }
+@media (prefers-reduced-motion: reduce){ .gpage.theme-bat .nf-backnote{ animation:nf-note 2.4s ease forwards; }
+  .gpage.theme-bat .nf-backheart{ display:none; } .gpage.theme-bat .wyd-net .node.nf-wiggle :is(.nf-batsil, .nf-batgap){ animation:none; } }
+.gpage.theme-bat .nf-partner .nf-rule{ display:none; }   /* 12/11: the gifts-left note under the give button goes too */
+.gpage.theme-bat .wyd-net .nf-mk-visit{ fill:#7fb2e5; stroke:var(--nf-ink); stroke-width:1; }   /* 12/11: blue, off her cream body */
+.gpage.theme-bat .wyd-yrrow{ flex-direction:row; align-items:center; gap:.5rem; }
+/* 27. 12/11: the receipt's numbers in one right-aligned column, the unit (drop or "points") in a fixed column after it */
+.gpage.theme-bat .nf-tally .nf-tl-n{ display:inline-grid; grid-template-columns:2.7rem 3.2rem; align-items:baseline; column-gap:.3rem; }
+.gpage.theme-bat .nf-tally .nf-tl-n b{ min-width:0; text-align:right; }
+.gpage.theme-bat .nf-tally .nf-tl-u{ text-align:left; }
+/* 28. 12/11 (Bryson: "if you click on a bat it should say next to her name what the flag is for"): the visitor tag
+   beside her name, in the flag's blue; the map flag a little thicker */
+.gpage.theme-bat .nf-person h4 .nf-visittag{ display:inline-flex; align-items:center; gap:.3em; margin-left:.45em; vertical-align:.15em;
+  font-family:var(--bs-body-font-family, system-ui, sans-serif); font-weight:600; font-size:.5em; line-height:1; letter-spacing:.02em; text-transform:none; color:#9cc4ec; white-space:nowrap; }
+.gpage.theme-bat .nf-person h4 .nf-visittag svg{ width:1.05em; height:1.05em; fill:#7fb2e5; }
+.gpage.theme-bat .wyd-net .nf-mk-visit{ stroke-width:1.2; }
+/* 29. 12/11 (Bryson: "this text clashes"): an animal's tag is its name; the meal and "a bat is drinking" show
+   only on the animal you hover or pick */
+.gpage.theme-bat .wst-cow .wst-tag-x{ display:none; }
+.gpage.theme-bat .wst-cow.wst-sel .wst-tag-x, .gpage.theme-bat .wst-choice .wst-cow:hover .wst-tag-x, .gpage.theme-bat .wst-choice .wst-cow:focus-visible .wst-tag-x{ display:inline; }
+/* 30. 12/11: the night headline opens its sentence; a small circled i says so */
+.gpage.theme-bat .nf-condhead{ cursor:pointer; display:inline; }
+.gpage.theme-bat .nf-condhead:focus-visible{ outline:2px solid var(--nf-cream); outline-offset:3px; }
+.gpage.theme-bat .nf-condhead .nf-info{ display:inline-flex; align-items:center; justify-content:center; width:1.05em; height:1.05em; margin-left:.4em;
+  vertical-align:.12em; border:1.5px solid currentColor; border-radius:50%; font:italic 700 .72em/1 Georgia, serif; opacity:.8; width:1.4em; height:1.4em; transition:opacity .2s; }
+.gpage.theme-bat .nf-condhead:hover .nf-info{ opacity:1; }
+/* 31. 12/11 (Bryson: "these boxes can be made next to each other to save space"): the season boxes in equal
+   columns, two across (more rows if needed), one column on a narrow phone */
+.gpage.theme-bat .wyd-yrgrid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.4rem; }
+.gpage.theme-bat .wyd-yrgrid .wyd-yrrow{ margin:0; width:auto; }
+@media (max-width: 380px){ .gpage.theme-bat .wyd-yrgrid{ grid-template-columns:1fr; } }
+/* 32. 12/11 (Bryson: "merge into a single centered tab/bar"): the pasture panel is one centered column */
+.gpage.theme-bat .wyd-pastcols.nf-pastbar{ display:block; max-width:40rem; margin-left:auto; margin-right:auto; text-align:center; }
+.gpage.theme-bat .nf-pastbar .wyd-round, .gpage.theme-bat .nf-pastbar .wyd-story{ text-align:center; }
+.gpage.theme-bat .nf-pastbar .wyd-intel{ text-align:center; }
+.gpage.theme-bat .nf-pastbar .wyd-intel .gl, .gpage.theme-bat .nf-pastbar .wyd-intel .cue{ justify-content:center; }
+.gpage.theme-bat .nf-pastbar .wyd-outcome{ text-align:center; }
+/* 33. 12/11 (Bryson: "this should also be centered or condensed, wasted space on the righthand side"): the night's
+   result is one centered column; the receipt, the tip and the button share one width */
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene{ max-width:34rem; margin-left:auto; margin-right:auto; text-align:center; }
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene .wyd-tally{ margin-left:auto; margin-right:auto; }
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene .wyd-choices{ justify-content:center; }
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene .wyd-choices .btnx{ width:100%; }
+html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="death"]) .gpage.theme-bat #wyd-scene :is(.wyd-tally, .nf-tally, .wyd-reallife){ text-align:left; }   /* the receipt and the "in real life" note keep their own left edge */
+/* 34. 12/11 (Bryson: the picked animal's readout "isn't necessary either, and neither is the 3 hours dark text"):
+   the stage's own card and the animal's label carry the meal; the header names only the night and the place.
+   Hidden, not removed: the panel's data-p and the hours stay as test hooks. */
+.gpage.theme-bat .nf-pastbar .wyd-intel{ display:none; }
+.gpage.theme-bat .wyd-round .wyd-ticksleft{ display:none; }
+/* 35. 12/11 (Bryson): the groomed-you-back note, big and in the middle of the screen; tap to close */
+.gpage.theme-bat .nf-backnote.nf-backnote--big{ position:fixed; left:50%; top:45%; margin:0; translate:-50% -50%; z-index:60;
+  padding:1rem 1.8rem; font-size:clamp(1.4rem, 4.5vw, 2.1rem); border-radius:999px; pointer-events:auto; cursor:pointer;
+  box-shadow:0 10px 40px rgba(0,0,0,.55), 0 0 0 3px rgba(236,230,214,.25); }
+.gpage.theme-bat .nf-backnote--big .nf-backheart{ width:26px; height:26px; top:0; }
+/* 36. 12/11 (Bryson): the (i) stands to the LEFT of the night headline */
+.gpage.theme-bat .nf-condhead .nf-info{ margin-left:0; margin-right:.45em; vertical-align:.16em; }
+/* 37. 12/11 (Bryson): the status marks stand beside the bat, each in its status color (NF_STATUS in bat-game.js);
+   her body takes the same colors (set inline). The tags beside her name use the same colors. */
+.gpage.theme-bat .wyd-net .nf-mk{ stroke:var(--nf-ink); stroke-width:1.1; paint-order:stroke; stroke-linejoin:round; }
+.gpage.theme-bat .wyd-net .nf-mk-drop.hungry{ fill:#f08c95; }
+.gpage.theme-bat .wyd-net .nf-mk-drop.starving{ fill:#d23a47; }
+.gpage.theme-bat .wyd-net .nf-mk-cough{ fill:#e6a23c; }
+.gpage.theme-bat .wyd-net .nf-mk-visit{ fill:#6fa8e0; }
+.gpage.theme-bat .nf-person h4 .nf-sttag{ display:inline-flex; align-items:center; gap:.3em; margin-left:.45em; vertical-align:.15em;
+  font-family:var(--bs-body-font-family, system-ui, sans-serif); font-weight:600; font-size:.5em; line-height:1; white-space:nowrap; }
+.gpage.theme-bat .nf-person h4 .nf-sttag svg{ width:.8em; height:.8em; }
+.gpage.theme-bat .nf-person h4 .nf-visittag{ color:#6fa8e0; }
+.gpage.theme-bat .nf-person h4 .nf-visittag svg{ fill:#6fa8e0; }
+/* 38. 12/11 (Bryson: "make all of these center aligned ... once you do tap it and the info comes up they can be left
+   aligned"): the flying-home roost choice is one centered column; the picked roost's card reads left-aligned */
+html[data-wyd-scene="roostPick"] .gpage.theme-bat #wyd-scene{ text-align:center; }
+html[data-wyd-scene="roostPick"] .gpage.theme-bat #wyd-scene :is(.nf-pickrow, .wyd-choices){ justify-content:center; }
+html[data-wyd-scene="roostPick"] .gpage.theme-bat #wyd-scene .wyd-detcard{ text-align:left; }
+html[data-wyd-scene="roostPick"] .gpage.theme-bat .nf-pickrow:not(:has(.wyd-detcard)){ display:flex; flex-direction:column; align-items:center; gap:.4rem; }
+html[data-wyd-scene="roostPick"] .gpage.theme-bat .nf-pickrow:not(:has(.wyd-detcard)) .wyd-roostcards{ justify-content:center; }
+/* 39. 12/11 (Bryson: "put an i to the left of the bat name so the user can click her to find out more info instead of
+   the her story button"): her name is the button that opens her story, with a circled i before it */
+.gpage.theme-bat .nf-person h4 .nf-namebtn{ all:unset; cursor:pointer; display:inline; font:inherit; color:inherit; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn:focus-visible{ outline:2px solid var(--nf-cream); outline-offset:3px; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn .nf-info{ display:inline-flex; align-items:center; justify-content:center; width:1.15em; height:1.15em;
+  margin-right:.4em; vertical-align:.16em; border:1.5px solid currentColor; border-radius:50%; font:italic 700 .6em/1 Georgia, serif; opacity:.8; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn:hover .nf-info{ opacity:1; }
+/* 40. 12/11: her story card, the same five rows for every bat */
+.gpage.theme-bat .nf-hcard{ display:flex; flex-direction:column; gap:0; margin-top:.2rem; }
+.gpage.theme-bat .nf-hc-tags{ display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:0 0 .5rem; font-weight:700; font-size:.9rem; }
+.gpage.theme-bat .nf-hc-row{ display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding:.45rem 0; border-top:1px solid rgba(236,230,214,.14); }
+.gpage.theme-bat .nf-hc-row:last-child{ border-bottom:1px solid rgba(236,230,214,.14); }
+.gpage.theme-bat .nf-hc-row span{ opacity:.75; }
+.gpage.theme-bat .nf-hc-row b{ text-align:right; font-weight:700; }
+/* 41. 12/11 (Bryson: "can you also center align all of this text"): the dusk is one centered column too; its season
+   boxes keep their grid */
+html[data-wyd-scene="dusk"] .gpage.theme-bat #wyd-scene{ text-align:center; }
+html[data-wyd-scene="dusk"] .gpage.theme-bat #wyd-scene .wyd-yrrow{ justify-content:center; }
+/* 42. 12/11: the (i) is a drawn icon now (INFO_ICON); these rules replace the circled-letter ones above */
+.gpage.theme-bat :is(.nf-condhead, .nf-namebtn) svg.nf-info{ display:inline-block; width:.82em; height:.82em; margin:0 .4em 0 0; padding:0; border:0;
+  border-radius:0; vertical-align:-.08em; opacity:.8; font:inherit; }
+.gpage.theme-bat :is(.nf-condhead, .nf-namebtn):hover svg.nf-info{ opacity:1; }
+/* 43. 12/11 (Bryson: "this still isnt centered"): ONE rule for every phase screen. The scene text (night line,
+   headline, prompt, tips) and its buttons sit in one centered column. Left-aligned on purpose, because they read as
+   lists: receipts and tallies, the real-life notes, the picked roost's card, her story rows, the log, forms and tables.
+   The dawn keeps its map + panel layout (the panel is a side column, not a header). */
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene{ text-align:center; }
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-choices, .wyd-roostcards, .wyd-ptags, .wyd-yrrow){ justify-content:center; }
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-ptags){ display:flex; flex-wrap:wrap; }
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-tally, .nf-tally, .wyd-reallife, .wyd-detcard, .nf-hcard, .wyd-log, table, form){ text-align:left; }
+/* the wing-off hides the verb cards (an earlier !important grid rule kept them on screen) */
+.gpage.theme-bat .wyd-verbs.wyd-gone{ display:none !important; }
+/* 44. 12/11 (Bryson: "these arent vertically algined"): the name row is one flex row on a shared center line:
+   the i, her name, her tags and the bond. Tags drop their old nudge; on a phone the row wraps. */
+.gpage.theme-bat .nf-partner .nf-person > div{ align-items:center; flex-wrap:wrap; row-gap:.25rem; }
+.gpage.theme-bat .nf-partner .nf-person h4{ display:flex; align-items:center; flex-wrap:wrap; gap:.25rem .55em; line-height:1.1; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn{ display:inline-flex; align-items:center; line-height:1.1; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn svg.nf-info{ width:.72em; height:.72em; vertical-align:0; margin-right:.35em; }
+.gpage.theme-bat .nf-person h4 :is(.nf-sttag, .nf-visittag){ margin-left:0; vertical-align:0; line-height:1; padding:0; }
+/* 45. 12/11: the encounter's name + bond chip row is centered too */
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene .wyd-enchead{ justify-content:center; flex-wrap:wrap; }
+/* 46. 12/11 (Bryson: "also the bar on the left is weird"): centered tips and notes lose the left accent bar; a soft
+   full background marks them instead. The left-aligned "In real life" note keeps its bar. */
+html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .wyd-coach, .wyd-event, .wyd-grief, .wyd-hazard, .nf-feedback, .wyd-tip, .wyd-note){
+  border-left:0; padding-left:1rem; padding-right:1rem; background:rgba(236,230,214,.06); text-align:center; }
+/* 47. 12/11 (Bryson: "make the i icon bigger / clearer but still aligned"): the i is about the height of the capitals,
+   full strength, with a little more room to tap */
+.gpage.theme-bat :is(.nf-condhead, .nf-namebtn) svg.nf-info{ width:.95em; height:.95em; opacity:1; margin-right:.4em; vertical-align:-.12em; }
+.gpage.theme-bat .nf-person h4 .nf-namebtn svg.nf-info{ width:.9em; height:.9em; vertical-align:0; }
+.gpage.theme-bat :is(.nf-condhead, .nf-namebtn){ padding:.15em .2em; margin:-.15em -.2em; }
+/* 48. 12/11 (Bryson: "center the sleep until dusk button now since no other text occupies that area") */
+.gpage.theme-bat .nf-footer{ justify-content:center; }
+.gpage.theme-bat .nf-footer .wyd-sleepwarn:empty{ display:none; }
+/* 49. 12/11 pre-publish phone pass (Bryson: "do a thorough check for the phone view too"): on phones and phone
+   landscape no text is under 12 px and every control is at least 40 px to tap. Found by ptest quick-phone.js at
+   375x667, 390x844, 360x780 and 844x390. */
+@media (max-width: 900px){
+  .gpage.theme-bat :is(#wyd-hud .gl, #wyd-hud .nf-ico, #wyd-hud .wyd-of, .nf-tl-u, .rl-k, .rl-tap, .nf-nn, #wyd-e-post,
+    .wyd-endlinks .btnx, .nf-seal-n, .wyd-end summary.gl, summary.gl, .wyd-credit, .wyd-credit a){ font-size:12px !important; }
+  .gpage.theme-bat #wyd-menu{ min-height:44px; }
+  .gpage.theme-bat .wyd-endlinks .btnx{ min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+  .gpage.theme-bat .nf-condhead{ display:inline-flex; align-items:center; min-height:40px; }
+  .gpage.theme-bat :is(#wyd-help, #wyd-hudexit, #wyd-logtoggle, #wyd-sound, .wyd-ev){ min-width:40px !important; min-height:40px !important; }
+}
+@media (max-width: 900px){
+  .gpage.theme-bat :is(#wyd-modal-kicker, #wyd-sleep, .nf-sttag, .nf-visittag, .wyd-ptag, .nf-heading > div > span){ font-size:12px !important; }
+  .gpage.theme-bat .nf-person h4 .nf-namebtn{ min-height:40px; }
+  .gpage.theme-bat :is(#wyd-groomrange, #wyd-giverange){ min-height:40px; }
+}
+/* the top-seasons table fits a 360 px phone without sideways scrolling */
+@media (max-width: 400px){
+  .gpage.theme-bat .wyd-board :is(th, td){ padding-left:.3rem; padding-right:.3rem; }
+}
+/* 50. 12/11 (Bryson: "Just make it the 2 tabs, which is read the science and my research"): the end card's links are
+   two equal buttons side by side, centered; on a very narrow phone they stack at the same width */
+.gpage.theme-bat .wyd-endlinks{ display:flex !important; justify-content:center; align-items:stretch; gap:.6rem; flex-wrap:wrap; }
+.gpage.theme-bat .wyd-endlinks .btnx{ flex:1 1 0; max-width:13rem; padding-left:.5rem; padding-right:.5rem; min-height:44px; display:inline-flex; align-items:center; justify-content:center; text-align:center; margin:0; }
+@media (max-width: 340px){ .gpage.theme-bat .wyd-endlinks .btnx{ flex:1 1 100%; max-width:none; } }
+/* 51. 12/11 (Bryson: "can you also close this empty gap to top seasons"): the season switcher that sat in this gap is
+   gone, so the title's bottom pad and the board's top margin shrink to one normal section space */
+.gpage.theme-bat .g-hero.nf-title{ padding-bottom:.4rem !important; }
+.gpage.theme-bat .wyd-lbwrap{ margin-top:.6rem !important; }

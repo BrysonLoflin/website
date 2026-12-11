@@ -16,19 +16,28 @@
 
    P37 (D3, Bryson approved): three switches, each remembered on the device. "fx" is the cues and
    keeps the old key wyd-sound (so an old on / off setting carries over), "music" the felt-piano bed
-   (key wyd-sound-music, OFF for a new visitor, Bryson's default), "amb" the night ambience (key
+   (key wyd-sound-music, ON for a new visitor since 12/11, Bryson's default), "amb" the night ambience (key
    wyd-sound-amb, ON, except for a player who had muted everything before P37: they stay silent).
-   The beds run while music or ambience is on; each bus fades to its level or to nothing. */
+   The beds run while music or ambience is on; each bus fades to its level or to nothing.
+
+   REVAMP 12/11 (Bryson: the synth "sound(s) a little too ai generated"; he picked one real recording per cue on the
+   listening page, build_nightflight/revamp_2026-12/sound_candidates): every cue and bed layer now plays a CC0
+   Freesound recording from assets/audio/ (credits in bat-copy.js creditSounds and audio/credits.json). The cue
+   files load on the first tap (about 0.5 MB); a bed's files load when the bed first needs them. Until a file has
+   loaded, or if it fails, the old synthesized sound plays, so the game is never silent by accident. Two new
+   cues: wings (the flights out and home) and batcall (now and then in the roost ambience). */
 var WydSound = (function(){
   var LS = "wyd-sound", LS_MUS = "wyd-sound-music", LS_AMB = "wyd-sound-amb";
+  var sOut = null, sAmb = null, sMus = null;
   var ctx = null, on = true, musOn = false, ambOn = true, master = null, ambBus = null, musBus = null, verb = null, NOISE = null;
   try{ on = localStorage.getItem(LS) !== "off"; }catch(e){}
-  try{ var m0 = localStorage.getItem(LS_MUS); musOn = m0 === "on"; }catch(e){}
+  musOn = true;   // 12/11 (Bryson: "make the music on by default"); a player who turned it off keeps it off
+  try{ var m0 = localStorage.getItem(LS_MUS); musOn = m0 == null ? on : m0 !== "off"; }catch(e){}   // like the ambience: a player who muted the game stays silent
   try{ var a0 = localStorage.getItem(LS_AMB); ambOn = a0 == null ? on : a0 !== "off"; }catch(e){}
   var bedOn = function(){ return musOn || ambOn; };
   /* P21 chain, unchanged: notes -> master -> compressor -> makeup -> limiter -> out. The two beds
      and the reverb return feed the master too, so the compressor sits the beds under the cues. */
-  var MASTER = 1.6, MAKEUP = 3.5;
+  var MASTER = 0.55, MAKEUP = 3.5;   // REVAMP 12/11 (Bryson: "turn the sound like way down"): 1.6 -> 0.55 (-9 dB) for the synth that plays until a file loads
   var BED_AMB = 0.34, BED_MUS = 0.3;    // the beds' default levels (gentle, under the cues)
   /* P21: iOS "playback" audio session, so the ring / silent switch does not mute the game */
   function audioSession(){
@@ -60,6 +69,12 @@ var WydSound = (function(){
           lim.release.setValueAtTime(0.1, ctx.currentTime);
         }catch(e){}
         master.connect(comp); comp.connect(makeup); makeup.connect(lim); lim.connect(ctx.destination);
+        /* REVAMP 12/11: the recordings skip the compressor and makeup gain (which lifted quiet sounds up to loud);
+           each file is set to its own level (LEVEL_DB) and goes straight out. sAmb and sMus follow the two bed switches. */
+        sOut = ctx.createGain(); sOut.gain.value = 1; sOut.connect(ctx.destination);
+        sAmb = ctx.createGain(); sAmb.gain.value = 0; sAmb.connect(sOut);
+        sMus = ctx.createGain(); sMus.gain.value = 0; sMus.connect(sOut);
+        if(window.__wydSndMeter){ var an = ctx.createAnalyser(); an.fftSize = 2048; sOut.connect(an); lim.connect(an); window.__wydSndMeter = an; }   // tests only
         ambBus = ctx.createGain(); ambBus.gain.value = 0; ambBus.connect(master);
         musBus = ctx.createGain(); musBus.gain.value = 0; musBus.connect(master);
         /* a small room: a generated impulse (no file), so the felt piano has air around it */
@@ -145,6 +160,60 @@ var WydSound = (function(){
   var pick = function(a){ return a[Math.floor(Math.random() * a.length)]; };
   var now = function(){ var c = ac(); return c ? c.currentTime : 0; };
 
+  /* ── REVAMP 12/11: the recordings ── */
+  var AUD = (function(){ try{ var s = document.currentScript && document.currentScript.src;
+    return s ? s.replace(/js\/bat-sound\.js.*$/, "audio/") : "assets/audio/"; }catch(e){ return "assets/audio/"; } })();
+  var AUD_V = "?v=1";
+  var CUE_FILES = ["click", "pick", "good", "great", "bad", "hurt", "kick", "sleep", "groom", "share", "moo", "drink", "event", "tick", "wings", "batcall", "thunder"];
+  var BUF = {}, LOADING = {};
+  /* REVAMP 12/11 (Bryson: "I kind of want the sounds to be subtle"): each file's gain in dB, from its measured
+     loudness (ffmpeg ebur128; volumedetect for the two clicks too short to gate), so the cues land near -30 LUFS
+     (true peak at or under -6 dBFS), the roost ambience one-shots near -36, and every night layer and the music
+     near -38 LUFS at full mood level. The cues were then evened out in the browser (sound-meter.js: the loudest 50 ms
+     of each cue at about -26 dBFS RMS, the slider tick near -28, the bat call near -32) */
+  var LEVEL_DB = {click: -9.8, pick: -10.6, good: -16.1, great: -12.5, bad: -18.1, hurt: -9.7, kick: -12.6, sleep: -19.0,
+    groom: -6.8, share: -19.0, moo: -10.3, drink: 0.1, event: -14.1, tick: -20.8, wings: -18.4, batcall: -22.4, thunder: -6.9,
+    crickets: -9.8, wind: -8.4, rain: -11.5, birds: -10.3, herd: -10.4, music: -15.1};
+  var lvl = function(n){ return Math.pow(10, (LEVEL_DB[n] || -12) / 20); };
+  function load(name){
+    var c = ac(); if(!c || BUF[name] || LOADING[name] || !window.fetch) return;
+    LOADING[name] = true;
+    fetch(AUD + name + ".mp3" + AUD_V).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(function(ab){ return new Promise(function(res, rej){ c.decodeAudioData(ab, res, rej); }); })
+      .then(function(buf){ BUF[name] = buf; if(BED.loops) applyMood(c.currentTime, false); })
+      .catch(function(){}).then(function(){ LOADING[name] = false; });
+  }
+  /* one recording. o: g (level), rate, dur (cut after this many seconds, with a short fade; loops if the file is
+     shorter), at, dest, verb */
+  function playBuf(name, o){
+    var c = ac(), buf = BUF[name]; if(!c || !buf) return false;
+    o = o || {};
+    var t0 = c.currentTime + (o.at || 0), s = c.createBufferSource(), g = c.createGain(), pk = Math.min(1, o.g == null ? 1 : o.g) * lvl(name);
+    s.buffer = buf; if(o.rate) s.playbackRate.value = o.rate;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(pk, t0 + 0.008);   // no click at the start
+    if(o.dur){ if(o.dur > buf.duration / (o.rate || 1)) s.loop = true;
+      var f = Math.min(0.3, o.dur * 0.25); g.gain.setValueAtTime(pk, t0 + o.dur - f); g.gain.linearRampToValueAtTime(0.0001, t0 + o.dur); }
+    s.connect(g); g.connect(o.dest || sOut);
+    if(window.__wydSndLog) window.__wydSndLog.push(name);   // tests only
+    s.start(t0); if(o.dur) s.stop(t0 + o.dur + 0.05);   // stop() only after start()
+    return true;
+  }
+  /* the cue -> recording rules: the plain ones play the file; the ones that last (groom, share, drink) are cut to
+     the animation; the slider ticks change pitch with the value */
+  var SAMPLE_FX = {
+    groom: function(ms){ return playBuf("groom", {dur: Math.max(0.6, Math.min(5, (ms || 1400) / 1000))}); },
+    share: function(ms){ return playBuf("share", {dur: Math.max(1, Math.min(5, (ms || 1600) / 1000))}); },
+    drink: function(ms){ return playBuf("drink", {dur: Math.max(0.7, Math.min(6, (ms || 2000) / 1000))}); },
+    tickGroom: function(v){ return playBuf("tick", {rate: 0.95 + Math.max(0, Math.min(1, v || 0)) * 0.5}); },
+    tickGive:  function(v){ return playBuf("tick", {rate: 0.75 + Math.max(0, Math.min(1, v || 0)) * 0.3}); },
+  };
+  function playCue(kind, arg){
+    if(SAMPLE_FX[kind]){ if(SAMPLE_FX[kind](arg)) return true; }
+    else if(BUF[kind] && playBuf(kind)) return true;
+    if(FX[kind]){ FX[kind](arg); return true; }
+    return false;   // wings / batcall have no synth version: silent until the file is in
+  }
+
   /* ── the cues: same kinds and arg meanings as before (ms = the animation the sound lasts) ── */
   var FX = {
     /* a paper tap with a high felt note under it */
@@ -229,7 +298,35 @@ var WydSound = (function(){
     /* the wind swells and settles on its own (a slow LFO on the filter) */
     var lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 140; lfo.connect(lg); lg.connect(wf.frequency);
     w.start(T); r.start(T); lfo.start(T);
-    BED.loops = {src:[w, r, lfo], wind:wg, windF:wf, rain:rg};
+    BED.loops = {src:[w, r, lfo], wind:wg, windF:wf, rain:rg, layers:{}};
+    /* REVAMP 12/11: the recorded bed layers, each a looping file on its own level (started once its file is in) */
+    BED_LAYERS.forEach(function(n){ var g = c.createGain(); g.gain.value = 0.0001; g.connect(n === "music" ? sMus : sAmb); BED.loops.layers[n] = {g: g, src: null}; });
+  }
+  var BED_LAYERS = ["crickets", "wind", "rain", "birds", "herd", "music"];
+  /* each layer's level by mood (the file is leveled to -26 LUFS, the music to -24) */
+  var LAYER_G = {
+    crickets: {calm: 1, hunt: 0.85, tense: 0.7, storm: 0, dawn: 0.3},
+    wind:     {calm: 0.45, hunt: 0.5, tense: 0.55, storm: 1, dawn: 0.3},
+    birds:    {calm: 0, hunt: 0, tense: 0, storm: 0, dawn: 1},
+    herd:     {calm: 0, hunt: 0.8, tense: 0.6, storm: 0, dawn: 0},
+    music:    {calm: 1, hunt: 1, tense: 1, storm: 0.85, dawn: 1},
+  };
+  function layerLevel(n){
+    if(n === "rain") return BED.rain ? 1 : 0;
+    if(n === "crickets" && BED.rain) return 0;
+    if(n === "music" && !musOn && !BED.render) return 0;
+    return LAYER_G[n][BED.mood] || 0;
+  }
+  function applyLayers(T, k){
+    var L = BED.loops; if(!L || !L.layers) return;
+    BED_LAYERS.forEach(function(n){
+      var Y = L.layers[n], want = layerLevel(n) > 0;
+      if(want && !BUF[n]) load(n);
+      if(want && BUF[n] && !Y.src){ var s = ctx.createBufferSource(); s.buffer = BUF[n]; s.loop = true;
+        s.connect(Y.g); s.start(T, Math.random() * Math.max(0, BUF[n].duration - 1)); Y.src = s; L.src.push(s);
+        if(window.__wydSndLog) window.__wydSndLog.push("bed:" + n); }
+      Y.g.gain.cancelScheduledValues(T); Y.g.gain.setTargetAtTime(BUF[n] ? Math.max(0.0001, layerLevel(n) * lvl(n)) : 0.0001, T, Math.max(k, 0.4));   // a layer never starts or changes abruptly (about 1 s)
+    });
   }
   function stopLoops(at){
     var L = BED.loops; BED.loops = null; if(!L) return;
@@ -238,15 +335,16 @@ var WydSound = (function(){
   function applyMood(T, quick){
     var L = BED.loops; if(!L) return;
     var m = BED.mood, k = quick ? 0.05 : 1.4;
-    L.wind.gain.cancelScheduledValues(T); L.wind.gain.setTargetAtTime({calm:0.05, hunt:0.06, tense:0.07, storm:0.075, dawn:0.03}[m], T, k);
+    L.wind.gain.cancelScheduledValues(T); L.wind.gain.setTargetAtTime(BUF.wind ? 0.0001 : {calm:0.05, hunt:0.06, tense:0.07, storm:0.075, dawn:0.03}[m], T, k);
     L.windF.frequency.setTargetAtTime(m === "storm" ? 700 : 420, T, k);
-    L.rain.gain.cancelScheduledValues(T); L.rain.gain.setTargetAtTime(BED.rain ? 0.022 : 0.0001, T, k);
+    L.rain.gain.cancelScheduledValues(T); L.rain.gain.setTargetAtTime(BED.rain && !BUF.rain ? 0.022 : 0.0001, T, k);
+    applyLayers(T, k);
   }
   /* book every bed event in [from, to) on the audio clock */
   function schedule(from, to){
     var m = BED.mood, i, A = BED.render || ambOn, M = BED.render || musOn;
     /* crickets: two, three-pulse chirps on their own periods; none in a storm, few at dawn */
-    if(A && m !== "storm" && !BED.rain){
+    if(A && m !== "storm" && !BED.rain && !BUF.crickets){
       [[4600, 0.82, 0.02], [5000, 1.07, 0.014]].forEach(function(cr, k){
         if(m === "dawn" && k === 1) return;
         if(BED.cr[k] < from) BED.cr[k] = from + Math.random() * cr[1];
@@ -255,19 +353,21 @@ var WydSound = (function(){
     }
     var span = to - from;
     /* distant cattle while you are out on the pasture */
-    if(A && (m === "hunt" || m === "tense") && Math.random() < span * 0.07) moo({T:from + Math.random() * span, g:0.32, dest:ambBus, verb:0.55});
+    if(A && !BUF.herd && (m === "hunt" || m === "tense") && Math.random() < span * 0.07) moo({T:from + Math.random() * span, g:0.32, dest:ambBus, verb:0.55});
     /* rain: single drops on leaves over the hiss */
-    if(A && BED.rain) for(i = 0; i < Math.round(span * 14); i++) nz({T:from + Math.random() * span, f:2500 + Math.random() * 3000, q:4, dur:0.02, g:0.012 + Math.random() * 0.01, dest:ambBus});
+    if(A && BED.rain && !BUF.rain) for(i = 0; i < Math.round(span * 14); i++) nz({T:from + Math.random() * span, f:2500 + Math.random() * 3000, q:4, dur:0.02, g:0.012 + Math.random() * 0.01, dest:ambBus});
     /* far thunder in a storm */
-    if(A && m === "storm" && Math.random() < span * 0.05) nz({T:from + Math.random() * span, type:"lowpass", f:220, to:60, dur:3.2, g:0.07, a:0.4, dest:ambBus});
+    if(A && m === "storm" && Math.random() < span * 0.05 && !(BUF.thunder && playBuf("thunder", {at: Math.random() * span, dest: sAmb}))) nz({T:from + Math.random() * span, type:"lowpass", f:220, to:60, dur:3.2, g:0.07, a:0.4, dest:ambBus});
     /* dawn birds: short rising phrases */
-    if(A && m === "dawn" && Math.random() < span * 1.1){ var tb = from + Math.random() * span, fb = 2400 + Math.random() * 1800, nb = 2 + Math.floor(Math.random() * 4);
+    /* REVAMP 12/11: now and then a bat calls in the roost (the slowed echolocation recording) */
+    if(A && BUF.batcall && (m === "dawn" || m === "calm") && Math.random() < span * 0.02) playBuf("batcall", {at: Math.random() * span, dest: sAmb});
+    if(A && !BUF.birds && m === "dawn" && Math.random() < span * 1.1){ var tb = from + Math.random() * span, fb = 2400 + Math.random() * 1800, nb = 2 + Math.floor(Math.random() * 4);
       for(i = 0; i < nb; i++) tone({T:tb + i * 0.11, f:fb * (1 + (i % 2) * 0.18), to:fb * 1.3, dur:0.07, g:0.016, dest:ambBus, verb:0.3}); }
     /* the music: eighth-note steps; the pad changes each bar, the felt line is sparse and random */
     var stepLen = 60 / BPM[m] / 2;
     if(BED.next < from) BED.next = from;
     while(BED.next < to){
-      if(!M){ BED.next += stepLen; BED.step++; if(BED.step % 8 === 0) BED.bar++; continue; }   // P37: music off keeps the clock, books no notes
+      if(!M || BUF.music){ BED.next += stepLen; BED.step++; if(BED.step % 8 === 0) BED.bar++; continue; }   // P37: music off keeps the clock, books no notes
       var s = BED.step % 8, T = BED.next, ch = CHORDS[m][BED.bar % 4];
       if(s === 0){
         ch.slice(0, 2).forEach(function(n){ tone({T:T, f:midi(n), dur:60 / BPM[m] * 4.4, type:"sine", g:m === "storm" ? 0.05 : 0.034, a:1.2, dest:musBus, verb:0.5}); });
@@ -289,6 +389,8 @@ var WydSound = (function(){
     if(!ambBus || !musBus) return;
     ambBus.gain.cancelScheduledValues(T); musBus.gain.cancelScheduledValues(T);
     ambBus.gain.setTargetAtTime(ambOn ? BED_AMB : 0, T, k); musBus.gain.setTargetAtTime(musOn ? BED_MUS : 0, T, k);
+    if(sAmb){ sAmb.gain.cancelScheduledValues(T); sMus.gain.cancelScheduledValues(T);
+      sAmb.gain.setTargetAtTime(ambOn ? 1 : 0, T, Math.max(k, 0.4)); sMus.gain.setTargetAtTime(musOn ? 1 : 0, T, Math.max(k, 0.4)); }
   }
   function startBed(){
     var c = ac(); if(!c || BED.loops || !bedOn() || document.hidden) return;
@@ -304,6 +406,7 @@ var WydSound = (function(){
     var T = ctx.currentTime, k = slow ? 1.6 : 0.25;
     ambBus.gain.cancelScheduledValues(T); musBus.gain.cancelScheduledValues(T);
     ambBus.gain.setTargetAtTime(0, T, k); musBus.gain.setTargetAtTime(0, T, k);
+    if(sAmb){ sAmb.gain.cancelScheduledValues(T); sMus.gain.cancelScheduledValues(T); sAmb.gain.setTargetAtTime(0, T, k); sMus.gain.setTargetAtTime(0, T, k); }
     stopLoops(T + k * 6);
   }
   /* the scene -> mood map (the game calls scene() from renderScene; reading only) */
@@ -331,7 +434,7 @@ var WydSound = (function(){
   }catch(e){}
 
   return {
-    play: function(kind, arg){ try{ if(!on || !FX[kind]) return false; FX[kind](arg); return true; }catch(e){ return false; } },
+    play: function(kind, arg){ try{ if(!on) return false; return playCue(kind, arg); }catch(e){ return false; } },
     isOn: function(){ return on; },
     /* the effects switch (the pre-P37 toggle; the beds now have their own switches) */
     toggle: function(){ return this.set("fx", !on); },
@@ -346,7 +449,7 @@ var WydSound = (function(){
         else { on = val; try{ localStorage.setItem(LS, val ? "on" : "off"); }catch(e){} if(on) this.play("click"); }
         if(part !== "fx"){
           if(!bedOn()) stopBed(false);
-          else if(BED.want){ if(bedRunning()) busLevels(ctx.currentTime, 0.3); else startBed(); }
+          else if(BED.want){ if(bedRunning()){ busLevels(ctx.currentTime, 0.3); applyLayers(ctx.currentTime, 0.3); } else startBed(); }
         }
       }catch(e){}
       return this.get(part);
@@ -354,11 +457,13 @@ var WydSound = (function(){
     /* the AudioContext only starts inside a user gesture; the game calls this on the first click.
        P10b (phones): iOS and Android only unlock audio inside a touch or pointer gesture, so the
        first tap anywhere on the page also warms the context (one-shot listeners). */
-    warm: function(){ if(on || bedOn()) ac(); },
+    warm: function(){ if(on || bedOn()){ if(ac() && on) CUE_FILES.forEach(load); } },
     /* the game names each scene as it renders; the beds fade to that scene's mood */
     scene: function(id, o){
       try{
         o = o || {};
+        /* REVAMP 12/11: wing beats as the bat sets off and as she flies home (once per scene) */
+        if(on && id !== BED.scene && (id === "flightOut" || id === "flightHome")) playCue("wings");
         BED.scene = id; BED.want = id !== "end" && id !== "death";
         var m = moodFor(id, o), rain = !!o.stormy && id !== "dawn" && id !== "end";
         if(!BED.want){ stopBed(true); return; }

@@ -569,16 +569,18 @@ body:has(.gpage.wyd-playing) .nav-footer{ display:none; }
    small"), and the box is 370x104 in stage units to match (bat-stage wst-info). */
 .wst-infobox .wyd-meters{ margin:0; gap:7px; flex-direction:column; }
 .wst-infobox .wyd-meter{ flex-direction:row; align-items:center; gap:10px; min-width:0; }
-.wst-infobox .wyd-meter .gl{ width:146px; font-size:18px; letter-spacing:.05em; color:#ccd4e0; white-space:nowrap; }
+/* 12/8: the meal label ("meal 50 (drop), 33 fits") ran into its bar at 146: the label column is 182, the bars start
+   after it and are 136 wide, so 13 + 182 + 10 + 136 + 13 still fits the 370-unit box */
+.wst-infobox .wyd-meter .gl{ width:182px; font-size:18px; letter-spacing:.05em; color:#ccd4e0; white-space:nowrap; }
 .wst-infobox .wyd-meter .wyd-bloodbar{ width:auto; gap:4px; }
 /* P35 (Bryson: "their blood availability bar does not show above feed risk"). P27 made the meal ONE
    bar (.wyd-bar1: container 100%, the single segment flex-fills, width:auto), and that later rule
    beat the 48px segment above while the width:auto container just above beat the 100%, so inside
    the card the bar had no width at all and drew as a 2px sliver. Same width as the bite bar. */
-.wst-infobox .wyd-meter .wyd-bloodbar.wyd-bar1{ width:172px; }
+.wst-infobox .wyd-meter .wyd-bloodbar.wyd-bar1{ width:136px; }
 .wst-infobox .wyd-bloodbar.wyd-bar1 i{ width:auto; height:17px; }
 .wst-infobox .wyd-bloodbar i{ width:48px; height:17px; }
-.wst-infobox .wyd-riskbar{ width:172px; height:17px; }
+.wst-infobox .wyd-riskbar{ width:136px; height:17px; }
 .wst-you{ position:absolute; right:12px; top:10px; display:flex; flex-direction:column; gap:5px; padding:7px 9px;
   border-radius:8px; background:rgba(10,15,22,.72); border:1px solid rgba(255,255,255,.12); pointer-events:none;
   font:700 10px/1.2 "Archivo Narrow",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#aab4c2; }
@@ -723,6 +725,14 @@ body:has(.gpage.wyd-playing) .nav-footer{ display:none; }
 .wst-camera.wst-shake{ animation:wst-shake .38s var(--e-act) 1; }
 @keyframes wst-shake{ 0%,100%{ transform:translate(0,0) } 25%{ transform:translate(-5px,2px) }
   55%{ transform:translate(4px,-2px) } 80%{ transform:translate(-2px,1px) } }
+/* P38: the real bat (sheets baked from the full 3D model) replaces the drawn rig once loaded */
+.wst-spr{ display:none; }
+.wyd-stage.wst-sprites .wst-spr{ display:inline; }
+.wst-spr .wst-cell{ overflow:hidden; }
+.wyd-stage.wst-sprites .wst-bat .wst-wing, .wyd-stage.wst-sprites .wst-bat .wst-body,
+.wyd-stage.wst-sprites .wst-bat .wst-ear, .wyd-stage.wst-sprites .wst-bat .wst-eye{ display:none; }
+/* P38: the wing-off close-up (bat-stage.js zooms the camera): the cow tags would read huge, so they fade */
+.wyd-stage.wst-zoomed .wst-cow .wst-tag, .wyd-stage.wst-zoomed .wst-roostpick .wst-tag{ opacity:0 !important; transition:opacity .25s ease; }
 
 /* blood reveal (+ drips while feeding) */
 .wst-blood{ transform-box:fill-box; transform-origin:50% 0%; transform:scale(0); }
@@ -1768,18 +1778,28 @@ body:has(.gpage.wyd-playing) main.content{ margin-bottom:0; }
 .nf-tabs button[data-nf-kind=give][aria-selected=true]{background:#472b36;border-color:#ed9da8;}
 .nf-tabs button:focus-visible,.nf-about:focus-visible{outline:3px solid #f4bd75;outline-offset:2px;}
 .nf-partner [role=tabpanel][hidden]{display:none!important;}
-.nf-partner .wyd-bar{display:grid;grid-template-columns:1fr auto;grid-template-areas:'top top' 'range range' 'sub sub' 'go go';gap:5px 10px;background:transparent;border:0;padding:0;}
+.nf-partner .wyd-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'top top top' 'you range her' 'sub sub sub' 'go go go';gap:5px 0;background:transparent;border:0;padding:0;}
+/* REVAMP 12/8 (visual audit row 15): the range sits between a small bat at each end (bat-game.js feedBat) */
+.nf-partner .wyd-bar .nf-feed{position:relative;width:30px;align-self:stretch;}   /* 12/11 icon A: the spread bat is wide, so a little wider */
+.nf-partner .wyd-bar .nf-feed-you{grid-area:you;}
+.nf-partner .wyd-bar .nf-feed-her{grid-area:her;}
+.nf-partner .wyd-bar .nf-feed svg{position:absolute;left:0;top:calc(50% - 1px);width:100%;height:auto;overflow:visible;}
+.nf-partner .wyd-bar.off .nf-feed{display:none;}
 .nf-partner .wyd-bar .bar-top{grid-area:top;display:flex;justify-content:space-between;align-items:baseline;}
 .nf-partner .wyd-bar .bar-lab{display:inline;font-size:13px;font-weight:400;color:#c6d6dc;}
 .nf-partner .wyd-bar .bar-lab-s{display:none;}
 .nf-partner .wyd-bar .bar-val{font-size:23px;color:#f3c580;}
 .nf-partner .wyd-bar .bar-range{grid-area:range;width:100%;height:44px;margin:0;}
 .nf-partner .wyd-bar .bar-cap{grid-area:top;justify-self:center;margin:5px 0 0;font-size:11px;color:#99b0bc;pointer-events:none;}
-.nf-partner .wyd-bar .bar-sub{grid-area:sub;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;overflow:visible;-webkit-line-clamp:unset;color:#cbd9df;font-size:13px;line-height:1.35;}
-.nf-metric{flex:1;display:flex;flex-direction:column;border-left:1px solid #3a525b;padding-left:10px;min-width:0;}
+.nf-partner .wyd-bar .bar-sub{grid-area:sub;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin:0 0 4px;overflow:visible;-webkit-line-clamp:unset;color:#cbd9df;font-size:13px;line-height:1.35;}
+/* REVAMP 12/8 (visual audit row 15): the four big numbers are ONE summary line: number and label side by side,
+   a thin vertical rule between the items (no middots); the words bat-game.js NF_CUT wraps in .nf-cut are hidden
+   from sight only, so a screen reader still reads each label whole */
+.nf-metric{flex:none;display:inline-flex;align-items:baseline;gap:4px;border-left:1px solid #3a525b;padding:0 9px;min-width:0;white-space:nowrap;line-height:1.1;}
 .nf-metric:first-child{border-left:0;padding-left:0;}
-.nf-metric strong{font-size:25px;color:#eaf4ee;font-weight:650;}
+.nf-metric strong{font-size:16px;color:#eaf4ee;font-weight:650;}
 .nf-metric>span{font-size:12px;color:#b0c6ce;}
+.nf-cut{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;}
 .nf-spill{font-size:11px;flex-basis:100%;color:#ddb887;}
 .nf-partner .wyd-bar .btnx{grid-area:go;min-height:44px;width:100%;margin-top:5px;font-size:13px;border-radius:6px;}
 .nf-partner .wyd-bar[data-kind=give] .btnx--solid{background:#b65469;border-color:#b65469;color:#fff;}
@@ -1816,8 +1836,10 @@ body:has(.gpage.wyd-playing) main.content{ margin-bottom:0; }
  .nf-partner .wyd-bar .bar-cap{display:block;margin-top:3px;font-size:10px;}
  .nf-partner .wyd-bar .bar-lab{font-size:12px;}
  .nf-partner .wyd-bar .bar-range{height:34px;}
- .nf-metric strong{font-size:21px;}
+ .nf-metric strong{font-size:14px;}
  .nf-metric>span{font-size:11px;}
+ .nf-metric{padding:0 7px;gap:3px;}
+ .nf-partner .wyd-bar .nf-feed{width:26px;}
  .nf-partner .wyd-bar .bar-sub{margin-bottom:3px;}
  .nf-partner .wyd-bar .btnx{min-height:40px;margin-top:4px;}
  .nf-footer{gap:6px;align-items:stretch;flex-direction:column;padding-top:6px;}
@@ -2336,28 +2358,36 @@ body:has(.theme-bat){ background:#0b1221; }
 /* 3. The roost pick on a phone: the picture is the picker. The cards become one row of names (still
    buttons: keyboard, screen readers, the guard's dashed grey) and the picked roost is described
    once, in full, in the box under them (bat-game.js fills #wyd-roostdetail from the card). */
-.wyd-roostdetail{ display:none; }
+/* 12/8 (visual audit row 16): laptops too. The names are a row of small buttons on every screen (equal
+   columns on a phone); the picked roost's card is short rows (bat-game.js roostDetail), painted in
+   nf-skin.css section 14. */
+.wyd-roostcards--all{ display:flex; flex-wrap:wrap; gap:.35rem; }
+.wyd-roostcards--all .wyd-roostcard{ position:relative; flex:0 0 auto; min-height:34px; padding:.3rem .85rem; justify-content:center; gap:0; }
+.wyd-roostcards--all .wyd-roostcard .rc-name{ font-size:.9rem; line-height:1.12; white-space:nowrap; }
+.wyd-roostcards--all .wyd-roostcard > :not(.rc-name){ position:absolute !important; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; margin:0; padding:0; border:0; }
+.wyd-roostdetail{ display:block; margin-top:.45rem; }
+.wyd-roostdetail .wyd-dethint{ margin:.1rem 0 0; font-size:.86rem; }
+.wyd-roostdetail .wyd-detguard{ display:block; margin:.3rem 0 0; font-size:.8rem; line-height:1.3; color:var(--g-accent-ink); }
+html[data-wyd-scene="roostPick"] .nf-pickrow + .wyd-choices{ margin-top:.5rem; }
+.nf-rrows{ list-style:none; margin:0; padding:0; }
+.nf-rr{ display:flex; align-items:baseline; gap:.5rem; margin:0; }
+/* a laptop sets the names and the card side by side (names first), so the picture keeps its height */
+@media (min-width:901px){
+  .nf-pickrow{ display:grid; grid-template-columns:auto minmax(0, 46rem); column-gap:1.1rem; align-items:start; }
+  .nf-pickrow > .wyd-sleep{ margin-top:0; }
+  .nf-pickrow > .wyd-roostdetail{ margin-top:0; }
+  .nf-pickrow > .wyd-roostdetail > .wyd-dethint:first-child{ margin-top:.5rem; }   /* the hint sits level with the names */
+}
 @media (max-width:600px){
   html[data-wyd-scene="roostPick"] .wyd-scene h3{ font-size:1.05rem; margin:.1rem 0 .4rem; }
-  .wyd-roostcards--all{ gap:.35rem; }
-  .wyd-roostcards--all .wyd-roostcard{ min-height:44px; padding:.35rem .25rem; justify-content:center; gap:0; }
-  .wyd-roostcards--all .wyd-roostcard .rc-name{ font-size:.82rem; line-height:1.12; }
-  .wyd-roostcards--all .wyd-roostcard > :not(.rc-name){ position:absolute !important; width:1px; height:1px; overflow:hidden;
-    clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; margin:0; padding:0; border:0; }
-  .wyd-roostcards--all .wyd-roostcard{ position:relative; }
-  .wyd-roostdetail{ display:block; min-height:4.6rem; margin-top:.4rem; }
-  .wyd-roostdetail .rc-trade{ display:block; flex-basis:100%; font-size:.78rem; line-height:1.35; color:var(--g-ink); margin:0; }
-  .wyd-roostdetail .wyd-detcard{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .45rem; padding:.45rem .6rem;
-    border:1px solid var(--g-warm); border-radius:3px; background:var(--g-card2); }
-  .wyd-roostdetail .rc-name{ font-family:var(--f-disp, inherit); font-size:1rem; font-weight:500; color:var(--g-ink); }
-  .wyd-roostdetail .rc-tags{ display:inline-flex; flex-wrap:wrap; gap:.2rem; }
-  .wyd-roostdetail .rc-tags .wyd-ptag{ font-size:.5rem; padding:.08rem .3rem; letter-spacing:.06em; }
-  .wyd-roostdetail .rc-short{ display:none; }
-  .wyd-roostdetail .rc-sub, .wyd-roostdetail .rc-rumor, .wyd-roostdetail .rc-haz{ display:block; flex-basis:100%; font-size:.78rem; line-height:1.35; color:var(--g-muted); white-space:normal; }
-  .wyd-roostdetail .rc-haz{ color:var(--g-warm); }
-  .wyd-roostdetail .wyd-dethint{ margin:.1rem 0 0; font-size:.82rem; }
-  .wyd-roostdetail .wyd-detguard{ display:block; margin:.3rem 0 0; font-size:.76rem; line-height:1.3; color:var(--g-accent-ink); }
-  html[data-wyd-scene="roostPick"] .wyd-sleep + .wyd-roostdetail + .wyd-choices{ margin-top:.45rem; }
+  .wyd-roostcards--all{ display:grid; gap:.35rem; }
+  .wyd-roostcards--all .wyd-roostcard{ min-height:44px; padding:.35rem .25rem; }
+  .wyd-roostcards--all .wyd-roostcard .rc-name{ font-size:.82rem; white-space:normal; }
+  .wyd-roostdetail{ min-height:4.6rem; margin-top:.4rem; }
+  .wyd-roostdetail .wyd-dethint{ font-size:.82rem; }
+  .wyd-roostdetail .wyd-detguard{ font-size:.76rem; }
+  html[data-wyd-scene="roostPick"] .nf-pickrow + .wyd-choices{ margin-top:.45rem; }
 }
 
 /* 4. "In real life" folds on a phone (a <details>; open on desktop) */
