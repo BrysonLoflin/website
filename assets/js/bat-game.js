@@ -1593,7 +1593,7 @@ const SCENE_DUSK = {
       ${(()=>{ /* 12/11 (Bryson: "make this sub text just pop up if you click on bright moon tonight, so add like a little i"):
          the night's headline is one tap target with a small (i); its sentence opens in a popup (the .wyd-explain handler) */
         const why = stripTags(G.cond.text || "").trim();
-        return why ? `<h3><span class="nf-condhead wyd-explain" role="button" tabindex="0" data-eh="${esc(stripTags(G.cond.head))}" data-ex="${esc(why)}" aria-label="${esc(stripTags(G.cond.head))} ${esc(COPY.condMore)}">${G.cond.head}<span class="nf-info" aria-hidden="true">i</span></span></h3>`
+        return why ? `<h3><span class="nf-condhead wyd-explain" role="button" tabindex="0" data-eh="${esc(stripTags(G.cond.head))}" data-ex="${esc(why)}" aria-label="${esc(stripTags(G.cond.head))} ${esc(COPY.condMore)}"><span class="nf-info" aria-hidden="true">i</span>${G.cond.head}</span></h3>`
           : `<h3>${G.cond.head}</h3>`; })()}
       ${grief}${saves}${stormNear}${damper}
       ${G.night === BRIEF_NIGHT ? yearBrief(G) : ""}

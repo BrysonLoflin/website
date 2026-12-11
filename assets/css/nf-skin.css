@@ -1096,3 +1096,5 @@ html:is([data-wyd-scene="night"],[data-wyd-scene="rescue"],[data-wyd-scene="deat
   padding:1rem 1.8rem; font-size:clamp(1.4rem, 4.5vw, 2.1rem); border-radius:999px; pointer-events:auto; cursor:pointer;
   box-shadow:0 10px 40px rgba(0,0,0,.55), 0 0 0 3px rgba(236,230,214,.25); }
 .gpage.theme-bat .nf-backnote--big .nf-backheart{ width:26px; height:26px; top:0; }
+/* 36. 12/11 (Bryson): the (i) stands to the LEFT of the night headline */
+.gpage.theme-bat .nf-condhead .nf-info{ margin-left:0; margin-right:.45em; vertical-align:.16em; }
