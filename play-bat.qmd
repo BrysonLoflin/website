@@ -13,7 +13,7 @@ aliases: [/play.html, /play-fish.html, /play-bee.html]
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap">
 <link rel="stylesheet" href="assets/css/wyd.css?v=30">
 <link rel="stylesheet" href="assets/css/nf-icons.css?v=30">
-<link rel="stylesheet" href="assets/css/nf-skin.css?v=57">
+<link rel="stylesheet" href="assets/css/nf-skin.css?v=58">
 <div class="gpage theme-bat">
 
 <section class="g-hero nf-title">
@@ -428,6 +428,6 @@ document.addEventListener("DOMContentLoaded", function(){
 <script src="assets/js/bat-log.js?v=30"></script>
 <script src="assets/js/bat-sound.js?v=33"></script>
 <script src="assets/js/bat-stage.js?v=31"></script>
-<script src="assets/js/bat-game.js?v=55"></script>
+<script src="assets/js/bat-game.js?v=58"></script>
 <script src="assets/js/bat-icons.js?v=30"></script>
 <script src="assets/js/bat-title.js?v=30"></script>

@@ -1199,3 +1199,15 @@ html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .w
    gone, so the title's bottom pad and the board's top margin shrink to one normal section space */
 .gpage.theme-bat .g-hero.nf-title{ padding-bottom:.4rem !important; }
 .gpage.theme-bat .wyd-lbwrap{ margin-top:.6rem !important; }
+
+/* 52. 12/11 (Bryson, phone: "This social network is quite small on a phone view ... can you make it a lot bigger").
+   The web fills the free space (fitNet + netBox draw into a box of that shape, up to about 2/3 of the screen);
+   the names are set a little smaller in user units because the phone box now draws 1.25x bigger. With no bat
+   picked, the heading and the tip under the web are centered like the other phone screens. */
+@media (max-width:600px){
+  :root{ --wyd-netmax:64vh !important; }
+  .gpage.theme-bat .wyd-net-flat .node text{ font-size:12px; }
+  .gpage.theme-bat .wyd-net-flat .node text.small{ font-size:10px; }
+  .gpage.theme-bat .wyd-roost:not(.wyd-roost--sel) .wyd-partner{ text-align:center; }
+  .gpage.theme-bat .wyd-roost:not(.wyd-roost--sel) .wyd-partner .wyd-feedback{ border-left:0; padding-left:0; margin-left:auto; margin-right:auto; }
+}

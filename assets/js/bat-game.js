@@ -3188,9 +3188,16 @@ const NET = {cx:200, cy:152, rx:114, ry:76, ox:170, oy:116, crowdAt:9, wide:1.3,
    actually given, with bigger names and a bigger invisible tap disc. The layout logic is untouched;
    every coordinate that used to be a constant is now read from netBox(). */
 const netPhone = ()=> onPhone();
+/* 12/11 (Bryson, on his phone: "This social network is quite small on a phone view, and there's plenty of empty
+   space, can you make it a lot bigger"). The phone box is narrower in user units (300, so every bat and name
+   draws 1.25x bigger at the same screen width) and tall enough to fill the free space. Its shape
+   is shaped from the screen size ALONE (the rest of the phone dawn takes about 400px), so a reload or a new
+   panel never moves a bat; fitNet sets the element's height and the drawing scales to it. */
+const netPhoneH = ()=> Math.max(150, Math.min(440, Math.round((window.innerHeight - 405) * 300 / Math.max(280, window.innerWidth - 14))));
 function netBox(){
+  const ph = netPhone() ? netPhoneH() : 0;
   return netPhone()
-    ? {w:400, h:190, cx:200, cy:98, rx:152, ry:44, ox:186, oy:60, wide:1, tall:1, hit:33, font:1.28, pad:6}
+    ? {w:300, h:ph, cx:150, cy:Math.round(ph * 0.5), rx:102, ry:Math.round(ph * 0.27), ox:136, oy:Math.round(ph * 0.41), wide:1, tall:1, hit:33, font:1.28, pad:6}
     : {w:400, h:310, cx:NET.cx, cy:NET.cy, rx:NET.rx, ry:NET.ry, ox:NET.ox, oy:NET.oy,
        wide:NET.wide, tall:NET.tall, hit:24, font:1, pad:6};
 }
@@ -4082,7 +4089,7 @@ function fitNet(){
   const base = svg.getBoundingClientRect().height;
   const minH = Math.ceil(worstPanelH(act));
   act.style.minHeight = minH + "px";
-  const B = netBox(), useful = Math.floor(svg.clientWidth * B.h / B.w);   // taller than this only adds empty space
+  const B = netBox(), useful = Math.round(window.innerHeight * 0.64);   // 12/11: the box follows the space, up to about 2/3 of the screen
   const card = svg.closest(".gpage") || svg;
   const spare = window.innerHeight - card.getBoundingClientRect().bottom - 6;
   let h = Math.round(Math.min(useful, Math.max(80, base + spare)));
