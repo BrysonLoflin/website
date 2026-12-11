@@ -29,11 +29,21 @@ const STRANGER_NAMES = ["Basil","Rowan","Ivy","Cinder","Moss","Fern"];   // v2 n
    rest stay the hollow's core, then STRANGER_NAMES, then the reserve). 3-4 roosts of 4-16 bats
    need up to 64 names; the engine copies the pool per run (G.namePool) and shifts from it. */
 const NAME_POOL = PARTNER_NAMES.concat(STRANGER_NAMES, [
-  "Thyme","Sorrel","Yucca","Tansy","Chervil","Alder","Willow","Lovage","Rue","Marjoram",
-  "Chicory","Dill","Fennel","Laurel","Myrtle","Olive","Poppy","Reed","Saffron","Tamarind",
-  "Vetch","Wren","Clary","Hawthorn","Birch","Cassia","Damson","Elder","Flax","Gorse",
-  "Heather","Indigo","Jasmine","Kale","Lichen","Mallow","Nutmeg","Oat","Plantain","Quill",
-  "Rosemary","Sumac","Teasel","Umber","Vervain","Wattle","Yew","Zinnia","Acacia","Burdock" ]);
+  /* 12/11 (Bryson: "add them as potential bat names"): 61 names from the Blue Cross top 100 pet cat names
+     (revamp_2026-12/Blue-Cross-top-100-pet-cat-names.pdf), woven in turn with the herb names so every big colony
+     gets some. Left out: names already here, near repeats, boys' names, and cartoon characters. */
+  "Bella","Thyme","Misty","Sorrel","Charlie","Yucca","Molly","Tansy","Smudge","Chervil",
+  "Daisy","Alder","Tilly","Willow","Luna","Lovage","Lily","Rue","Rosie","Marjoram",
+  "Millie","Chicory","Tiger","Dill","Coco","Fennel","Gizmo","Laurel","Betty","Myrtle",
+  "Smokey","Olive","Sox","Poppy","Fluffy","Reed","Missy","Saffron","Oreo","Tamarind",
+  "Sophie","Vetch","Belle","Wren","Cookie","Clary","Cleo","Hawthorn","Lucy","Birch",
+  "Pebbles","Cassia","Lola","Damson","Mia","Elder","Patch","Flax","Ruby","Gorse",
+  "Sooty","Heather","Jess","Indigo","Ziggy","Jasmine","Angel","Kale","Bailey","Lichen",
+  "Holly","Mallow","Maisie","Nutmeg","Bonnie","Oat","Princess","Plantain","Tabitha","Quill",
+  "Fifi","Rosemary","Fudge","Sumac","Snowy","Teasel","Tia","Umber","Annie","Vervain",
+  "Flo","Wattle","Meg","Yew","Phoebe","Zinnia","Shadow","Acacia","Evie","Burdock",
+  "Florence","Minnie","Polly","Pumpkin","Boo","Bubbles","Chloe","Ginger","Ginny","Izzy",
+  "Rio" ]);
 /* cosmetic cow names live per tier in COW_TABLE[tier].names (a calf is never "the pale steer");
    the board draws each cow's name from its own tier without repeats. COW_NAMES is the flat union,
    kept for scripts and the sim dump; the engine reads COW_TABLE. */
