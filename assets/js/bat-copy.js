@@ -390,6 +390,8 @@ const COPY = {
   nfKeyHungry: "Light red ring: hungry, she came home empty.",   // P37 A2: hungry is crimson again, lighter than starving
   nfKeyStarving: "Deep red, filled and pulsing: starving.",
   nfKeyCough: "Amber ears and an amber outer ring: coughing, even when she is hungry too.",
+  herRowBond:   "Bond", herRowFed:"Fed tonight", herRowBack:"Feeds you back", herRowHealth:"Health", herRowFriends:"Friends",   // 12/11: her story card rows
+  herYes:       "Yes", herNo:"No", herOften:"Often", herSometimes:"Sometimes", herRarely:"Rarely", herNotYet:"Not yet", herHealthy:"Healthy", herNone:"None yet",
   nfTagHungry:  "Hungry",   // 12/11: the status tags beside her name on the roost panel
   nfTagStarving:"Starving",
   nfTagCough:   "Coughing",

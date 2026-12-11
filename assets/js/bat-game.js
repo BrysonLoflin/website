@@ -1593,7 +1593,7 @@ const SCENE_DUSK = {
       ${(()=>{ /* 12/11 (Bryson: "make this sub text just pop up if you click on bright moon tonight, so add like a little i"):
          the night's headline is one tap target with a small (i); its sentence opens in a popup (the .wyd-explain handler) */
         const why = stripTags(G.cond.text || "").trim();
-        return why ? `<h3><span class="nf-condhead wyd-explain" role="button" tabindex="0" data-eh="${esc(stripTags(G.cond.head))}" data-ex="${esc(why)}" aria-label="${esc(stripTags(G.cond.head))} ${esc(COPY.condMore)}"><span class="nf-info" aria-hidden="true">i</span>${G.cond.head}</span></h3>`
+        return why ? `<h3><span class="nf-condhead wyd-explain" role="button" tabindex="0" data-eh="${esc(stripTags(G.cond.head))}" data-ex="${esc(why)}" aria-label="${esc(stripTags(G.cond.head))} ${esc(COPY.condMore)}">${INFO_ICON}${G.cond.head}</span></h3>`
           : `<h3>${G.cond.head}</h3>`; })()}
       ${grief}${saves}${stormNear}${damper}
       ${G.night === BRIEF_NIGHT ? yearBrief(G) : ""}
@@ -3790,7 +3790,7 @@ function partnerPanel(){
   const status = `<div class="nf-risk"><span>${p.shared ? COPY.chipShared : p.starving ? COPY.chipStarving : p.hungry ? COPY.chipBegging : COPY.chipFed}</span>
       ${risk ? `<span class="nf-caution">${fill(COPY.nfRisk,{p:risk})}</span>` : ""}</div>`;
   return `<div class="wyd-partner nf-partner${G.lastAct ? " nf-acted" : ""}">
-    <div class="nf-person"><div><h4><button type="button" class="nf-about nf-namebtn" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}"><span class="nf-info" aria-hidden="true">i</span>${esc(p.name)}</button>${(()=>{ /* 12/11: her statuses beside her name, each in its map color (the visitor tag follows) */
+    <div class="nf-person"><div><h4><button type="button" class="nf-about nf-namebtn" id="nf-about" aria-label="${esc(fill(COPY.nfAboutName,{name:p.name}))}">${INFO_ICON}${esc(p.name)}</button>${(()=>{ /* 12/11: her statuses beside her name, each in its map color (the visitor tag follows) */
         const bs = p.shared ? "" : p.starving ? "starving" : p.hungry ? "hungry" : "";
         return [bs, p.cough ? "cough" : ""].filter(Boolean).map(k=> ` <span class="nf-sttag" style="color:${NF_STATUS[k]}"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>${COPY["nfTag" + cap(k)]}</span>`).join(""); })()}${p.visitor ? ` <span class="nf-visittag" title="${esc(COPY.nfKeyVisitor)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 12V1h1.2v11ZM3.2 1h7.8l-2 2.6 2 2.6H3.2Z"/></svg>${fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))})}</span>` : ""}</h4><span class="nf-bond">${fill(COPY.bondLabel,{trust:p.trust.toFixed(2)})}</span></div></div>
     ${coach}   <!-- 12/11 (Bryson): her fed state and illness risk live in her story (the name's i), not under her name -->
@@ -3933,6 +3933,29 @@ function giftPreview(){
 }
 /* one bar: label, live percentage, the range itself, what it buys, and the button that spends it.
    data-* carries the same numbers for the test harness, so it never has to read prose. */
+/* 12/11: her story card. Status tags in their map colors, then five rows (label left, short value right).
+   "Feeds you back" is the rescue forecast in words; her friends are the bats she is closest to (G.pp, the same
+   bonds the faint web on the map draws), never herself. */
+/* 12/11 (Bryson: "make the i in the circle better centered ... maybe use a real icon"): one drawn info icon (a ring, a
+   dot and a stem on a 24 grid, centered by construction) for every (i) */
+const INFO_ICON = `<svg class="nf-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.55" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.2" fill="currentColor"/></svg>`;
+function herCard(G, p){
+  const pr = p.trust < BAT.roosts.rescueMinTrust ? 0 : G.night + 1 <= BAT.youngNights ? 1 : rescueP(G, p.trust);   // the same forecast as the panel's old line
+  const back = pr <= 0 ? COPY.herNotYet : pr >= 0.5 ? COPY.herOften : pr >= 0.2 ? COPY.herSometimes : COPY.herRarely;
+  const bs = p.shared ? "" : p.starving ? "starving" : p.hungry ? "hungry" : "";
+  const tags = [bs, p.cough ? "cough" : "", p.visitor ? "visit" : ""].filter(Boolean).map(k=>
+    `<span class="nf-hc-tag" style="color:${NF_STATUS[k]}">${k === "visit" ? fill(COPY.nfVisitTag, {roost: esc(roostName(p.homeRoost))}) : COPY["nfTag" + cap(k)]}</span>`).join("");
+  const pp = (G.pp && G.pp[p.id]) || {};
+  const friends = G.partners.filter(q=> q.alive && q.id !== p.id && (pp[q.id] || 0) > 0.28)
+    .sort((a, c)=> (pp[c.id] || 0) - (pp[a.id] || 0)).slice(0, 3).map(q=> esc(q.name));
+  const row = (k, v)=> `<div class="nf-hc-row"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="nf-hcard">${tags ? `<div class="nf-hc-tags">${tags}</div>` : ""}`
+    + row(COPY.herRowBond, p.trust.toFixed(2))
+    + row(COPY.herRowFed, p.hungry || p.starving ? COPY.herNo : COPY.herYes)
+    + row(COPY.herRowBack, back)
+    + row(COPY.herRowHealth, p.cough ? COPY.nfTagCough : COPY.herHealthy)
+    + row(COPY.herRowFriends, friends.length ? friends.join(", ") : COPY.herNone) + `</div>`;
+}
 function sliderRow(G, p, kind, val, cap, enabled, why){
   const isG = kind === "groom", S = SL();
   const lab = isG ? COPY.slGroomLab : (p.starving ? COPY.slGiveLabSave : COPY.slGiveLab);
@@ -4242,7 +4265,9 @@ const SCENE_DAWN = {
     });
     const showFacts = (id,title)=> popup({kind:"nf-facts",title:esc(title),body:document.getElementById(id).innerHTML});
     const about = document.getElementById("nf-about");
-    if(about) about.onclick = ()=> popup({kind:"nf-facts",title:esc(p.name),body:document.getElementById("nf-facts").innerHTML + document.getElementById("nf-roost-facts").innerHTML + (onPhone() && DR_KEY ? nfNetworkKey() : "")});
+    /* 12/11 (Bryson: "simplify all of this text wayyy down and also make it more uniform"): her story is one card,
+       the same rows for every bat (herCard); nothing about you, no percentages */
+    if(about) about.onclick = ()=> popup({kind:"nf-facts",title:esc(p.name),body:herCard(G, p)});
     document.getElementById("nf-key-open").onclick = ()=> popup({kind:"nf-key",title:COPY.nfNetworkKey,body:nfNetworkKey()});
     document.getElementById("nf-roost-info").onclick = ()=> showFacts("nf-roost-facts",roostName(G.myRoost));
     const choose = (kind,focus,receipt=false)=>{

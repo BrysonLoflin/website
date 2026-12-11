@@ -1124,3 +1124,18 @@ html[data-wyd-scene="roostPick"] .gpage.theme-bat .nf-pickrow:not(:has(.wyd-detc
 .gpage.theme-bat .nf-person h4 .nf-namebtn .nf-info{ display:inline-flex; align-items:center; justify-content:center; width:1.15em; height:1.15em;
   margin-right:.4em; vertical-align:.16em; border:1.5px solid currentColor; border-radius:50%; font:italic 700 .6em/1 Georgia, serif; opacity:.8; }
 .gpage.theme-bat .nf-person h4 .nf-namebtn:hover .nf-info{ opacity:1; }
+/* 40. 12/11: her story card, the same five rows for every bat */
+.gpage.theme-bat .nf-hcard{ display:flex; flex-direction:column; gap:0; margin-top:.2rem; }
+.gpage.theme-bat .nf-hc-tags{ display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:0 0 .5rem; font-weight:700; font-size:.9rem; }
+.gpage.theme-bat .nf-hc-row{ display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding:.45rem 0; border-top:1px solid rgba(236,230,214,.14); }
+.gpage.theme-bat .nf-hc-row:last-child{ border-bottom:1px solid rgba(236,230,214,.14); }
+.gpage.theme-bat .nf-hc-row span{ opacity:.75; }
+.gpage.theme-bat .nf-hc-row b{ text-align:right; font-weight:700; }
+/* 41. 12/11 (Bryson: "can you also center align all of this text"): the dusk is one centered column too; its season
+   boxes keep their grid */
+html[data-wyd-scene="dusk"] .gpage.theme-bat #wyd-scene{ text-align:center; }
+html[data-wyd-scene="dusk"] .gpage.theme-bat #wyd-scene .wyd-yrrow{ justify-content:center; }
+/* 42. 12/11: the (i) is a drawn icon now (INFO_ICON); these rules replace the circled-letter ones above */
+.gpage.theme-bat :is(.nf-condhead, .nf-namebtn) svg.nf-info{ display:inline-block; width:.82em; height:.82em; margin:0 .4em 0 0; padding:0; border:0;
+  border-radius:0; vertical-align:-.08em; opacity:.8; font:inherit; }
+.gpage.theme-bat :is(.nf-condhead, .nf-namebtn):hover svg.nf-info{ opacity:1; }
