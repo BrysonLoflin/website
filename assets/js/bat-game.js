@@ -1038,7 +1038,12 @@ function wydResumeRun(g){
 
 /* P11: the running log is hidden during play behind the status bar's Log toggle */
 let LOG_OPEN = false;
-function applyLogOpen(){ const l = document.getElementById("wyd-log"); if(l) l.classList.toggle("wyd-logopen", LOG_OPEN); }
+function applyLogOpen(){ const l = document.getElementById("wyd-log"); if(l) l.classList.toggle("wyd-logopen", LOG_OPEN); sizeLog(); }
+/* 12/11 (Bryson: "if someone pulls up the log allow it to take up any space at the bottom"): the open log runs down
+   to the bottom of the window (12 px margin) and scrolls only past that; when it starts low on the page it still gets 60% of the window */
+function sizeLog(){ const l = document.getElementById("wyd-log"); if(!l || !LOG_OPEN) return;
+  requestAnimationFrame(()=>{ l.style.maxHeight = Math.max(Math.round(window.innerHeight * 0.6), Math.round(window.innerHeight - Math.max(0, l.getBoundingClientRect().top) - 12)) + "px"; }); }
+window.addEventListener("resize", sizeLog);
 const HUNT_SCENES = ["flightOut", "pasture", "encounter", "bite", "flightHome"];   // P13: the HUD shows dark hours only here
 let HUD_TIGHT = {w: 0, flags: 99, on: false};
 function wydHud(){
