@@ -1898,7 +1898,7 @@ function intelPanel(G){
   }
   const locked = cow.locked ? `<p class="cue locked">${COPY.occLocked}</p>` : "";
   return `<div class="wyd-intel wyd-partner${desp ? " wyd-desperate" : ""}" data-cow="${cow.id}" data-p="${p.toFixed(4)}" data-tier="${cow.tier}">
-    <h4>${T.label} · ${esc(cow.name)}</h4>
+    <h4>${T.label}</h4>
     ${T.cue || desp ? `<div class="gl">${[T.cue, desp ? `<span class="wyd-deslabel">${COPY.desperate}</span>` : ""].filter(Boolean).join(" · ")}</div>` : ""}
     ${T.intel ? `<p class="wyd-story intel">${T.intel}</p>` : ""}
     <div class="meal wyd-meternum">${fill(COPY.intelMeal, {yield: bp(mealOf(G, cow))})}</div>
@@ -1922,7 +1922,7 @@ function mountMobInfo(G){
   if(cow.locked) who += `<div class="wst-mobwho locked">${COPY.occLocked}</div>`;
   const el = document.createElement("div");
   el.className = "wst-mobinfo";
-  el.innerHTML = `<div class="wst-mobname">${T.label} · ${esc(cow.name)}</div>${meters(G, cow, p)}${occStar(G, cow)}${who}`;
+  el.innerHTML = `<div class="wst-mobname">${T.label}</div>${meters(G, cow, p)}${occStar(G, cow)}${who}`;
   host.appendChild(el);
 }
 /* P6c (Bryson 2026-09-03): meal and risk as bars, the numbers small beside them. The meal bar is
@@ -1955,7 +1955,7 @@ function meters(G, cow, p){
     <div class="wyd-meter wyd-meter-meal" role="img" aria-label="${esc(mealLbl)}"><span class="gl">${mealLbl}</span><div class="wyd-bloodbar wyd-bar1">${pips}</div></div>
     <div class="wyd-meter wyd-meter-risk wyd-skillsrc" role="button" tabindex="0" aria-label="${esc(landLbl)}"
       data-p="${p.toFixed(4)}" data-skill="${land.toFixed(4)}" data-terms="${terms}"><span class="gl">${landLbl}</span><div class="wyd-riskbar${land < 0.5 ? " bad" : land < 0.75 ? " mid" : ""}"><b style="width:${(land*100).toFixed(0)}%"></b></div></div>
-    ${getIn === null ? "" : `<div class="wyd-meter wyd-meter-getin" role="img" aria-label="${esc(getInLbl)}"><span class="gl">${getInLbl}</span><div class="wyd-riskbar wyd-winbar"><b style="width:${(getIn*100).toFixed(0)}%"></b></div></div>`}
+    ${""/* 12/11 (Bryson: "get rid of the 'get in' %"): the get-in bar is no longer drawn; getInChance still runs the game */}
   </div>`;
 }
 /* P28 (Bryson: "dont bother with the note that says you can only hold 100 ... Just add a small star
@@ -2343,7 +2343,9 @@ const SCENE_ENCOUNTER = {
     const still = R.enc.last && R.enc.last.verb === "wait" ? encOutcome(G) : "";
     /* a verb card: label, then the real chance (prose on a desktop, a number on a phone), then the
        green bar of the chance of SUCCESS. Phones get a 2x2 grid of short labels. */
-    const card = (cls, label, short, long, p, cost, win)=> `<button class="btnx wyd-verb ${cls}"${p === null ? "" : ` data-p="${p.toFixed(4)}"`}><span class="lbl">${brief ? short : label}</span> <span class="sub">${p === null ? long : brief ? fill(cost ? COPY.verbOddsCost : COPY.verbOdds, {p: pct(p)}) : long}</span>${brief || p === null ? "" : winBar(p, win)}</button>`;
+    /* 12/11 (Bryson: "make these just bigger options without the subtext, ie just 'share the wound' and just 'Shove'"):
+       a card is only its full label, on every screen. The odds stay in data-p and in the game; no sub line, no bar. */
+    const card = (cls, label, short, long, p)=> `<button class="btnx wyd-verb ${cls}"${p === null ? "" : ` data-p="${p.toFixed(4)}"`} aria-label="${esc(label)}"><span class="lbl">${label}</span></button>`;
     const cards = [];
     if(mate) cards.push(card("join", COPY.joinLabel, COPY.joinShort, fill(COPY.joinSub, {p: pct(odds.join), subj: who.subj}), odds.join, false, COPY.winJoin));
     cards.push(card("displace", COPY.displaceLabel, COPY.displaceShort,

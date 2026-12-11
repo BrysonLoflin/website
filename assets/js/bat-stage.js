@@ -579,15 +579,20 @@ function mount(host, opts){
     const cx = narrow ? Math.round(Math.max(260, Math.min(700, bx - 170))) : 800, cy = roostsIn ? 78 : narrow ? 160 : 108, r = roostsIn ? (narrow ? 42 : 48) : narrow ? 46 : 56;   // a roost row's names sit higher: the moon goes up
     const lit = moon === "bright" ? `<circle cx="${cx}" cy="${cy}" r="${r}"/>`
       : `<path d="M${cx},${cy - r} A${r},${r} 0 0 1 ${cx},${cy + r} A${r * .28},${r} 0 0 1 ${cx},${cy - r} Z"/>`;
-    const craters = moon === "bright"
-      ? [[-18, -14, 10], [16, 20, 7], [12, -20, 4.5], [-10, 22, 3.5], [24, -2, 3]]
-      : moon === "dim" ? [[16, -14, 7], [24, 18, 4.5], [10, 26, 3]] : [];
+    /* moon v3 (12/11, Bryson: "the moon is a little boring now ... slightly more realistic"): the disc is a real
+       picture of the near side (moon_lroc.webp: NASA SVS CGI Moon Kit, the LRO color mosaic, public domain; toned to
+       cream by revamp_2026-12/stage_b_shots/moon_v3/tools/render_moon.py). Full: the whole picture. Half: the same
+       picture behind a soft-edged mask (a blurred terminator), the dark part a faint earthshine copy. No moon: only
+       the faint earthshine copy inside the ring. One image, drawn once per stage; nothing per frame. */
+    const mImg = op=> `<image href="${STAGE_IMG}moon_lroc.webp${SPR_SRC.v}" x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" opacity="${op}"/>`;
     const glowOp = moon === "bright" ? 1 : moon === "dim" ? .5 : 0;
-    bigMoon = `<g class="wst-moon wst-bigmoon" opacity="${storm ? .45 : 1}">` +
+    const soft = moon === "dim" ? `<defs><filter id="wst-moonsoft-${u}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${(r * .07).toFixed(1)}"/></filter>` +
+      `<mask id="wst-moonmask-${u}" maskUnits="userSpaceOnUse" x="${cx - r - 4}" y="${cy - r - 4}" width="${2 * r + 8}" height="${2 * r + 8}"><g filter="url(#wst-moonsoft-${u})">${lit.replace("<path ", '<path style="fill:#fff;stroke:none" ')}</g></mask></defs>` : "";
+    bigMoon = `<g class="wst-moon wst-bigmoon" opacity="${storm ? .45 : 1}">` + soft +
       (glowOp ? `<circle class="wst-moonglow" cx="${cx}" cy="${cy}" r="${r * 2.6}" fill="url(#wst-moonglow-${u})" opacity="${glowOp}"/>` : "") +
       `<circle class="wst-bigring" cx="${cx}" cy="${cy}" r="${r}"/>` +
-      (moon === "dark" ? "" : `<g class="wst-moondisc">${lit}</g>` +
-        craters.map(c=> `<circle class="wst-crater" cx="${cx + c[0]}" cy="${cy + c[1]}" r="${c[2]}"/>`).join("")) + `</g>`;
+      (moon === "bright" ? "" : `<g class="wst-moonearth">${mImg(moon === "dark" ? .1 : .14)}</g>`) +
+      (moon === "dark" ? "" : `<g class="wst-moondisc"${moon === "dim" ? ` mask="url(#wst-moonmask-${u})"` : ""}>${mImg(1)}</g>`) + `</g>`;
     bigHaze = `<rect class="wst-haze" x="-1400" y="182" width="3760" height="160" fill="url(#wst-haze-${u})" opacity="${moon === "dark" ? 1 : moon === "dim" ? .75 : .6}"/>`;
     if(storm) bigBands = cl("wst-cloud-storm wst-drift1", `<path d="${cloud(cx - 150, cy - 18, 300, 1.2)}"/><path d="${cloud(cx - 90, cy + 26, 230, 1)}"/>`);
   }

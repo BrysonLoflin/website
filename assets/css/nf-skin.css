@@ -975,3 +975,15 @@
   .gpage.theme-bat .wyd-ghud .gv, .gpage.theme-bat .wyd-ghud .gstat.wyd-scorecell .gv{ font-size:1.1rem; }
   .gpage.theme-bat .wyd-ghud .gstat.wyd-ctrlcell{ display:block; }
 }
+
+/* 23. 12/11 playtest: the encounter's four choices are equal, larger, label-only buttons (no sub line, no bar) */
+.gpage.theme-bat .wyd-verbs{ display:grid !important; grid-template-columns:1fr 1fr; gap:.6rem; }
+.gpage.theme-bat .wyd-verbs .btnx.wyd-verb{ min-height:4.2rem; display:flex; align-items:center; justify-content:center; text-align:center; padding:.8rem 1rem; }
+.gpage.theme-bat .wyd-verbs .wyd-verb .lbl{ font-size:1.3rem; }
+.gpage.theme-bat .wyd-verbs .btnx.wyd-verb.leave{ border:1px solid rgba(236,230,214,.28); }
+@media (max-width: 759px){
+  .gpage.theme-bat .wyd-verbs{ gap:.45rem; }
+  .gpage.theme-bat .wyd-verbs .btnx.wyd-verb{ min-height:3.4rem; padding:.55rem .6rem; }
+  .gpage.theme-bat .wyd-verbs .wyd-verb .lbl{ font-size:1.02rem; white-space:normal; overflow-wrap:anywhere; }
+  .gpage.theme-bat .wyd-verbs .btnx.wyd-verb{ width:auto; max-width:none; min-width:0; overflow:hidden; }
+}

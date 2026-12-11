@@ -37,9 +37,9 @@ const NAME_POOL = PARTNER_NAMES.concat(STRANGER_NAMES, [
 /* cosmetic cow names live per tier in COW_TABLE[tier].names (a calf is never "the pale steer");
    the board draws each cow's name from its own tier without repeats. COW_NAMES is the flat union,
    kept for scripts and the sim dump; the engine reads COW_TABLE. */
-const COW_NAMES = ["the spotted calf","the calf by the fence","the late calf","the dun calf",
-                   "the pale steer","the muddy yearling","the fence-line steer","the black steer",
-                   "the roan cow","the old cow","the broad-backed cow","the brindle cow"];
+const COW_NAMES = ["the calf","the calf","the calf","the calf",
+                   "the steer","the steer","the steer","the steer",
+                   "the prime cow","the prime cow","the prime cow","the prime cow"];   // 12/11 (Bryson: "just like approach the calf")
 
 /* ── the constant block ─────────────────────────────────────────────────────────────── */
 const BAT = {
@@ -307,16 +307,16 @@ const TRAIT_DECK = ["generous","generous","stingy","stingy","wanderer","frail","
 /* ── cows (bible section 4; yield = meal in blood, mod = signed bite term, occ = P(a bat is already on it)) ── */
 const COW_TABLE = {
   calf : { yield:0.75, mod:-0.04, occ:0.10, scale:0.62,
-           names:["the spotted calf","the calf by the fence","the late calf","the dun calf"],
+           names:["the calf","the calf","the calf","the calf"],   // 12/11 (Bryson): plain type names
            label:"Calf",  cue:"",
            intel:"" },
   steer: { yield:1.0,  mod:0,     occ:0.25, scale:0.85,
-           names:["the pale steer","the muddy yearling","the fence-line steer","the black steer"],
+           names:["the steer","the steer","the steer","the steer"],
            label:"Steer", cue:"",
            intel:"" },
   prime: { yield:1.5,  mod:0,     occ:{base:0.55, perNight:0.03, cap:0.75},   // min(cap, base + perNight x (night - 1)): the colony converges on the best hosts
            scale:1.08,
-           names:["the roan cow","the old cow","the broad-backed cow","the brindle cow"],
+           names:["the prime cow","the prime cow","the prime cow","the prime cow"],
            label:"Prime cow", cue:"",
            intel:"" } };
 
