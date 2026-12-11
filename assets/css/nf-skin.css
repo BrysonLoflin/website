@@ -1221,3 +1221,7 @@ html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .w
 /* 54. 12/11 (Bryson: "The pasture text gets pushed down when you click on a cow, can u just get rid of it on mobile
    view once you click on a cow?"): once a phone shows the picked animal's card, the stage's place label goes. */
 @media (max-width:760px){ .gpage.theme-bat #wyd-stagehost:has(.wst-mobinfo) .wst-cap{ display:none !important; } }
+
+/* 55. 12/11 (Bryson, after 54: "Same for the banner on flying home"): on a phone the flying-home screen (the roost
+   picker, marked by its .nf-pickrow / #wyd-roostdetail) shows no place banner over the colony. */
+@media (max-width:760px){ .gpage.theme-bat:has(#wyd-scene .nf-pickrow, #wyd-roostdetail) #wyd-stagehost .wst-cap{ display:none !important; } }
