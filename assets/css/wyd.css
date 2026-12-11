@@ -1780,7 +1780,7 @@ body:has(.gpage.wyd-playing) main.content{ margin-bottom:0; }
 .nf-partner [role=tabpanel][hidden]{display:none!important;}
 .nf-partner .wyd-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'top top top' 'you range her' 'sub sub sub' 'go go go';gap:5px 0;background:transparent;border:0;padding:0;}
 /* REVAMP 12/8 (visual audit row 15): the range sits between a small bat at each end (bat-game.js feedBat) */
-.nf-partner .wyd-bar .nf-feed{position:relative;width:24px;align-self:stretch;}
+.nf-partner .wyd-bar .nf-feed{position:relative;width:30px;align-self:stretch;}   /* 12/11 icon A: the spread bat is wide, so a little wider */
 .nf-partner .wyd-bar .nf-feed-you{grid-area:you;}
 .nf-partner .wyd-bar .nf-feed-her{grid-area:her;}
 .nf-partner .wyd-bar .nf-feed svg{position:absolute;left:0;top:calc(50% - 1px);width:100%;height:auto;overflow:visible;}
@@ -1839,7 +1839,7 @@ body:has(.gpage.wyd-playing) main.content{ margin-bottom:0; }
  .nf-metric strong{font-size:14px;}
  .nf-metric>span{font-size:11px;}
  .nf-metric{padding:0 7px;gap:3px;}
- .nf-partner .wyd-bar .nf-feed{width:22px;}
+ .nf-partner .wyd-bar .nf-feed{width:26px;}
  .nf-partner .wyd-bar .bar-sub{margin-bottom:3px;}
  .nf-partner .wyd-bar .btnx{min-height:40px;margin-top:4px;}
  .nf-footer{gap:6px;align-items:stretch;flex-direction:column;padding-top:6px;}

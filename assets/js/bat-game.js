@@ -3356,7 +3356,8 @@ function netLabelPass(G, lay, only, fixed){
    1. The backdrop: a soft dawn light in the roost and its ceiling across the top. One shared shape with a
       small change per roost type (ROOST_TYPES[..].sil): the splintered hollow tree, the lobed mango hollow,
       the outpost's rock, the ribbed culvert pipe, the barn's rafters.
-   2. Each bat is the P38 hanging silhouette (bat_sil_hang.webp, traced once into DR_BAT by
+   2. (12/11: each bat is now icon A, the wings-spread bat from above, with no perch while alive; see DR_BAT.)
+      Before that, each bat was the P38 hanging silhouette (bat_sil_hang.webp, traced once into DR_BAT_HANG by
       revamp12/dawnroost/trace_hang.py: sprite px from the torso, feet up), hanging by her feet from a short
       perch at her place on the web. The bats you know (inner ring) get the full pose, all scaled down
       together only as far as needed so no two overlap (drFull); the bats you barely know (outer ring) are
@@ -3372,8 +3373,12 @@ function netLabelPass(G, lay, only, fixed){
       larger ink copy of herself, so a thread stops at a thin dark gap round her body. A slow sway (CSS
       transform only, none under reduced motion). No dice: the small variety (lean, mirror, sway phase) comes
       from the id. */
-/* the hanging bat: one closed outline in sprite px (104 x 81) from the torso; the feet are at y -44 */
-const DR_BAT = "M-15.5 -43.6 -17.6 -41.6 -16.0 -36.9 -16.0 -32.2 -23.0 -22.3 -30.3 -14.2 -31.6 -16.3 -31.8 -20.6 -30.8 -25.8 -29.0 -29.3 -28.8 -32.3 -31.9 -36.6 -40.4 -39.8 -45.6 -39.6 -46.8 -37.8 -47.1 -32.6 -44.0 -25.6 -44.3 -23.3 -35.9 -12.8 -34.5 -8.4 -33.3 -7.2 -31.0 -6.8 -28.4 -4.6 -19.0 6.4 -17.6 12.2 -14.9 16.7 -15.1 29.7 -13.7 34.4 -11.5 33.8 -8.3 30.9 -3.8 23.2 -2.3 22.5 3.7 22.7 8.1 29.9 12.3 33.9 14.2 34.4 15.1 33.7 16.0 29.2 15.4 16.7 17.9 12.9 19.2 7.2 23.4 1.2 34.7 -9.5 36.3 -12.6 44.9 -23.1 44.3 -24.8 47.6 -32.3 46.9 -37.3 44.5 -39.8 40.7 -39.8 31.7 -36.7 29.4 -34.8 28.2 -33.1 28.1 -30.6 31.8 -21.3 31.7 -17.3 30.7 -16.3 23.2 -23.3 15.5 -33.1 17.0 -41.1 16.3 -42.8 13.2 -42.6 12.9 -34.1 7.8 -30.1 -6.3 -30.0 -12.8 -33.9 -13.9 -42.6Z";
+/* the roost bat (DR_BAT, icon A): one closed outline, 118 x 48.5 units, centered; DR.top is just above her head */
+/* 12/11 (Bryson picked icon A on the decision card): every roost bat is now the wings-spread bat seen from
+   above, baked from the 3D model ("Bat" by Dzimge, CC BY 4.0) and traced by baticon/tools/trace.py (candidate A),
+   scaled x1.25: 118 x 48.5 units, centered on her place on the web. The old hanging outline stays as DR_BAT_HANG. */
+const DR_BAT = "M-0.8 -24.2 0.8 -23.9 2.6 -21.8 5.5 -22.6 6.1 -16.4 4.5 -14.5 4.9 -12.0 6.8 -8.9 11.4 -6.4 19.9 -16.4 19.2 -18.9 20.5 -17.4 22.0 -17.0 30.1 -18.2 38.9 -20.8 48.0 -21.1 59.2 -22.6 57.0 -20.8 55.5 -18.0 53.2 -10.5 53.2 -7.4 39.9 2.4 32.4 9.5 30.5 8.6 27.0 8.6 18.0 11.1 9.9 16.1 6.1 19.9 6.8 23.0 6.1 24.2 5.1 23.9 4.9 20.8 -0.1 23.0 -3.2 21.1 -5.5 20.8 -5.8 23.9 -7.0 23.9 -6.4 19.9 -11.1 15.5 -17.4 11.8 -25.1 9.2 -29.9 8.9 -32.4 9.9 -41.4 1.4 -43.6 -0.1 -44.5 0.1 -44.2 -0.8 -53.6 -7.0 -53.6 -10.5 -55.5 -16.8 -59.2 -22.0 -38.0 -20.5 -22.6 -17.0 -20.5 -17.6 -19.5 -19.2 -20.5 -17.4 -20.1 -16.4 -13.6 -8.0 -11.4 -6.8 -7.0 -8.9 -5.1 -12.0 -4.9 -14.5 -6.4 -16.4 -5.8 -22.6 -3.0 -21.8 -1.1 -23.9Z";
+const DR_BAT_HANG = "M-15.5 -43.6 -17.6 -41.6 -16.0 -36.9 -16.0 -32.2 -23.0 -22.3 -30.3 -14.2 -31.6 -16.3 -31.8 -20.6 -30.8 -25.8 -29.0 -29.3 -28.8 -32.3 -31.9 -36.6 -40.4 -39.8 -45.6 -39.6 -46.8 -37.8 -47.1 -32.6 -44.0 -25.6 -44.3 -23.3 -35.9 -12.8 -34.5 -8.4 -33.3 -7.2 -31.0 -6.8 -28.4 -4.6 -19.0 6.4 -17.6 12.2 -14.9 16.7 -15.1 29.7 -13.7 34.4 -11.5 33.8 -8.3 30.9 -3.8 23.2 -2.3 22.5 3.7 22.7 8.1 29.9 12.3 33.9 14.2 34.4 15.1 33.7 16.0 29.2 15.4 16.7 17.9 12.9 19.2 7.2 23.4 1.2 34.7 -9.5 36.3 -12.6 44.9 -23.1 44.3 -24.8 47.6 -32.3 46.9 -37.3 44.5 -39.8 40.7 -39.8 31.7 -36.7 29.4 -34.8 28.2 -33.1 28.1 -30.6 31.8 -21.3 31.7 -17.3 30.7 -16.3 23.2 -23.3 15.5 -33.1 17.0 -41.1 16.3 -42.8 13.2 -42.6 12.9 -34.1 7.8 -30.1 -6.3 -30.0 -12.8 -33.9 -13.9 -42.6Z";
 const DR_ICON = {
   blood: {vb:"132.6 27.3 260.2 460.4", d:"M263.844 40.344C234.1 213.202 145.594 248.03 145.594 369.22c0 60.804 60.106 105.5 118.25 105.5 59.45 0 115.937-41.803 115.937-99.533 0-116.332-85.2-162.312-115.936-334.843zm-58.28 217.094c-27.963 75.53-5.105 154.567 54.25 179.375 15.185 6.348 31.724 7.714 47.905 6.28-116.134 49.787-185.836-79.816-102.158-185.656z"},
   virus: {vb:"6.4 27.5 501.6 440.3", d:"M135.2 247.7A122 122 0 1 1 379.2 247.7A122 122 0 1 1 135.2 247.7ZM358.4 264.7L428.6 293.8L411 336.3L340.8 307.2ZM379.7 315.8A42 42 0 1 1 463.7 315.8A42 42 0 1 1 379.7 315.8ZM316.7 331.2L345.8 401.5L303.3 419.1L274.2 348.8ZM283.3 412.1A42 42 0 1 1 367.3 412.1A42 42 0 1 1 283.3 412.1ZM240.2 348.8L211.1 419.1L168.6 401.5L197.7 331.2ZM147.1 412.1A42 42 0 1 1 231.1 412.1A42 42 0 1 1 147.1 412.1ZM173.6 307.2L103.4 336.3L85.8 293.8L156 264.7ZM50.7 315.8A42 42 0 1 1 134.7 315.8A42 42 0 1 1 50.7 315.8ZM156 230.6L85.8 201.5L103.4 159L173.6 188.1ZM50.7 179.5A42 42 0 1 1 134.7 179.5A42 42 0 1 1 50.7 179.5ZM197.7 164.1L168.6 93.8L211.1 76.2L240.2 146.5ZM147.1 83.2A42 42 0 1 1 231.1 83.2A42 42 0 1 1 147.1 83.2ZM274.2 146.5L303.3 76.2L345.8 93.8L316.7 164.1ZM283.3 83.2A42 42 0 1 1 367.3 83.2A42 42 0 1 1 283.3 83.2ZM340.8 188.1L411 159L428.6 201.5L358.4 230.6ZM379.7 179.5A42 42 0 1 1 463.7 179.5A42 42 0 1 1 379.7 179.5Z"},
@@ -3388,7 +3393,7 @@ const DR_ICON = {
 /* the roost picture explains itself, so the legend line (COPY.netLegend, in the dawn help popup) and the
    "Network key" (its button and the phone story popup's copy) are cut from display; true puts all three back */
 const DR_KEY = false;
-const DR = {top:-44, w:103, h:81, full:0.39, small:0.22, mid:0.26, you:0.58, starve:0.8, hungry:0.94, hunch:[1.06, 0.78], minK:0.62, maxK:1.3, maxCrowd:0.9, phoneFull:6};
+const DR = {top:-27, w:119, h:49, full:0.39, small:0.22, mid:0.26, you:0.58, starve:0.8, hungry:0.94, hunch:[1.06, 0.78], minK:0.62, maxK:1.3, maxCrowd:0.9, phoneFull:6};
 const drF = v=> (Math.round(v * 10) / 10).toString();
 const drKind = G=> { const r = G.roosts && G.roosts[G.myRoost], T = r && ROOST_TYPES[r.type]; return (T && T.sil) || "snag"; };
 /* the one scale of the full poses: the largest k <= DR.maxK at which no two of them (nor one and YOU)
@@ -3428,14 +3433,14 @@ function drBat(x, y, s, o){
   const tf = `rotate(${drF(lean)}) scale(${(s * hx * fl).toFixed(3)} ${(s * hy).toFixed(3)}) translate(0 ${-DR.top})`;
   const sil = `<use href="#nf-dr-bat" class="nf-batgap" transform="${tf}"/><use href="#nf-dr-bat" class="nf-batsil" transform="${tf}"/>`;
   let marks = "";
-  /* the drop sits on her lower body; the virus mark on her chest, in ink; the visitor's pennant on her perch */
+  /* the drop sits on her lower body; the virus mark on her chest, in ink; the visitor's pennant on her head (12/11: no live perch) */
   if(o.drop){
     const dh = (o.drop === "starving" ? 17 : 13) * m;   // starving is shrunk (DR.starve), so her drop starts larger
     marks += `<use href="#nf-dr-blood" class="nf-mk nf-mk-drop ${o.drop}" x="${drF((o.drop === "starving" ? 7 : 3.5) * m)}" y="${drF(-1 * m)}" width="${drF(dh * 0.57)}" height="${drF(dh)}"/>`;
   }
   if(o.cough) marks += `<use href="#nf-dr-virus" class="nf-mk nf-mk-cough" x="${drF(-9 * m)}" y="${drF(-13 * m)}" width="${drF(18 * m)}" height="${drF(15.8 * m)}"/>`;
-  if(o.visitor) marks += `<path class="nf-mk nf-mk-visit" d="M${drF(-0.6 * m)} ${drF(ft)}V${drF(ft - 10 * m)}h${drF(1.2 * m)}V${drF(ft)}ZM${drF(0.6 * m)} ${drF(ft - 10 * m)}l${drF(8 * m)} ${drF(2.6 * m)}l${drF(-8 * m)} ${drF(2.6 * m)}Z"/>`;
-  const perch = o.size !== "nf-small" || o.gone ? drPerch(o.kind, ft, s) : "";
+  if(o.visitor) marks += `<path class="nf-mk nf-mk-visit" d="M${drF(-0.6 * m)} ${drF(ft + 5 * m)}V${drF(ft - 10 * m)}h${drF(1.2 * m)}V${drF(ft + 5 * m)}ZM${drF(0.6 * m)} ${drF(ft - 10 * m)}l${drF(8 * m)} ${drF(2.6 * m)}l${drF(-8 * m)} ${drF(2.6 * m)}Z"/>`;
+  const perch = o.gone ? drPerch(o.kind, ft, s) : "";   // 12/11 icon A: a spread bat has no twig through her head; the empty perch still marks a dead bat
   return `<g class="nf-bat${o.size ? " " + o.size : ""}" transform="translate(${drF(x)} ${drF(y)})">${perch}`
     + `<g transform="translate(0 ${drF(ft)})"><g class="nf-sway"${sd === null ? "" : ` style="animation-delay:-${sway}s"`}>${sil}</g></g>${marks}</g>`;
 }
@@ -3819,8 +3824,8 @@ function giveReadout(G, p, f){
 /* REVAMP 12/8 (visual audit row 15): the bar is a feeding line. A small hanging bat at each end of the range (YOU
    on the left, HER on the right; the roost picture's DR_BAT outline), each hanging from a stub of the thread so
    the range's track reads as one thread between the two bats. Pictures only (aria-hidden); the range is unchanged. */
-const feedBat = (who, cls)=> `<span class="nf-feed nf-feed-${who}${cls}" aria-hidden="true"><svg viewBox="-52 -47 104 83" focusable="false">`
-  + `<path class="nf-feed-stub" d="M${who === "you" ? "0 -44H52" : "-52 -44H0"}"/><path class="nf-feed-bat" d="${DR_BAT}"/></svg></span>`;
+const feedBat = (who, cls)=> `<span class="nf-feed nf-feed-${who}${cls}" aria-hidden="true"><svg viewBox="-60 -28 120 54" focusable="false">`
+  + `<path class="nf-feed-stub" d="M${who === "you" ? "0 -27H60" : "-60 -27H0"}"/><path class="nf-feed-bat" d="${DR_BAT}"/></svg></span>`;
 /* REVAMP 12/8 (visual audit row 15): the amount, drawn live on the roost picture while a bat is picked and her
    open bar can be spent. Give blood: a row of red drops on the thread from YOU toward her, one drop per GIFT_DROP
    blood, filling from your end as the bar fills from yours (at a full crop the row reaches her). Groom: a cream
