@@ -684,7 +684,7 @@ function renderScene(id, opts){
 }
 
 /* ── P9 popups: one modal (#wyd-modal, built once), a queue, OK / Escape / backdrop to close ── */
-let POPQ = [], POP_OPEN = false;
+let POPQ = [], POP_OPEN = false, POP_CUR = null;   // POP_CUR: the open spec (12/11: spec.onClose runs when it closes)
 function popupHost(){
   let m = document.getElementById("wyd-modal");
   if(m) return m;
@@ -711,7 +711,7 @@ function popup(spec){ POPQ.push(spec); if(!POP_OPEN) nextPopup(); }
 function nextPopup(){
   const spec = POPQ.shift();
   if(!spec){ POP_OPEN = false; return; }
-  POP_OPEN = true;
+  POP_OPEN = true; POP_CUR = spec;
   const m = popupHost();
   m.dataset.kind = spec.kind || "";
   m.querySelector("#wyd-modal-kicker").innerHTML = spec.kicker || "";
@@ -732,7 +732,9 @@ function closePopup(){
   const m = document.getElementById("wyd-modal");
   if(m) m.hidden = true;
   POP_OPEN = false;
-  if(POPQ.length) nextPopup();
+  const done = POP_CUR && POP_CUR.onClose; POP_CUR = null;
+  if(done){ try{ done(); }catch(e){} }
+  if(POPQ.length && !POP_OPEN) nextPopup();
 }
 function clearPopups(){ POPQ = []; closePopup(); }
 const stripTags = s=> String(s).replace(/<[^>]+>/g, "");
@@ -2004,6 +2006,7 @@ function getInChance(G, cow){
 /* the encounter's last outcome, rendered by the scene that follows it (pure) */
 function encOutcome(G){
   const R = G.run, e = R.enc && R.enc.last; if(!e) return "";
+  if(e.verb === "displace" && e.wo) return "";   // 12/11 (Bryson: "no one will read this"): the wing-off result is a popup (woResultPopup)
   const who = whoAt(G, R.board[R.enc.cowIdx]);
   const v = {Subj: who.Subj, subj: who.subj, name: esc(who.name)};
   const map = {
@@ -2257,6 +2260,12 @@ function woLine(wo){
   const n = Math.round(wo.s * 100);
   return wo.in ? fill(COPY.woIn, {n}) : fill(COPY.woOut, {n});
 }
+/* 12/11 (Bryson: "make the fight result a pop up whenever it ends"): a big plain result and one line, no roll math */
+function woResultPopup(G){
+  const R = G.run, e = R.enc && R.enc.last; if(!e || e.verb !== "displace") return;
+  const who = whoAt(G, R.board[R.enc.cowIdx]), v = {Subj: who.Subj, subj: who.subj, name: esc(who.name)};
+  popup({kind:"wingoff", title: e.ok ? COPY.woWinTitle : fill(COPY.woLoseTitle, v), body: `<p class="wyd-story">${fill(e.ok ? COPY.displaceWin : COPY.displaceLose, v)}</p>`});
+}
 function stopWingoff(){
   const wo = WO; if(!wo) return;
   wo.done = true;
@@ -2273,22 +2282,30 @@ function startWingoff(G, st, id){
   const panel = $("#wyd-wingoff"), bar = $("#wyd-wobar"), mk = $("#wyd-womark"), out = $("#wyd-woout"), verbs = $("#wyd-verbs");
   if(!panel || !bar || !mk){ pick(VERB_DISPLACE); return; }   // no bar on screen: roll the shown odds
   const wo = WO = {base, rm, pos:0.5, hold:null, done:false, t0:performance.now(), phase:Math.random() * 2 * Math.PI,
-                   armed: Date.now() + (W.readyMs || 0) + 120, timer:0, hold2:0, off:[], count:[]};
+                   armed: Infinity, timer:0, hold2:0, off:[], count:[]};
+  wo.t0 = Infinity;   // 12/11: the marker waits at its start until the player presses OK on the wing-off popup
   /* 12/11 (Bryson: "while they're still reading the instructions, it's over"): a 3-2-1 count first (the marker waits
      at its start), then at least windowMs to tap. The zone, the sweep speed and the odds are unchanged. */
-  const ready = W.readyMs || 0; wo.t0 += ready;
+  const ready = W.readyMs || 0;
+  const begin = ()=>{
+  if(wo.done || WO !== wo) return;
+  wo.t0 = performance.now() + ready; wo.armed = Date.now() + ready + 120;
   if(ready && out){ const base0 = out.textContent; [3, 2, 1].forEach((n, i)=> wo.count.push(setTimeout(()=>{ if(!wo.done) out.textContent = fill(COPY.woCount, {n}); }, i * ready / 3)));
     wo.count.push(setTimeout(()=>{ if(!wo.done) out.textContent = base0; }, ready)); }
+  /* 12/10 (PLAN #3): the intro card over the stage, now after OK */
+  if(st && st.introCard){ st.introCard(COPY.woIntro, COPY.woIntroSub, false); }
+  try{ bar.focus({preventScroll:true}); }catch(e){}
+  wo.timer = setTimeout(()=> resolve(false), ready + W.windowMs);
+  };
   if(verbs) verbs.classList.add("wyd-gone");
   panel.hidden = false;
   beat("wingoff");
   sfx("pick");
   if(st){ st.caption(COPY.capWingoff, "Your bat and the resident face each other, wings flared"); st.faceoff(id); }
-  /* 12/10 (PLAN #3, words DRAFTED for Bryson): the intro card over the stage, the full one on the first wing-off of a run,
-     the quick one after; the bar below is live from the start (the card never delays it) */
-  if(st && st.introCard){ st.introCard(COPY.woIntro, COPY.woIntroSub, !G.woIntroSeen); G.woIntroSeen = true; }
-  try{ bar.focus({preventScroll:true}); }catch(e){}
   fitStage();
+  /* 12/11 (Bryson: "make it a popup with an explanation whenever it starts, and the user has to click ok before they
+     start"): the count and the tap window start only when this popup closes */
+  popup({kind:"wingoff", title: COPY.woPopTitle, body: `<p class="wyd-story">${rm ? COPY.woPopBodyStill : COPY.woPopBody}</p>`, onClose: begin});
   const loop = ()=>{
     if(wo.done || WO !== wo) return;
     const t = performance.now() - wo.t0;
@@ -2309,7 +2326,7 @@ function startWingoff(G, st, id){
     const p = clamp(base + s, 0.02, 0.95);
     if(tapped && !rm) mk.style.left = (tapAt * 100).toFixed(2) + "%";
     panel.classList.add(s > 0 ? "wo-good" : s < 0 ? "wo-bad" : "wo-even");
-    if(out) out.textContent = woLine(res) + " " + fill(COPY.woOdds, {p: Math.round(p * 100)});
+    if(out) out.textContent = "";   // 12/11: the result is a popup now, no line of numbers
     if(tapped) sfx(s > 0 ? "good" : s < 0 ? "bad" : "click");
     if(st && tapped && !rm){ st.pulse(id); st.lunge(id, inZone ? "in" : "out"); }   // P38: the tap's impact says where it landed
     /* a short hold so the player reads what the tap did, then the one roll. Raw timer: cancelTimers()
@@ -2320,6 +2337,7 @@ function startWingoff(G, st, id){
       R.enc.wo = res;
       WO = null;
       pick(VERB_DISPLACE);
+      woResultPopup(G);
     }, reduceMotion() ? 350 : 650);
   };
   const tap = e=>{ if(e && e.button > 0) return; if(e && e.cancelable) e.preventDefault(); resolve(true); };
@@ -2328,7 +2346,6 @@ function startWingoff(G, st, id){
   on(bar, "pointerdown", tap);
   on($("#wyd-stagehost"), "pointerdown", tap);
   on(document, "keydown", key, true);
-  wo.timer = setTimeout(()=> resolve(false), ready + W.windowMs);
 }
 
 let ENC_SEEN = "";   // night:cow whose rear beat already played (the self-edge skips it)

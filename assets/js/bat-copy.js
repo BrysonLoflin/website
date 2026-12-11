@@ -191,6 +191,11 @@ const COPY = {
   woIntroSub:    "",   // the intro card's small line under the title; empty = no line (options 2 and 3 fill it)
   woHeadStill:   "Tap to shove.",   // reduced motion: the marker sits still
   woBase:        "Your odds: {p}%.",   // {p}
+  woPopTitle:    "Wing-off!",   // 12/11 (Bryson): the popup before a wing-off; the player presses OK to start
+  woPopBody:     "Tap when the moving marker is in the red. A good tap makes her more likely to give up the wound.",
+  woPopBodyStill:"Tap the bar when you are ready.",   // reduced motion: the marker stays still
+  woWinTitle:    "You win the wound!",   // 12/11: the popup after a won wing-off
+  woLoseTitle:   "{Subj} holds on",   // 12/11: the popup after a lost wing-off; {Subj}
   woCount:       "Get ready: {n}",   // 12/11: the 3-2-1 count before the wing-off bar moves; {n}
   woNoteStill:   "Reduced motion: the marker stays still and a tap rolls the shown odds, {p}%.",   // {p}
   woBarAria:     "Wing-off bar: tap, or press Space, while the marker is in the red",
