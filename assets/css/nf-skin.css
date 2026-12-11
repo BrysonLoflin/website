@@ -1167,3 +1167,6 @@ html:not([data-wyd-scene="dawn"]) .gpage.theme-bat #wyd-scene :is(.wyd-saved, .w
 .gpage.theme-bat :is(.nf-condhead, .nf-namebtn) svg.nf-info{ width:.95em; height:.95em; opacity:1; margin-right:.4em; vertical-align:-.12em; }
 .gpage.theme-bat .nf-person h4 .nf-namebtn svg.nf-info{ width:.9em; height:.9em; vertical-align:0; }
 .gpage.theme-bat :is(.nf-condhead, .nf-namebtn){ padding:.15em .2em; margin:-.15em -.2em; }
+/* 48. 12/11 (Bryson: "center the sleep until dusk button now since no other text occupies that area") */
+.gpage.theme-bat .nf-footer{ justify-content:center; }
+.gpage.theme-bat .nf-footer .wyd-sleepwarn:empty{ display:none; }
