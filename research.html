@@ -262,7 +262,21 @@ How cooperative relationships form, and what they cost.
 @keyframes ageF{0%,10%{transform:scaleX(.08)}85%,100%{transform:scaleX(.95)}}
 .beat{animation-name:beat;transform-box:fill-box;transform-origin:center}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.c4t1{fill:var(--heading);font:800 15px Archivo,sans-serif}.c4t2{font:800 15px Archivo,sans-serif}
+.c4h,.c4f{transform-box:fill-box;transform-origin:center}
+.c4all{animation-name:c4all}.c4a{animation-name:c4a}.c4b{animation-name:c4b}.c4gone{animation-name:c4gone}
+.c4L{animation-name:c4L}.c4R{animation-name:c4R}.c4M{animation-name:c4M}.c4h{animation-name:c4h}.c4f{animation-name:c4f}
+@keyframes c4all{0%{opacity:0}4%,96%{opacity:1}100%{opacity:0}}
+@keyframes c4a{0%,22%{opacity:1}28%,100%{opacity:0}}
+@keyframes c4b{0%,46%{opacity:0}54%,100%{opacity:1}}
+@keyframes c4gone{0%,20%{opacity:1}36%,100%{opacity:.1}}
+@keyframes c4L{0%,34%{transform:translate(-66px,0)}50%,58%,72%,86%,100%{transform:translate(0,0)}65%,79%{transform:translate(5px,-2px)}}
+@keyframes c4R{0%,34%{transform:translate(66px,0)}50%,58%,72%,86%,100%{transform:translate(0,0)}65%,79%{transform:translate(-5px,-2px)}}
+@keyframes c4M{0%,34%{transform:translate(0,27px)}50%,58%,72%,86%,100%{transform:translate(0,0)}65%,79%{transform:translate(0,3px)}}
+@keyframes c4h{0%,56%,72%,100%{transform:scale(1)}64%{transform:scale(1.35)}}
+@keyframes c4f{0%,72%,90%,100%{transform:scale(1)}81%{transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){.anim *{animation:none!important;stroke-dashoffset:0!important;opacity:1!important;transform:none!important;offset-distance:60%!important}}
+@media (prefers-reduced-motion:reduce){.anim .c4a{opacity:0!important}.anim .c4gone{opacity:.1!important}}
 .tools2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:2rem}
 .tools2{align-items:stretch}
 .tool{background:var(--band-a);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0;display:flex;flex-direction:column}
@@ -375,18 +389,12 @@ How cooperative relationships form, and what they cost.
 </article>
 
 <article class="chc" id="ch4">
-<svg viewBox="0 0 320 200" class="anim" role="img" aria-label="Three blood feeders. Two close, the bats crowd the last one, and fights pile up.">
-<g class="closed"><path d="M34 160 h52 l-6 18 h-40 z" fill="var(--band-a)" stroke="var(--heading)" stroke-width="2" stroke-linejoin="round"/><path d="M37 164 h46 l-3 9 h-40 z" class="f-red"/><use href="#i-blood" class="f-red" x="52" y="134" width="16" height="26"/></g><g class="closed"><path d="M134 160 h52 l-6 18 h-40 z" fill="var(--band-a)" stroke="var(--heading)" stroke-width="2" stroke-linejoin="round"/><path d="M137 164 h46 l-3 9 h-40 z" class="f-red"/><use href="#i-blood" class="f-red" x="152" y="134" width="16" height="26"/></g><g class=""><path d="M234 160 h52 l-6 18 h-40 z" fill="var(--band-a)" stroke="var(--heading)" stroke-width="2" stroke-linejoin="round"/><path d="M237 164 h46 l-3 9 h-40 z" class="f-red"/><use href="#i-blood" class="f-red" x="252" y="134" width="16" height="26"/></g>
-<g class="xout f-lr" stroke-width="4"><path d="M42 148 l36 32 M78 148 l-36 32 M142 148 l36 32 M178 148 l-36 32"/></g>
-<text class="f-tx" x="128" y="196">blood feeders</text>
-<g class="crowd" style="--dx:-200px"><use href="#i-bat" class="f-bat" x="207" y="114" width="58" height="24"/></g>
-<g class="crowd" style="--dx:-100px"><use href="#i-bat" class="f-bat" x="257" y="114" width="58" height="24"/></g>
-<g class="crowd" style="--dx:-160px"><use href="#i-bat" class="f-bat" x="207" y="84" width="58" height="24"/></g>
-<g class="crowd" style="--dx:-60px"><use href="#i-bat" class="f-bat" x="257" y="84" width="58" height="24"/></g>
-<use href="#i-burst" class="f-red s1" x="250.0" y="100.0" width="24" height="24"/><use href="#i-burst" class="f-red s2" x="222.0" y="70.0" width="20" height="20"/><use href="#i-burst" class="f-red s3" x="286.0" y="70.0" width="20" height="20"/><use href="#i-burst" class="f-red s4" x="249.0" y="51.0" width="26" height="26"/>
-<text class="f-tb" x="16" y="26">feeders 3 → 1</text>
-<text class="f-tb" x="16" y="48" style="fill:var(--blood)">fights ↑</text>
-</svg>
+<svg viewBox="0 0 320 200" class="anim" role="img" aria-label="Three bats each have their own blood feeder. Two feeders fade away and all three bats crowd the last one. Friends or fights?"><g class="c4all">
+<g class="c4a"><text class="c4t1" x="160" y="30" text-anchor="middle">lots of food</text></g><g class="c4b"><text class="c4t1" x="160" y="30" text-anchor="middle">less food</text></g>
+<g class="c4gone"><path d="M27.0 160 h58 l-5 16 h-48 z" fill="var(--band-a)" stroke="var(--heading)" stroke-width="2" stroke-linejoin="round"/><path d="M31.0 164 h50 l-2.6 8 h-44.8 z" class="f-red"/></g><g class="c4gone"><path d="M235.0 160 h58 l-5 16 h-48 z" fill="var(--band-a)" stroke="var(--heading)" stroke-width="2" stroke-linejoin="round"/><path d="M239.0 164 h50 l-2.6 8 h-44.8 z" class="f-red"/></g><path d="M131.0 160 h58 l-5 16 h-48 z" fill="var(--band-a)" stroke="var(--heading)" stroke-width="2" stroke-linejoin="round"/><path d="M135.0 164 h50 l-2.6 8 h-44.8 z" class="f-red"/>
+<g class="c4L"><use href="#i-bat" class="f-bat" x="92.0" y="121.6" width="60" height="24.8"/></g><g class="c4R"><use href="#i-bat" class="f-bat" x="168.0" y="121.6" width="60" height="24.8"/></g><g class="c4M"><use href="#i-bat" class="f-bat" x="130.0" y="94.6" width="60" height="24.8"/></g>
+<g class="c4b"><g class="c4h"><use href="#i-heart" class="f-amb" x="99.0" y="44.0" width="22" height="22"/></g><g class="c4f"><use href="#i-burst" class="f-red" x="197.0" y="43.0" width="24" height="24"/></g><text class="c4t2" x="110" y="82" text-anchor="middle" style="fill:var(--lamp)">friends</text><text class="f-tx" x="160" y="82" text-anchor="middle">or</text><text class="c4t2" x="209" y="82" text-anchor="middle" style="fill:var(--blood)">fights?</text></g>
+</g></svg>
 <div class="chc__t"><span class="chc__k chc__k--c">CHAPTER 4</span>
 <h3>Relationships under increased food competition</h3>
 <p>When food gets scarce, how do the bats respond?</p></div>
