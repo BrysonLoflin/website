@@ -652,7 +652,7 @@ Read about…
       for (var tries = 0; tries < 1500; tries++) {
         var tx = 14 + rnd() * (W - 28), ty = 11 + rnd() * (floor - 11);
         if (inAvoid(tx, ty)) continue;
-        if (nodes.some(function (o) { return Math.hypot(o.x - tx, o.y - ty) < 31; })) continue;
+        if (nodes.some(function (o) { return Math.hypot(o.x - tx, o.y - ty) < 26.5; })) continue;
         nodes.push({ x: tx, y: ty, r: 2.8 + rnd() * 2 });
       }
     }
