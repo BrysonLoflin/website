@@ -528,6 +528,11 @@ body:has(.hero--lab) #title-block-header{ display:none; }
   border-radius:50% 50% 0 0 / 100% 100% 0 0;   /* arch: domed top, flat base */
   object-fit:cover; border:2px solid var(--hair);
   box-shadow:0 0 0 7px var(--paper), 0 0 0 8px var(--line); }
+/* phones: the photo is the star; it rises toward the navbar and the network frames it */
+@media (max-width:759px){
+  .hero__portrait{ width:min(264px, 67vw); }
+  body:has(#hero-net) .hero__solo{ padding-top:2.1rem; }
+}
 
 /* "Read about…" menu section — every destination in one glance, one hairline
    row per page with a small photo/icon thumb; all tokens for both themes */

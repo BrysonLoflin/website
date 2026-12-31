@@ -640,7 +640,7 @@ Read about…
       // clear zone = the arch itself (a half ellipse), so bats hug the dome
       inAvoid = function (x, y) {
         if (y > floor) return true;
-        var dx = (x - ax) / (ar.width / 2 + 17), dy = Math.min(0, y - ay) / (ar.height + 17);
+        var dx = (x - ax) / (ar.width / 2 + 17), dy = Math.min(0, y - ay) / (ar.height + 13);
         return dx * dx + dy * dy < 1;
       };
       crossesAvoid = function (x1, y1, x2, y2) {
@@ -648,7 +648,7 @@ Read about…
         return false;
       };
       for (var tries = 0; tries < 1500; tries++) {
-        var tx = 14 + rnd() * (W - 28), ty = 16 + rnd() * (floor - 16);
+        var tx = 14 + rnd() * (W - 28), ty = 11 + rnd() * (floor - 11);
         if (inAvoid(tx, ty)) continue;
         if (nodes.some(function (o) { return Math.hypot(o.x - tx, o.y - ty) < 31; })) continue;
         nodes.push({ x: tx, y: ty, r: 2.8 + rnd() * 2 });
