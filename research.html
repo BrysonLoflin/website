@@ -351,11 +351,11 @@ How cooperative relationships form, and what they cost.
 .sec-tools .tools-link{display:block;width:2px;height:56px;margin:0 auto 1.6rem;background:linear-gradient(var(--line),var(--lamp))}
 .scroll-cue--page{font-size:.9rem!important;letter-spacing:.22em!important;font-weight:700;color:var(--heading)!important}
 .scroll-cue--page::after{height:44px!important;width:2px!important}
-/* phones: same cue as the homepage, one line right under the intro, its line leading down */
+/* phones: same cue as the homepage, low on the first screen, its line leading down */
 @media (max-width:759px){
-.hero__solo > .scroll-cue--page{position:absolute;top:calc(100% - 2.9rem);bottom:auto;padding:0!important;background:none!important;white-space:nowrap;
+body > .scroll-cue--page{bottom:1rem;padding:0!important;background:none!important;white-space:nowrap;
   font-size:.62rem!important;letter-spacing:.3em!important;font-weight:400;color:var(--muted)!important}
-.hero__solo > .scroll-cue--page::after{display:block;height:34px!important;width:1px!important}
+body > .scroll-cue--page::after{display:block;height:34px!important;width:1px!important}
 }
 </style>
 <div class="reveal">
@@ -507,8 +507,8 @@ How cooperative relationships form, and what they cost.
       cue.className = 'scroll-cue scroll-cue--page';
       cue.setAttribute('aria-hidden', 'true');
       cue.textContent = 'more below';
-      // home and research on phones: the cue sits under the intro, not over the screen edge
-      var solo = window.innerWidth < 760 && document.querySelector('#hero-net, #research-net') && document.querySelector('.hero__solo');
+      // home on phones: the cue sits under the intro, not over the screen edge
+      var solo = window.innerWidth < 760 && document.getElementById('hero-net') && document.querySelector('.hero__solo');
       (solo || document.body).appendChild(cue);
       window.addEventListener('scroll', function () {
         cue.classList.add('is-gone');
