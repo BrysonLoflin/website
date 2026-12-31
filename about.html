@@ -180,11 +180,11 @@ gtag('config', 'G-MGSKT82EGR', { 'anonymize_ip': true});
 <section class="section section--purple halftone" style="padding-top:clamp(5rem,11vh,7rem); padding-bottom:clamp(3rem,7vh,5rem)">
 <div class="inner reveal">
 
+<h2 class="about-h" aria-hidden="true">About</h2>
 <div class="about-head">
 <img src="assets/img/portrait-brick.jpg" alt="Bryson Loflin">
 <div>
-<p class="eyebrow">About</p>
-<p class="lead">I'm a second year PhD student working on vampire-bat friendship experiments in the <a class="klink" href="https://socialbat.org/">Carter Lab</a> at Princeton. The <a class="klink" href="research.html">research page</a> covers what I do, while this one is about how I got here. I didn't always know this is what I wanted to do! Scroll down to see my journey.</p>
+<p class="lead">I'm a second year PhD student working on vampire-bat friendship experiments in the <a class="klink" href="https://socialbat.org/">Carter Lab</a> at Princeton. The <a class="klink" href="research.html">research page</a> covers what I do, while this one is about how I got here. I didn't always know this is what I wanted to do!</p>
 </div>
 </div>
 </div>
@@ -193,8 +193,63 @@ gtag('config', 'G-MGSKT82EGR', { 'anonymize_ip': true});
 <div class="full-bleed page-columns page-full">
 <section class="section section--black page-columns page-full">
 <div class="inner reveal page-columns page-full">
-<p class="eyebrow">Where I've worked so far</p>
-<p class="muted" style="margin:0 0 1.6rem">Click a number for the story.</p>
+<h2 class="about-h">Where I've worked so far</h2>
+<style>
+/* phones and tablets: each story's photo sits inside its card, next to the text */
+.jpanel .jpic{ display:none; }
+@media (max-width:900px){
+  .jphotos{ display:none; }
+  .jpanel{ display:flow-root; padding:1.1rem; }
+  .jpanel h3 span{ display:block; margin:.35rem 0 0; line-height:1.4; }
+  .jpanel h3 .jdot{ display:none; }
+  .jpanel .jpic{ display:block; position:relative; float:right; width:46%; max-width:250px; overflow:hidden;
+    margin:.2rem 0 .7rem 1rem; border-radius:10px; border:1px solid var(--line); }
+  .jpic img{ display:block; width:100%; aspect-ratio:3/4; object-fit:cover; }
+}
+h2.about-h{ font-family:"Newsreader",Georgia,serif; font-weight:400; font-size:clamp(1.65rem,3vw,2.2rem); line-height:1.15;
+  color:var(--heading); text-align:center; margin:0 0 1.6rem !important; padding:0; border:0;
+  grid-column:screen-start / screen-end; }   /* centered on the page, not the text column */
+@media (min-height:600px){ .scroll-cue--page{ display:none; } }              /* the next heading already shows there is more */
+.jbadge:not(.on){ background:color-mix(in srgb,var(--lamp) 24%,var(--cave)); }   /* tinted, so circles read as buttons */
+/* portrait on the right, intro on the left */
+@media (min-width:721px){
+  .about-head{ grid-template-columns:minmax(0,1fr) minmax(240px,360px); }
+  .about-head img{ order:2; }
+}
+/* phones: portrait and intro side by side, both on the first screen */
+@media (max-width:720px){
+  .section:has(> .inner > .about-head){ padding-top:1.4rem !important; }
+  .about-head{ display:flow-root; }
+  .about-head img{ float:right; width:46%; max-width:300px; aspect-ratio:4/5; object-fit:cover;
+    margin:.25rem 0 .7rem 1.1rem; border-radius:10px; }
+}
+/* map sits closer to the intro */
+.section:has(> .inner > .about-head){ padding-top:3.6rem !important; padding-bottom:2.4rem !important; }
+.section:has(.jwrap){ padding-top:2.8rem; padding-bottom:clamp(4.8rem,11vh,8.8rem); }
+.jmap-svg{ overflow:visible; }
+.jmap-svg .jm-label{ font-size:22px; fill:var(--muted); }
+.jm-tie-m{ display:none; }
+/* phones: numbered circles only, spread out so each is easy to tap; wider map and card */
+@media (max-width:640px){
+  .section:has(> .inner > .about-head){ padding-top:1.4rem !important; padding-bottom:.9rem !important; }
+  .section:has(.jwrap){ padding-top:1.6rem; }
+  .jmap-svg .jm-inset{ x:2px; width:300px; height:200px; }     /* bigger inset box, so its larger label fits inside */
+  .jmap-svg .jm-label{ font:italic 36px "Times New Roman",Times,serif; text-anchor:middle; transform:translate(106px,36px); }
+  .jtabs, .jm-tie{ display:none; }
+  .jm-tie-m{ display:inline; }
+  h2.about-h{ margin-bottom:.8rem !important; }
+  .jmap, .jpanels{ margin-left:-1.3rem; margin-right:-1.3rem; }
+  .jbadge{ width:30px; height:30px; font-size:.8rem; }
+  .jbadge::after{ content:""; position:absolute; inset:-6px; border-radius:50%; }
+  .jbadge[data-stop="salisbury"]{ left:71% !important; top:62% !important; }
+  .jbadge[data-stop="ncssm"]{ left:92.3% !important; top:56.4% !important; }
+  .jbadge[data-stop="unc"]{ left:84.8% !important; top:73.3% !important; }
+  .jbadge[data-stop="swrs"]{ left:32% !important; top:57% !important; }
+  .jbadge[data-stop="cornell"]{ left:81.4% !important; top:18.5% !important; }
+  .jbadge[data-stop="gamboa"]{ left:23% !important; top:80% !important; }
+  .jbadge[data-stop="princeton"]{ left:94.5% !important; top:33.5% !important; }
+}
+</style>
 <div class="jwrap page-columns page-full">
 <div class="jmain">
 <div class="jmap">
@@ -279,6 +334,7 @@ gtag('config', 'G-MGSKT82EGR', { 'anonymize_ip': true});
 <circle cx="928.0" cy="180.7" r="4.5" fill="#c9964b" class="jm-dot"></circle>
 <line x1="962.4" y1="231.2" x2="1002.7" y2="235.6" class="jm-tie" stroke="rgba(201,150,75,.5)" stroke-width="1"></line>
 <circle cx="962.4" cy="231.2" r="4.5" fill="#c9964b" class="jm-dot"></circle>
+<g class="jm-tie-m" stroke="rgba(201,150,75,.6)" stroke-width="2.5"><line x1="852.3" y1="343.5" x2="797.3" y2="388.1"/><line x1="881.9" y1="335.2" x2="1036.5" y2="353.1"/><line x1="879.3" y1="337.9" x2="952.3" y2="458.9"/><line x1="308.9" y1="434.4" x2="359.4" y2="356.8"/><line x1="928" y1="180.7" x2="914.1" y2="115.8"/><line x1="174.4" y1="477.5" x2="258.3" y2="500.8"/><line x1="962.4" y1="231.2" x2="1061.2" y2="209.7"/></g>
 </svg>
 <button class="jbadge" style="left:71.3%; top:61.3%" data-stop="salisbury" aria-label="Salisbury">1</button>
 <button class="jbadge" style="left:82.5%; top:48.1%" data-stop="ncssm" aria-label="NCSSM">2</button>
@@ -299,31 +355,38 @@ gtag('config', 'G-MGSKT82EGR', { 'anonymize_ip': true});
 </div>
 <div class="jpanels">
 <div class="jpanel on" data-stop="salisbury">
-<h3>Salisbury, North Carolina <span>· hometown</span></h3>
+<figure class="jpic"><img src="assets/img/about-salisbury-snake.jpg" alt="Bryson as a kid with a black rat snake draped over his shoulders"></figure>
+<h3>Salisbury, North Carolina <span><i class="jdot">· </i>hometown</span></h3>
 <p>I grew up here and always loved the surrounding wildlife! Even though I wasn't exposed to much research here, I found my way in anyway.</p>
 </div>
 <div class="jpanel" data-stop="ncssm">
-<h3>NC School of Science &amp; Mathematics, Durham <span>· high school</span></h3>
+<figure class="jpic"><img src="assets/img/about-ncssm-grad.jpg" alt="Bryson in cap and gown holding his diploma at the NCSSM sign"></figure>
+<h3>NC School of Science &amp; Mathematics, Durham <span><i class="jdot">· </i>high school</span></h3>
 <p>NCSSM got me out of Salisbury, and mentorship there put me in a real research lab before I had finished high school. That first taste of science and real data was the thing that stuck.</p>
 </div>
 <div class="jpanel" data-stop="unc">
-<h3>UNC Chapel Hill <span>· B.S. Biology, 2021–2025</span></h3>
+<figure class="jpic"><img src="assets/img/about-unc-talk.jpg" alt="Bryson presenting his honors thesis on behavior and range expansion"></figure>
+<h3>UNC Chapel Hill <span><i class="jdot">· </i>B.S. Biology, 2021–2025</span></h3>
 <p>Four years in <a class="klink" href="https://pfenniglab.web.unc.edu/">Karin Pfennig's</a> lab working on behavioral variation and hybridization in spadefoot toads. It was where I learned how to do independent research. The exploratory-behavior assays I set up are still used in the lab. I earned Highest Honors and the Robert Coker Award during my time there.</p>
 </div>
 <div class="jpanel" data-stop="swrs">
-<h3>Southwestern Research Station, Arizona <span>· undergrad field seasons</span></h3>
+<figure class="jpic"><img src="assets/img/about-arizona-toad.jpg" alt="Bryson in sunglasses holding a large Sonoran Desert toad"></figure>
+<h3>Southwestern Research Station, Arizona <span><i class="jdot">· </i>undergrad field seasons</span></h3>
 <p>Fieldwork for the spadefoot project, comparing exploratory and hybridization behaviors across populations from Arizona to Kansas, based out of <a class="klink" href="https://www.amnh.org/research/southwestern-research-station">SWRS</a> in the Chiricahua Mountains. The sky-island canyons are also where much of my <a class="klink" href="photography.html">photography</a> comes from.</p>
 </div>
 <div class="jpanel" data-stop="cornell">
-<h3>Cornell University <span>· summer 2024</span></h3>
+<figure class="jpic"><img src="assets/img/about-cornell-mice.jpg" alt="Bryson kneeling in a field enclosure, holding a mouse"></figure>
+<h3>Cornell University <span><i class="jdot">· </i>summer 2024</span></h3>
 <p>A summer with the <a class="klink" href="https://sheehanlab.weebly.com/">Sheehan Lab</a> studying territory and anxiety-related behavior in rewilded laboratory mice, with <a class="klink" href="https://matthewzipple.weebly.com/">Dr. Matthew Zipple</a>. This is where my passion for social behaviors developed, and also where I was involved in one of my <a class="klink" href="https://www.cell.com/current-biology/abstract/S0960-9822(25)01397-1">first papers</a>!</p>
 </div>
 <div class="jpanel" data-stop="gamboa">
-<h3>Gamboa, Panamá <span>· the second colony</span></h3>
+<figure class="jpic"><img src="assets/img/about-panama-bat.jpg" alt="Bryson at night with a headlamp, holding a bat wrapped in a towel"></figure>
+<h3>Gamboa, Panamá <span><i class="jdot">· </i>the second colony</span></h3>
 <p>One of our two vampire-bat colonies lives in Gamboa. Our lab goes there to collect and study vampire bats at larger scales. The colonies here are studied simultaneously with the ones in Princeton so we can compare our findings.</p>
 </div>
 <div class="jpanel" data-stop="princeton">
-<h3>Princeton University <span>· PhD, 2025–present</span></h3>
+<figure class="jpic"><img src="assets/img/about-princeton-nassau.jpg" alt="Bryson standing on the walkway in front of Nassau Hall"></figure>
+<h3>Princeton University <span><i class="jdot">· </i>PhD, 2025–present</span></h3>
 <p>Now. Ecology &amp; Evolutionary Biology in the Carter Lab: one colony here (soon two), defection experiments, social-relations models, and a computer-vision pipeline in progress.</p>
 </div>
 </div>
@@ -425,25 +488,14 @@ gtag('config', 'G-MGSKT82EGR', { 'anonymize_ip': true});
 <div class="full-bleed">
 <section class="section section--panel section-divider">
 <div class="inner page-prose reveal">
-<h2 class="h-md">
-How I work
-</h2>
-<p class="muted" style="margin-top:1rem">
-I split my time between three modes:
-</p>
-<ul>
-<li>hands-on behavioral experiments with captive colonies of vampire bats</li>
-<li>statistical modeling in R (Bayesian social-network models, mostly via <a class="klink" href="https://besjournals.onlinelibrary.wiley.com/doi/10.1111/1365-2656.14021">STRAND</a>)</li>
-<li>building tools like a machine-learning pipeline to identify individual bats from video, letting us collect behavior at a scale hand-scoring can’t reach</li>
-</ul>
-<h2 class="h-md" style="margin-top:2.6rem">
+<h2 class="about-h">
 Beyond the science
 </h2>
 <p class="muted">
 I care a lot about who gets to do science. As a first-generation bachelors and PhD student, and an openly gay researcher from a community that was underserved by science outreach, I try to build the kind of inclusive, welcoming spaces I once needed. When I’m not with the bats, I’m often behind a camera. I started doing wildlife photography while out in the field in Arizona: I figured since I was lucky enough to be surrounded by these animals I should also take pictures to showcase them to others!
 </p>
 <div class="btn-row">
-<p><a class="btnx btnx--solid" href="research.html">See the research</a> <a class="btnx" href="cv.html">View CV</a></p>
+<p><a class="btnx btnx--solid" href="research.html">See the research</a> <a class="btnx btnx--solid" href="cv.html">View CV</a></p>
 </div>
 </div>
 </section>

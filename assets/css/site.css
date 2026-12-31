@@ -207,7 +207,12 @@ main.content{ margin-top:0; padding:0 !important; }
 .klink:hover{ background:var(--green); color:var(--on-accent); }
 
 /* ---------- buttons ---------- */
-.btn-row{ display:flex; gap:.9rem; flex-wrap:wrap; margin-top:2rem; }
+.btn-row{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:.9rem; width:max-content;
+  max-width:100%; margin-top:2rem; }
+.btn-row > p{ display:contents; }                 /* Quarto wraps the links in a <p>, which hid the gap */
+.btn-row .btnx{ justify-content:center; text-align:center; }
+.btn-row[style*="center"]{ margin-left:auto; margin-right:auto; }
+@media (max-width:640px){ .btn-row{ grid-auto-flow:row; width:100%; } }
 .btnx{
   display:inline-flex; align-items:center; gap:.6rem; cursor:pointer;
   text-transform:uppercase; letter-spacing:.18em; font-size:.74rem; font-weight:700;
