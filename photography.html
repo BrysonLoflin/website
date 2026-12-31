@@ -178,13 +178,23 @@ gtag('config', 'G-MGSKT82EGR', { 'anonymize_ip': true});
 
 <div class="full-bleed">
 <section class="section section--purple halftone" style="padding-top:clamp(6rem,14vh,9rem); padding-bottom:clamp(2.5rem,5vh,4rem)">
-<div class="inner reveal">
+<div class="inner reveal" style="text-align:center">
 <p class="eyebrow">
 Photography
 </p>
-<h1 class="h-xl" style="max-width:16ch">
+<h1 class="h-xl" style="max-width:16ch; margin-left:auto; margin-right:auto; text-wrap:balance">
 The wildlife I meet along the way.
 </h1>
+<style>
+/* phones: no location buttons, just the photos (second condition = phone held sideways) */
+@media (max-width:767px), (max-height:500px) and (hover:none){ .gfilter{ display:none; } }
+.gfilter{ justify-content:center; }
+/* photo viewer: species name always on one line, so every caption is the same
+   height and the photo stays put from swipe to swipe */
+.lb__cap{ line-height:1.5; white-space:nowrap; }
+.lb__cap .lc-sci{ line-height:1; }
+@media (max-width:640px){ .lb__cap{ padding:0; font-size:min(1rem, 3.7vw); } }
+</style>
 <div class="gfilter" role="group" aria-label="Filter photographs by region">
 <button class="gf on" data-r="all">All</button>
 <button class="gf" data-r="Florida">Florida</button>
