@@ -185,9 +185,6 @@ Photography
 <h1 class="h-xl" style="max-width:16ch">
 The wildlife I meet along the way.
 </h1>
-<p class="lead measure" style="margin-top:1.4rem">
-The sky-island canyons of southeastern Arizona, the lowland forests of Panamá, Florida scrub, North Carolina. Click any photograph for the species.
-</p>
 <div class="gfilter" role="group" aria-label="Filter photographs by region">
 <button class="gf on" data-r="all">All</button>
 <button class="gf" data-r="Florida">Florida</button>
@@ -195,7 +192,6 @@ The sky-island canyons of southeastern Arizona, the lowland forests of Panamá, 
 <button class="gf" data-r="Panamá">Panamá</button>
 <button class="gf" data-r="North Carolina">North Carolina</button>
 </div>
-<p class="gcount"><span id="gcount-n"></span> photographs · favorites first, then most recent</p>
 </div>
 </section>
 </div>
@@ -467,18 +463,14 @@ All photographs © Bryson Loflin.
 (function () {
   var grid = document.querySelector('.photo-grid');
   var chips = document.querySelectorAll('.gfilter .gf');
-  var countEl = document.getElementById('gcount-n');
   if (!grid || !chips.length) return;
   var photos = Array.prototype.slice.call(grid.querySelectorAll('.photo'));
   function apply(region) {
-    var n = 0;
     photos.forEach(function (p) {
       var loc = p.getAttribute('data-loc') || '';
       var show = region === 'all' || loc.indexOf(region) !== -1;
       p.style.display = show ? '' : 'none';
-      if (show) n++;
     });
-    if (countEl) countEl.textContent = n;
   }
   chips.forEach(function (b) {
     b.addEventListener('click', function () {
