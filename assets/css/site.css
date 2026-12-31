@@ -504,9 +504,13 @@ body:has(.hero--lab) #title-block-header{ display:none; }
    second passes by, bonding at the closest point */
 @media (max-width:759px){
   body:has(#research-net) .hero--centered .hero__copy{ margin-top:30px; }
-  /* home only: no colony network on phones (Bryson, 2026-09-01) — the
-     animation is hidden and site-js skips building it entirely */
-  #hero-net{ display:none; }
+  /* home: on phones the colony roosts only around the photo, never behind the
+     words (Bryson, 2026-12-31; replaces the 2026-09-01 "none on phones") */
+  #hero-net .hero-net-edge{ stroke-opacity:.26; stroke-width:1; }
+  #hero-net .hero-net-edge.lit{ stroke-opacity:.6; stroke-width:1.5; }
+  #hero-net .hero-net-node{ fill-opacity:.5; }
+  #hero-net .hero-net-pulse{ fill-opacity:.75; r:3px; filter:none; }
+  #hero-net .hero-net-ring{ stroke-width:1; stroke-opacity:.55; }
   /* the caption fights the copy for the little space there is — drop it */
   .hero__cap{ display:none; }
   /* hero links: one tight block instead of a sprawling row */
@@ -538,19 +542,17 @@ svg.rm__thumb{ color:var(--lamp); padding:15px; }
 .rm__text{ display:flex; flex-direction:column; gap:.18rem; flex:1; text-align:left; min-width:0; }
 .rm__text strong{ color:var(--heading); font-weight:700; font-size:1.05rem; letter-spacing:.01em; }
 .rm__text > span{ color:var(--muted); font-size:.92rem; }
-/* Play row: the top three bat seasons from the public board (index.qmd script) */
-.rm__top3{ display:flex; flex-wrap:wrap; gap:.25rem .7rem; align-items:baseline; margin-top:.2rem; font-size:.78rem !important; color:var(--muted-dim) !important; }
-.rm__top3lab{ font-family:"Archivo Narrow",sans-serif; text-transform:uppercase; letter-spacing:.16em; font-size:.66rem; color:var(--lamp); }
-.rm__top3row{ font-variant-numeric:tabular-nums; white-space:nowrap; }
 .rm__arrow{ color:var(--muted-dim); font-size:1.15rem;
   transition:transform .18s ease, color .18s ease; }
 .read-menu a:hover .rm__text strong, .read-menu a:focus-visible .rm__text strong{ color:var(--lamp-strong); }
 .read-menu a:hover .rm__arrow{ color:var(--lamp-strong); transform:translateX(5px); }
 @media (max-width:759px){
-  .read-menu a{ gap:.9rem; }
+  .read-menu a{ gap:.75rem; padding-left:0; padding-right:0; }
+  .rm__text > span{ font-size:min(.92rem, 3.85vw); }   /* one line each, down to 320px */
   .rm__thumb{ width:56px; height:56px; flex-basis:56px; border-radius:10px; }
   svg.rm__thumb{ padding:11px; }
 }
+@media (max-width:349px){ .rm__arrow{ display:none; } }
 
 /* about page: journey map with a photo rail down the side (locations as captions) */
 .jwrap{ display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:2.2rem; align-items:start; }

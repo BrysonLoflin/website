@@ -223,12 +223,12 @@ Read about…
 </a>
 <a href="research.html">
 <img class="rm__thumb" src="assets/img/bat-fieldwork.jpg" alt="" loading="lazy">
-<span class="rm__text"><strong>Research</strong><span>current projects &amp; overarching questions</span></span>
+<span class="rm__text"><strong>Research</strong><span>projects &amp; overarching questions</span></span>
 <span class="rm__arrow" aria-hidden="true">→</span>
 </a>
 <a href="play-bat.html">
 <img class="rm__thumb" src="assets/img/play-nightflight.png" alt="" loading="lazy">
-<span class="rm__text"><strong>Play</strong><span>survive ten nights as a vampire bat</span><span class="rm__top3" id="rm-top3" hidden=""></span></span>
+<span class="rm__text"><strong>Play</strong><span>survive ten nights as a vampire bat</span></span>
 <span class="rm__arrow" aria-hidden="true">→</span>
 </a>
 <a href="photography.html">
@@ -238,43 +238,13 @@ Read about…
 </a>
 <a href="contact.html">
 <svg class="rm__thumb rm__thumb--icon" viewbox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="12" width="34" height="24" rx="2"></rect><path d="m7 14 17 13 17-13"></path></g></svg>
-<span class="rm__text"><strong>Contact</strong><span>questions, comments, collaborations</span></span>
+<span class="rm__text"><strong>Contact</strong></span>
 <span class="rm__arrow" aria-hidden="true">→</span>
 </a>
 </nav>
 </div>
 </section>
 </div>
-<script>
-/* Top seasons on the Play row (Bryson 2026-09-03): the three best bat scores from the public
-   leaderboard, read through the Firestore REST endpoint (no SDK on the home page). Same public
-   web config as play-bat; the board is public-read by rule. Fails silently: the row stays hidden. */
-(function(){
-  var el = document.getElementById("rm-top3"); if(!el || !window.fetch) return;
-  var url = "https://firestore.googleapis.com/v1/projects/bryson-website-games/databases/(default)/documents:runQuery?key=AIzaSyBosL_Hib9s81f4Hlhw3GLq_XZDNkZEnSk";
-  var body = {structuredQuery:{from:[{collectionId:"leaderboard_v2"}], orderBy:[{field:{fieldPath:"score"}, direction:"DESCENDING"}], limit:40}};
-  fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)})
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(rows){
-      if(!rows) return;
-      var top = [];
-      rows.forEach(function(x){
-        var f = x.document && x.document.fields; if(!f) return;
-        var sp = f.sp && f.sp.stringValue, name = f.name && f.name.stringValue, sc = f.score && (f.score.integerValue || f.score.doubleValue);
-        if(sp === "bat" && name && sc != null && top.length < 3) top.push({name:name, score:Math.round(+sc)});
-      });
-      if(!top.length) return;
-      el.textContent = "";
-      var lab = document.createElement("span"); lab.className = "rm__top3lab"; lab.textContent = "Top seasons"; el.appendChild(lab);
-      top.forEach(function(t, i){
-        var s = document.createElement("span"); s.className = "rm__top3row";
-        s.textContent = (i+1) + ". " + t.name + " " + t.score;
-        el.appendChild(s);
-      });
-      el.hidden = false;
-    }).catch(function(){});
-})();
-</script>
 
 
 
@@ -436,7 +406,7 @@ Read about…
   // network, the default is the falling-dyad animation (runDyads below).
   var host = document.getElementById('hero-net') || document.getElementById('research-net');
   if (!host) return;
-  if (getComputedStyle(host).display === 'none') return; // hidden at this viewport (home hero on phones)
+  if (getComputedStyle(host).display === 'none') return; // hidden at this viewport
   var mode = host.id === 'research-net'
     ? (/[?&]net=decay/.test(location.search) ? 'decay' : 'dyads') : 'home';
   var decay = mode === 'decay';
@@ -654,11 +624,37 @@ Read about…
     var target = avoid.length ? Math.min(84, Math.max(30, Math.round(W * H / 14000))) : 34;
     // phones: many more, much smaller bats, linked only to close roost-mates
     if (phone) target = Math.min(72, Math.round(W * H / 5500));
+    // home on phones: the colony crowns the photo and stops above the words
+    var crown = phone && mode === 'home' && hero && hero.querySelector('.hero__portrait');
+    if (crown) { rnd = mulberry32(20261231); target = 0; }        // same roost every visit
     var aspect = W / H;
     var cols = Math.max(3, Math.round(Math.sqrt(target * aspect)));
     var rows = Math.max(3, Math.ceil(target / cols));
     var nodes = [];
-    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+    if (crown) {
+      // offsets, not rects: the copy is still sliding in when this first runs
+      var topIn = function (el) { var t = 0; while (el && el !== hero) { t += el.offsetTop; el = el.offsetParent; } return t; };
+      var ar = { width: crown.offsetWidth, height: crown.offsetHeight }, next = crown.nextElementSibling;
+      var ax = W / 2, ay = topIn(crown) + ar.height;
+      var floor = (next ? topIn(next) : ay) - 12;
+      // clear zone = the arch itself (a half ellipse), so bats hug the dome
+      inAvoid = function (x, y) {
+        if (y > floor) return true;
+        var dx = (x - ax) / (ar.width / 2 + 17), dy = Math.min(0, y - ay) / (ar.height + 17);
+        return dx * dx + dy * dy < 1;
+      };
+      crossesAvoid = function (x1, y1, x2, y2) {
+        for (var s = 1; s < 12; s++) if (inAvoid(x1 + (x2 - x1) * s / 12, y1 + (y2 - y1) * s / 12)) return true;
+        return false;
+      };
+      for (var tries = 0; tries < 1500; tries++) {
+        var tx = 14 + rnd() * (W - 28), ty = 16 + rnd() * (floor - 16);
+        if (inAvoid(tx, ty)) continue;
+        if (nodes.some(function (o) { return Math.hypot(o.x - tx, o.y - ty) < 31; })) continue;
+        nodes.push({ x: tx, y: ty, r: 2.8 + rnd() * 2 });
+      }
+    }
+    if (!crown) for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
       if (rnd() < 0.08) continue;                                 // drop a few cells for variety
       var jx = (c + 0.5 + (rnd() - 0.5) * 0.74) / cols;           // jitter within the cell
       var jy = (r + 0.5 + (rnd() - 0.5) * 0.74) / rows;
@@ -669,7 +665,7 @@ Read about…
 
     // phones: the copy is narrowed (CSS), so run a rail of small roost-mates
     // down each gutter beside the text — the colony wraps the words
-    if (phone && hero) {
+    if (phone && hero && !crown) {
       var copyEl = hero.querySelector('.hero__copy');
       if (copyEl) {
         var cr = copyEl.getBoundingClientRect();
@@ -723,6 +719,21 @@ Read about…
       if (Math.hypot(nodes[p].x - nodes[q].x, nodes[p].y - nodes[q].y) < W * 0.62) addEdge(p, q);
     }
 
+    // phones: join any stray group to its nearest neighbour, so it reads as one network
+    if (crown) for (var guard = 0; guard < 20; guard++) {
+      var grp = nodes.map(function (_, i) { return i; });
+      var root = function (i) { while (grp[i] !== i) i = grp[i]; return i; };
+      edges.forEach(function (e) { grp[root(e.i)] = root(e.j); });
+      var best = null;
+      for (var u = 0; u < N; u++) for (var v = u + 1; v < N; v++) {
+        if (root(u) === root(v)) continue;
+        var d = Math.hypot(nodes[u].x - nodes[v].x, nodes[u].y - nodes[v].y);
+        if (d <= 110 && (!best || d < best[0]) && !crossesAvoid(nodes[u].x, nodes[u].y, nodes[v].x, nodes[v].y)) best = [d, u, v];
+      }
+      if (!best) break;
+      addEdge(best[1], best[2]);
+    }
+
     // draw edges + nodes
     edges.forEach(function (e) {
       var ln = document.createElementNS(NS, 'line');
@@ -769,8 +780,9 @@ Read about…
     function loop() {
       if (document.hidden) return;          // don't queue shares while the tab is backgrounded
       pulse();
-      if (Math.random() < .25) setTimeout(pulse, 180);
-      heroLoopT = setTimeout(loop, 650 + Math.random() * 1200);
+      if (!crown && Math.random() < .25) setTimeout(pulse, 180);
+      // phones: one share at a time, with a pause between
+      heroLoopT = setTimeout(loop, crown ? 1700 + Math.random() * 1300 : 650 + Math.random() * 1200);
     }
     clearTimeout(heroLoopT);
     heroLoopT = setTimeout(loop, 700);
@@ -782,8 +794,12 @@ Read about…
   // rebuild once webfonts have settled so the title's no-node zone is measured
   // against the real text box, not the fallback font's
   window.addEventListener('load', function () { setTimeout(build, 60); }, { once: true });
-  var rt;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 300); });
+  var rt, lastW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    // a phone's address bar sliding away fires resize: only a new width rebuilds there
+    if (window.innerWidth < 760 && window.innerWidth === lastW) return;
+    lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(build, 300);
+  });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && heroResume) { clearTimeout(heroLoopT); heroLoopT = setTimeout(heroResume, 300); }
   });
