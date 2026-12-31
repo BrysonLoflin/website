@@ -227,6 +227,12 @@ How cooperative relationships form, and what they cost.
 .chc h3{font-size:1.1rem;font-weight:800;color:var(--heading);margin:.2rem 0 .3rem;line-height:1.2}
 .chc p{font-size:.95rem;color:var(--muted);margin:0;line-height:1.35}
 @media (max-width:760px){.chcols,.chopts{grid-template-columns:minmax(0,1fr)}.chc.chc--wide{grid-template-columns:minmax(0,1fr)}.join{display:none}}
+/* green = cooperation, red = conflict (dark, then light) */
+.sec-diss{--co:#8c9a6e;--cf:#b5655c;--mid:#b98f55}
+.chcols,.join,#ch5{--lamp:var(--co);--blood:var(--cf)}
+:root[data-theme="light"] .sec-diss{--co:#5f7a58;--cf:#a0524c;--mid:#b5864a}
+.f-lh{stroke:var(--heading);fill:none;stroke-linecap:round}
+.dots{stroke-dasharray:0 8}
 /* figure parts */
 .f-bat{fill:var(--membrane)}
 .f-me{fill:var(--heading)}
@@ -364,16 +370,15 @@ body > .scroll-cue--page::after{display:block;height:34px!important;width:1px!im
 </div>
 <div class="reveal">
 <div class="chcols">
-<div class="chcol"><h3 class="colh colh--co">Cooperation</h3>
+<div class="chcol chcol--co"><h3 class="colh colh--co">Cooperation</h3>
 <article class="chc" id="ch1">
-<svg viewBox="0 0 320 200" class="anim" role="img" aria-label="A mother bat has a strong, a medium and a weak friendship. Her pup forms the same three friendships.">
-<line class="f-ln" x1="85" y1="81" x2="265" y2="51" stroke-width="7"/>
-<line class="f-ln" x1="85" y1="81" x2="265" y2="111" stroke-width="3.6"/>
-<line class="f-ln" x1="85" y1="81" x2="265" y2="171" stroke-width="1.6"/>
-<line class="f-la draw" pathLength="1" x1="84" y1="150" x2="265" y2="51" stroke-width="7"/>
-<line class="f-la draw" pathLength="1" x1="84" y1="150" x2="265" y2="111" stroke-width="3.6"/>
-<line class="f-la draw" pathLength="1" x1="84" y1="150" x2="265" y2="171" stroke-width="1.6"/>
-<use href="#i-batm" class="f-red" x="40" y="50" width="90" height="37"/>
+<svg viewBox="0 0 320 200" class="anim" role="img" aria-label="A mother bat has a strong tie to one bat, a weak dotted tie to a second and no tie to a third. Her pup forms the same ties.">
+<mask id="c1m" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200"><line class="draw" pathLength="1" x1="84" y1="150" x2="265" y2="111" stroke="#fff" stroke-width="12"/></mask>
+<line class="f-la" x1="85" y1="81" x2="265" y2="51" stroke-width="7"/>
+<line class="f-la dots" x1="85" y1="81" x2="265" y2="111" stroke-width="4"/>
+<line class="f-lh draw" pathLength="1" x1="84" y1="150" x2="265" y2="51" stroke-width="7"/>
+<g mask="url(#c1m)"><line class="f-lh dots" x1="84" y1="150" x2="265" y2="111" stroke-width="4"/></g>
+<use href="#i-batm" class="f-amb" x="40" y="50" width="90" height="37"/>
 <use href="#i-batm" class="f-me" x="58" y="132" width="52" height="21"/>
 <use href="#i-batm" class="f-bat" x="232" y="28" width="66" height="27"/>
 <use href="#i-batm" class="f-bat" x="232" y="88" width="66" height="27"/>
@@ -396,8 +401,6 @@ body > .scroll-cue--page::after{display:block;height:34px!important;width:1px!im
 <line class="f-la" pathLength="1" x1="125" y1="72.5" x2="276" y2="59.2" stroke-width="5" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" dur="13s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.6;0.72;1"/></line>
 <line x1="125" y1="72.5" x2="276" y2="171.2" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.72;0.78;1"/></line>
 <use href="#i-batm" class="f-bat" x="245" y="38" width="62" height="25"/><use href="#i-batm" class="f-bat" x="245" y="150" width="62" height="25"/>
-<text class="f-tx" x="246" y="26" style="fill:var(--lamp)">new friend</text>
-<text class="f-tx" x="252" y="194">stranger</text>
 <g><svg x="61.9" y="47.1" width="75.9" height="63.3" viewBox="0 0 138.33 115.33" style="width:75.9px;height:63.3px;background:none"><g class=""><use href="#i-flap" class="f-bat"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="13s" repeatCount="indefinite" values="0 0;-0 0;-140 0;-280 0;-420 0;-560 0;-700 0;-840 0;-980 0;-1120 0;-1260 0;-1400 0;-1540 0;-1680 0;-1820 0;-1960 0;-2100 0;-0 0;-140 0;-280 0;-420 0;-560 0;-700 0;-840 0;-980 0;-1120 0;-1260 0;-1400 0;-1540 0;-1680 0;-1820 0;-1960 0;-2100 0;0 0" keyTimes="0.0000;0.1600;0.1644;0.1688;0.1731;0.1775;0.1819;0.1862;0.1906;0.1950;0.1994;0.2037;0.2081;0.2125;0.2169;0.2213;0.2256;0.2300;0.2344;0.2387;0.2431;0.2475;0.2519;0.2562;0.2606;0.2650;0.2694;0.2737;0.2781;0.2825;0.2869;0.2913;0.2956;0.3000"/></g></svg><animateTransform attributeName="transform" type="translate" dur="13s" repeatCount="indefinite" values="0 0;0 0;105 28;105 28" keyTimes="0;0.16;0.3;1"/></g>
 <g><svg x="7.7" y="91.0" width="88.1" height="73.5" viewBox="0 0 138.33 115.33" style="width:88.1px;height:73.5px;background:none"><g class=""><use href="#i-flap" class="f-me"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="13s" repeatCount="indefinite" values="0 0;-0 0;-140 0;-280 0;-420 0;-560 0;-700 0;-840 0;-980 0;-1120 0;-1260 0;-1400 0;-1540 0;-1680 0;-1820 0;-1960 0;-2100 0;-0 0;-140 0;-280 0;-420 0;-560 0;-700 0;-840 0;-980 0;-1120 0;-1260 0;-1400 0;-1540 0;-1680 0;-1820 0;-1960 0;-2100 0;0 0" keyTimes="0.0000;0.4500;0.4541;0.4581;0.4622;0.4662;0.4703;0.4744;0.4784;0.4825;0.4866;0.4906;0.4947;0.4987;0.5028;0.5069;0.5109;0.5150;0.5191;0.5231;0.5272;0.5312;0.5353;0.5394;0.5434;0.5475;0.5516;0.5556;0.5597;0.5637;0.5678;0.5719;0.5759;0.5800"/></g></svg><text class="f-tb" x="18" y="158">newcomer</text><animateTransform attributeName="transform" type="translate" dur="13s" repeatCount="indefinite" values="0 0;0 0;73 -58;73 -58" keyTimes="0;0.45;0.58;1"/></g>
 </g>
@@ -407,19 +410,18 @@ body > .scroll-cue--page::after{display:block;height:34px!important;width:1px!im
 <p>Do old friends help a newcomer make new ones?</p></div>
 </article>
 </div>
-<div class="chcol"><h3 class="colh colh--cf">Conflict</h3>
+<div class="chcol chcol--cf"><h3 class="colh colh--cf">Conflict</h3>
 <article class="chc" id="ch3">
-<svg viewBox="0 0 320 200" class="anim" role="img" aria-label="Three bats ranked from top to bottom. Grooming travels up the ranks, then down. Which way does it go?">
-<line class="f-ln" x1="160" y1="55" x2="160" y2="165" stroke-width="2" stroke-dasharray="3 6"/>
-<use href="#i-batm" class="f-bat" x="112" y="22" width="96" height="40"/>
-<use href="#i-batm" class="f-bat" x="122" y="84" width="76" height="32"/>
-<use href="#i-batm" class="f-bat" x="132" y="146" width="56" height="23"/>
-<text class="f-tb" x="214" y="47">rank 1</text><text class="f-tx" x="204" y="105">rank 2</text><text class="f-tx" x="194" y="163">rank 3</text>
-<path class="f-la" d="M52 162 C 12 120, 12 70, 52 38" stroke-width="2" stroke-dasharray="2 5"/>
-<path class="f-lr" d="M268 38 C 308 70, 308 120, 268 162" stroke-width="2" stroke-dasharray="2 5"/>
-<use href="#i-heart" class="f-amb" x="-11.0" y="-10.0" width="22" height="20" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" path="M52 162 C 12 120, 12 70, 52 38" keyPoints="0;0;1;1" keyTimes="0;0.05;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.05;0.1;0.4;0.48;1" values="0;0;1;1;0;0"/></use>
-<use href="#i-heart" class="f-red" x="-11.0" y="-10.0" width="22" height="20" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" path="M268 38 C 308 70, 308 120, 268 162" keyPoints="0;0;1;1" keyTimes="0;0.5;0.85;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.5;0.55;0.85;0.93;1" values="0;0;1;1;0;0"/></use>
-<text class="f-tb" x="30" y="190" style="fill:var(--lamp)">up?</text><text class="f-tb" x="250" y="190" style="fill:var(--blood)">down?</text>
+<svg viewBox="0 0 320 200" class="anim" role="img" aria-label="Three bats in a column, ranked 1 to 3, with an arrow from each bat down to the next. A heart for grooming travels up the ranks, then down.">
+<defs><marker id="c3r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" class="f-red"/></marker></defs>
+<line class="f-lr" x1="150" y1="54" x2="150" y2="86" stroke-width="2.5" marker-end="url(#c3r)"/>
+<line class="f-lr" x1="150" y1="120" x2="150" y2="152" stroke-width="2.5" marker-end="url(#c3r)"/>
+<use href="#i-batm" class="f-bat" x="109" y="18" width="82" height="33"/><text class="f-tb" x="90" y="39" text-anchor="middle">1</text>
+<use href="#i-batm" class="f-bat" x="109" y="84" width="82" height="33"/><text class="f-tb" x="90" y="105" text-anchor="middle">2</text>
+<use href="#i-batm" class="f-bat" x="109" y="150" width="82" height="33"/><text class="f-tb" x="90" y="171" text-anchor="middle">3</text>
+<line class="f-ln" x1="226" y1="34" x2="226" y2="166" stroke-width="2" stroke-dasharray="0 7"/>
+<use href="#i-heart" class="f-me" x="-11" y="-10" width="22" height="20" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" path="M226 166 L226 34" keyPoints="0;0;1;1" keyTimes="0;0.05;0.4;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.05;0.1;0.4;0.48;1" values="0;0;1;1;0;0"/></use>
+<use href="#i-heart" class="f-me" x="-11" y="-10" width="22" height="20" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" path="M226 34 L226 166" keyPoints="0;0;1;1" keyTimes="0;0.5;0.85;1" calcMode="linear"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.5;0.55;0.85;0.93;1" values="0;0;1;1;0;0"/></use>
 </svg>
 <div class="chc__t"><span class="chc__k chc__k--c">CHAPTER 3</span>
 <h3>Grooming up or down the dominance hierarchy</h3>
@@ -451,7 +453,7 @@ body > .scroll-cue--page::after{display:block;height:34px!important;width:1px!im
 </svg>
 <div class="chc__t"><span class="chc__k" style="color:var(--heading)">CHAPTER 5</span>
 <h3>Epigenetic aging under social support and conflict</h3>
-<p>Animals can age at different rates. Do friends and fights change how fast a bat's body ages?</p></div>
+<p>Animals can age at different rates. Does social context change how fast a bat's body ages?</p></div>
 </article>
 
 </div>
