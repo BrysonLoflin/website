@@ -531,7 +531,14 @@ body:has(.hero--lab) #title-block-header{ display:none; }
 /* phones: the photo is the star; it rises toward the navbar and the network frames it */
 @media (max-width:759px){
   .hero__portrait{ width:min(264px, 67vw); }
-  body:has(#hero-net) .hero__solo{ padding-top:2.1rem; }
+  body:has(#hero-net) .hero__solo{ padding-top:1.9rem; padding-bottom:3.8rem; }
+  .hero--net .hero__portrait{ margin-bottom:1.1rem; }
+  body:has(#hero-net) .hero--net .lead{ margin-top:.8rem; line-height:1.5; }
+  body:has(#hero-net) .hero__copy .eyebrow{ margin-bottom:.4rem; }
+  /* the cue belongs to the intro here: under the words, its line leading down the page */
+  body:has(#hero-net) .hero__solo > .scroll-cue--page{ position:absolute; bottom:.4rem;
+    padding:0; background:none; color:var(--muted); white-space:nowrap; }
+  body:has(#hero-net) .hero__solo > .scroll-cue--page::after{ display:block; height:34px; }
 }
 
 /* "Read about…" menu section — every destination in one glance, one hairline

@@ -273,7 +273,9 @@ Read about…
       cue.className = 'scroll-cue scroll-cue--page';
       cue.setAttribute('aria-hidden', 'true');
       cue.textContent = 'more below';
-      document.body.appendChild(cue);
+      // home on phones: the cue sits under the intro, not over the screen edge
+      var solo = window.innerWidth < 760 && document.getElementById('hero-net') && document.querySelector('.hero__solo');
+      (solo || document.body).appendChild(cue);
       window.addEventListener('scroll', function () {
         cue.classList.add('is-gone');
         setTimeout(function () { cue.remove(); }, 600);
