@@ -563,7 +563,6 @@ const COPY = {
   yrTapMore:     "tap for the numbers",   // read out (not shown) on each year row that opens its popup
 
   /* ── P37 coach lines: the first two nights as a quick tutorial (one line each, shown only with tips on) ── */
-  tipsToggle:    "Show tips for the first two nights",   // the switch under the Begin button
   coachHide:     "hide tips",   // the small control at the end of every coach line
   coachHideAria: "Hide the tips for the first two nights",
   coachFlight:   "You're a young vampire bat, and tonight you need a meal. Follow the colony out.",

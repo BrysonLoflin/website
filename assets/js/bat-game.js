@@ -844,7 +844,7 @@ function helpPopup(kind){
 /* ── P37 the tutor (Bryson: "teach them in the first two nights. It should almost be like a tutorial. But it
    should also be quick if someone does know how to play the game"). A COACH LINE is one short line above a
    scene's main buttons on nights 1 and 2: never a popup, never a click. The choice lives in localStorage
-   wyd-tips ("on" / "off", the switch under Begin); with no choice made, tips are on until a run gets past the
+   wyd-tips ("on" / "off", set by "hide tips" on any coach line; the switch under Begin was cut 12/31); with no choice made, tips are on until a run gets past the
    teaching nights. G.tips is fixed when a run starts and travels in the save. With tips on the coach lines
    replace the one-time dawn and roost help popups (the ❔ still opens them); turning tips off marks them seen. */
 const TIPS_LS = "wyd-tips";
@@ -852,16 +852,13 @@ function tipsPref(){
   try{ const v = localStorage.getItem(TIPS_LS); if(v === "off") return false; if(v === "on") return true; }catch(e){}
   return true;
 }
-function syncTipsToggle(){ const t = document.getElementById("wyd-tips"); if(t) t.checked = tipsPref(); }
 function setTipsPref(on){
   try{ localStorage.setItem(TIPS_LS, on ? "on" : "off"); }catch(e){}
   if(!on){ markHelp("dawn"); markHelp("roost"); }
-  syncTipsToggle();
 }
 /* a run that got past the teaching nights turns the default off (an explicit "on" stays on) */
 function tipsGraduate(){
   try{ if(localStorage.getItem(TIPS_LS) === null) localStorage.setItem(TIPS_LS, "off"); }catch(e){}
-  syncTipsToggle();
 }
 const coachOn = G=> !!(G && G.tips) && G.night <= BAT.rampNights;
 const coachLine = (G, key, text)=> coachOn(G)
@@ -876,13 +873,6 @@ document.addEventListener("click", e=>{
   const b = e.target && e.target.closest && e.target.closest(".wyd-coach-x");
   if(b){ e.preventDefault(); e.stopPropagation(); sfx("click"); hideTips(); }
 });
-(function(){
-  const t = document.getElementById("wyd-tips");
-  if(!t) return;
-  t.checked = tipsPref();
-  const l = document.getElementById("wyd-tips-label"); if(l && COPY.tipsToggle) l.textContent = COPY.tipsToggle;
-  t.addEventListener("change", ()=> setTipsPref(t.checked));
-})();
 /* dawn 1, tips on: the bat who came home empty is picked for you with the Give tab open, once (B3) */
 function coachPreselect(G){
   const R = G.run;
@@ -985,7 +975,7 @@ function wydStart(){
        roosts, myRoost:0, roostSel:0, sick:0, hurt:0, sickOver:false, hurtOver:false,
        season: genSeason(years), pendingSick:null, contacts:[], achNew:[], stormFedN:0,
        events: genEvents(), years, pops:{}, mods:null, evBanner:"", deafNote:"",
-       tips: tipsPref(),                 // P37: the coach lines on nights 1-2 (the switch under Begin)
+       tips: tipsPref(),                 // P37: the coach lines on nights 1-2
        rivals: Object.keys(RIVALS).reduce((a,k)=>{ a[k] = {met:false, lastOutcome:null, night:0}; return a; }, {}),
        partners};
   const n = G.partners.length, K = BAT.roosts;
@@ -2360,11 +2350,18 @@ function startWingoff(G, st, id){
       woResultPopup(G);
     }, reduceMotion() ? 350 : 650);
   };
-  const tap = e=>{ if(e && e.button > 0) return; if(e && e.cancelable) e.preventDefault(); resolve(true); };
+  /* 12/31 (Bryson: taps near the bottom of his phone did nothing): a tap anywhere on the page counts, not only on
+     the bar and the stage. Real controls (menu, links, sound, Exit) and an open popup keep their own taps. */
+  const tap = e=>{
+    if(e.button > 0 || Date.now() < wo.armed) return;
+    const t = e.target;
+    if(t && t.closest && !t.closest("#wyd-wobar") && t.closest("a, button, input, select, textarea, label, summary, [role=button], #quarto-header, #wyd-modal")) return;
+    if(e.cancelable) e.preventDefault();
+    resolve(true);
+  };
   const key = e=>{ if(e.key === " " || e.key === "Enter" || e.key === "Spacebar"){ e.preventDefault(); e.stopPropagation(); resolve(true); } };
   const on = (el, t, f, o)=>{ if(!el) return; el.addEventListener(t, f, o); wo.off.push(()=> el.removeEventListener(t, f, o)); };
-  on(bar, "pointerdown", tap);
-  on($("#wyd-stagehost"), "pointerdown", tap);
+  on(document, "pointerdown", tap, true);
   on(document, "keydown", key, true);
 }
 
