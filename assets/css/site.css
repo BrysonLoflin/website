@@ -533,6 +533,7 @@ body:has(.hero--lab) #title-block-header{ display:none; }
   .hero__portrait{ width:min(264px, 67vw); }
   body:has(#hero-net) .hero__solo{ padding-top:1.9rem; padding-bottom:3.8rem; }
   .hero--net .hero__portrait{ margin-bottom:1.1rem; }
+  body:has(#hero-net) .hero--net{ align-items:flex-start; }   /* tall phones: spare room goes below, not above the photo */
   body:has(#hero-net) .hero--net .lead{ margin-top:.8rem; line-height:1.5; }
   body:has(#hero-net) .hero__copy .eyebrow{ margin-bottom:.4rem; }
   /* the cue belongs to the intro here: under the words, its line leading down the page */
